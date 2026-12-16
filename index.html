@@ -40,7 +40,16 @@
     }
     .zone-chip.active { background: var(--green); color: #052e16; border-color: var(--green); }
 
-    .search-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .search-row { display: flex; gap: 6px; margin-bottom: 8px; align-items: center; }
+    .mode-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 12px; color: var(--muted); }
+    .mode-toggle {
+      display: inline-flex; background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+    }
+    .mode-toggle button {
+      border: none; background: transparent; color: var(--muted); padding: 6px 10px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .mode-toggle button.active { background: var(--blue); color: #fff; }
+
     input, select {
       width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border);
       background: #0d1218; color: #fff; font-size: 14px;
@@ -48,18 +57,22 @@
 
     .item {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 12px; margin-bottom: 9px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 11px; margin-bottom: 9px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
+    .item.counted { border-color: rgba(34,197,94,0.45); }
     .item-title { font-weight: 700; font-size: 15px; }
     .item-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
-    .controls { display: flex; align-items: center; gap: 5px; }
-    .qty-inp { width: 72px; text-align: right; font-weight: 700; }
-    .btn-ok { padding: 9px 11px; border-radius: 10px; border: none; background: var(--green); color: #052e16; font-weight: 800; cursor: pointer; }
-    .btn-icon { padding: 9px 9px; border-radius: 10px; border: 1px solid var(--border); background: var(--card2); color: var(--muted); cursor: pointer; font-size: 13px; }
+    .item-tags { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 4px; }
+    .mini-tag { font-size: 10px; background: var(--card2); color: var(--muted); padding: 2px 6px; border-radius: 6px; }
+    .controls { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+    .qty-inp { width: 82px; text-align: right; font-weight: 700; padding: 8px 8px; }
+    .btn-ok { padding: 8px 10px; border-radius: 10px; border: none; background: var(--green); color: #052e16; font-weight: 800; cursor: pointer; font-size: 12px; }
+    .btn-icon { padding: 8px 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--card2); color: var(--text); cursor: pointer; font-size: 13px; }
 
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
     .card h3 { margin: 0 0 10px; font-size: 16px; }
     .btn-primary { width: 100%; padding: 11px; border-radius: 12px; border: none; background: var(--green); color: #052e16; font-weight: 800; font-size: 14px; cursor: pointer; margin-top: 6px; }
+    .btn-amber { width: 100%; padding: 11px; border-radius: 12px; border: none; background: var(--amber); color: #1c1917; font-weight: 800; font-size: 14px; cursor: pointer; margin-top: 6px; }
     .btn-danger { padding: 6px 10px; border-radius: 8px; border: none; background: rgba(239,68,68,0.2); color: #fca5a5; font-weight: 700; cursor: pointer; font-size: 12px; }
 
     /* Календар графіка */
@@ -83,10 +96,11 @@
     .tab { display: none; }
     .tab.active { display: block; }
 
-    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: none; align-items: flex-end; z-index: 60; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: none; align-items: flex-end; z-index: 60; }
     .modal-bg.open { display: flex; }
-    .modal { background: var(--card); width: 100%; border-radius: 20px 20px 0 0; padding: 18px 16px 28px; border-top: 1px solid var(--border); }
-    .row-between { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .modal { background: var(--card); width: 100%; border-radius: 20px 20px 0 0; padding: 18px 16px 28px; border-top: 1px solid var(--border); max-height: 88vh; overflow-y: auto; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); gap: 8px; }
+    .calc-preview { font-size: 12px; color: #86efac; margin-top: 6px; min-height: 18px; }
   </style>
 </head>
 <body>
@@ -114,8 +128,18 @@
     <div class="zones-bar" id="zonesBar"></div>
 
     <div class="search-row">
-      <input id="searchInp" placeholder="Пошук продукту..." oninput="renderItems()" />
+      <input id="searchInp" placeholder="Назва, артикул або штрихкод..." oninput="renderItems()" />
+      <button class="btn-icon" onclick="scanBarcodeTG()" title="Сканувати штрихкод камерою">📷</button>
+      <button class="btn-icon" onclick="openArchiveModal()" title="Завершити та зберегти в архів">📦</button>
       <button class="btn-icon" onclick="resetAllCounts()" title="Обнулити всі фактичні залишки">🔄</button>
+    </div>
+
+    <div class="mode-bar">
+      <span>Калькулятор у полі: <b>4*6+2</b></span>
+      <div class="mode-toggle">
+        <button id="modeReplaceBtn" class="active" onclick="setCountMode('replace')">= Замінити</button>
+        <button id="modeAddBtn" onclick="setCountMode('add')">+ Додати</button>
+      </div>
     </div>
 
     <div id="itemsList"></div>
@@ -149,7 +173,7 @@
     </div>
   </div>
 
-  <!-- ВКЛАДКА 3: НАЛАШТУВАННЯ ЗАКЛАДУ ТА ЗОН -->
+  <!-- ВКЛАДКА 3: НАЛАШТУВАННЯ ЗАКЛАДУ, ЗОН ТА АРХІВ -->
   <div id="tab-settings" class="tab">
     <div class="card">
       <h3>🏢 Назва закладу</h3>
@@ -157,6 +181,12 @@
         <input id="venueRenameInp" placeholder="Назва ресторану чи складу" />
         <button class="btn-ok" onclick="saveVenueName()">Зберегти</button>
       </div>
+    </div>
+
+    <div class="card">
+      <h3>📚 Архів завершених переобліків</h3>
+      <div class="sub" style="margin-bottom:8px;">Збережені відомості ревізій:</div>
+      <div id="sessionsArchiveList"></div>
     </div>
 
     <div class="card">
@@ -181,6 +211,10 @@
       <h3 style="margin-top:0;">➕ Нова позиція в каталог</h3>
       <select id="newItemZone"></select>
       <input id="newItemName" placeholder="Назва продукту *" style="margin-top:8px;" />
+      <div style="display:flex;gap:6px;margin-top:8px;">
+        <input id="newItemBarcode" placeholder="Штрихкод (необов'язково)" />
+        <button class="btn-icon" onclick="scanBarcodeForNewItem()" title="Зчитати штрихкод камерою">📷</button>
+      </div>
       <div style="display:flex;gap:8px;margin-top:8px;">
         <select id="newItemUnit">
           <option value="кг">кг</option>
@@ -191,8 +225,72 @@
         <input type="number" step="0.01" id="newItemPrice" placeholder="Ціна (грн)" />
         <input type="number" step="0.01" id="newItemExpected" placeholder="Облік (к-сть)" />
       </div>
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <input type="number" step="1" id="newItemTare" placeholder="Вага тари (г), напр. 420" />
+        <input type="number" step="1" id="newItemFull" placeholder="Повна вага (г), напр. 1120" />
+      </div>
       <button class="btn-primary" style="margin-top:12px;" onclick="createNewItem()">Додати в переоблік</button>
-      <button class="tool-btn" style="width:100%;margin-top:8px;" onclick="closeModal()">Скасувати</button>
+      <button class="tool-btn" style="width:100%;margin-top:8px;" onclick="closeModal('addItemModal')">Скасувати</button>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА ТАРИ / ВАГІВ І ШТРИХКОДУ (ЯК У POSCHITALIS) -->
+  <div class="modal-bg" id="tareModal">
+    <div class="modal">
+      <h3 style="margin-top:0;" id="tareModalTitle">⚖️ Зважування тари та штрихкод</h3>
+      <div class="sub" id="tareItemInfo" style="margin-bottom:10px;"></div>
+
+      <label style="font-size:12px;color:var(--muted);">Штрихкод товару:</label>
+      <div style="display:flex;gap:6px;margin:4px 0 10px;">
+        <input id="editItemBarcode" placeholder="Відскануйте або введіть штрихкод" />
+        <button class="btn-icon" onclick="scanBarcodeForEditItem()">📷</button>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-bottom:10px;">
+        <div style="flex:1;">
+          <label style="font-size:12px;color:var(--muted);">Вага порожньої тари (г):</label>
+          <input type="number" step="1" id="editItemTare" placeholder="0" oninput="recalcTarePreview()" />
+        </div>
+        <div style="flex:1;">
+          <label style="font-size:12px;color:var(--muted);">Повна вага (г, опц.):</label>
+          <input type="number" step="1" id="editItemFull" placeholder="0" oninput="recalcTarePreview()" />
+        </div>
+      </div>
+
+      <label style="font-size:12px;color:var(--muted);">Вага БРУТТО на вагах зараз (г):</label>
+      <input type="number" step="1" id="grossWeightInp" placeholder="Напр. 680" oninput="recalcTarePreview()" style="margin-top:4px;" />
+      <div class="calc-preview" id="tareCalcPreview"></div>
+
+      <button class="btn-primary" style="margin-top:8px;" onclick="applyTareCalculation()">✅ Записати нетто в залишок</button>
+      <button class="tool-btn" style="width:100%;margin-top:8px;" onclick="saveItemMetaOnly()">💾 Зберегти лише тару/штрихкод</button>
+      <button class="tool-btn" style="width:100%;margin-top:8px;" onclick="closeModal('tareModal')">Закрити</button>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА АРХІВАЦІЇ ПЕРЕОБЛІКУ -->
+  <div class="modal-bg" id="archiveModal">
+    <div class="modal">
+      <h3 style="margin-top:0;">📦 Завершити та зберегти в архів</h3>
+      <div class="sub" style="margin-bottom:10px;">
+        Поточна відомість збережеться в історію ревізій (вкладка «Заклад і зони»), після чого фактичні лічильники очистяться для наступного переобліку.
+      </div>
+      <input id="archiveTitleInp" placeholder="Назва ревізії (необов'язково)" />
+      <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;">
+        <input type="checkbox" id="archiveResetChk" checked style="width:auto;" />
+        Очистити фактичні залишки після збереження
+      </label>
+      <button class="btn-amber" style="margin-top:12px;" onclick="confirmArchiveSession()">📦 Зберегти ревізію в архів</button>
+      <button class="tool-btn" style="width:100%;margin-top:8px;" onclick="closeModal('archiveModal')">Скасувати</button>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА ПЕРЕГЛЯДУ АРХІВНОГО ЗВІТУ -->
+  <div class="modal-bg" id="sessionViewModal">
+    <div class="modal">
+      <h3 style="margin-top:0;" id="sessViewTitle">Звіт ревізії</h3>
+      <div class="sub" id="sessViewMeta" style="margin-bottom:10px;"></div>
+      <div id="sessViewItems" style="max-height:52vh;overflow-y:auto;"></div>
+      <button class="tool-btn" style="width:100%;margin-top:12px;" onclick="closeModal('sessionViewModal')">Закрити</button>
     </div>
   </div>
 
@@ -212,9 +310,31 @@
 
   let appState = null;
   let activeZone = "ALL";
+  let countMode = "replace"; // "replace" або "add"
+  let activeTareItem = null;
   let schedDate = new Date();
   let schedData = { staff: [], shifts: [] };
   let selectedStaffId = null;
+
+  // Безпечний калькулятор для виразів на кшталт "4*6+2" або "1,5+0,75"
+  function evalMathExpr(raw) {
+    const clean = String(raw || "").replace(/,/g, ".").replace(/\s+/g, "");
+    if (!clean) return NaN;
+    if (!/^[0-9+\-*/().]+$/.test(clean)) return NaN;
+    try {
+      const val = Function('"use strict"; return (' + clean + ')')();
+      return (typeof val === "number" && isFinite(val)) ? Math.round(val * 1000) / 1000 : NaN;
+    } catch (e) {
+      return NaN;
+    }
+  }
+
+  function setCountMode(mode) {
+    countMode = mode;
+    document.getElementById("modeReplaceBtn").classList.toggle("active", mode === "replace");
+    document.getElementById("modeAddBtn").classList.toggle("active", mode === "add");
+    renderItems();
+  }
 
   async function loadInventory() {
     const res = await fetch(`/api/inventory?user_id=${userId}&code=${encodeURIComponent(code)}`);
@@ -264,24 +384,44 @@
     const list = document.getElementById("itemsList");
     list.innerHTML = "";
 
+    if (!appState.items.length) {
+      list.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">
+        Каталог порожній. Натисніть <b>«➕ Товар»</b> або завантажте <b>Excel/CSV</b>.
+      </div>`;
+      return;
+    }
+
     const filtered = appState.items.filter(it => {
       const matchZone = activeZone === "ALL" || it.zone_name === activeZone;
-      const matchQ = !q || it.name.toLowerCase().includes(q) || (it.sku || "").toLowerCase().includes(q);
+      const matchQ = !q
+        || it.name.toLowerCase().includes(q)
+        || (it.sku || "").toLowerCase().includes(q)
+        || (it.barcode || "").toLowerCase().includes(q);
       return matchZone && matchQ;
     });
 
     filtered.forEach(item => {
       const div = document.createElement("div");
-      div.className = "item";
+      const hasCount = item.counted_qty !== null && item.counted_qty !== undefined;
+      div.className = "item" + (hasCount ? " counted" : "");
       const expectedText = appState.blind_mode ? "" : `Облік: ${item.expected_qty} ${item.unit} • `;
+      const countedBadge = hasCount ? `<span class="mini-tag" style="color:#86efac;">Факт: ${item.counted_qty} ${item.unit}</span>` : "";
+      const tareBadge = item.tare_weight > 0 ? `<span class="mini-tag">⚖️ Тара: ${item.tare_weight} г</span>` : "";
+      const bcBadge = item.barcode ? `<span class="mini-tag">🏷 ${item.barcode}</span>` : "";
+
+      const inpPlaceholder = countMode === "add" ? "+ додати" : "Факт / 2*5";
+      const inpVal = countMode === "add" ? "" : (hasCount ? item.counted_qty : "");
+
       div.innerHTML = `
-        <div style="flex:1;">
+        <div style="flex:1;min-width:0;">
           <div class="item-title">${item.name}</div>
           <div class="item-meta">${item.zone_name} • ${expectedText}Од.: ${item.unit}</div>
+          <div class="item-tags">${countedBadge}${tareBadge}${bcBadge}</div>
         </div>
         <div class="controls">
-          <input type="number" step="0.01" class="qty-inp" id="qty_${item.id}" value="${item.counted_qty ?? ""}" placeholder="Факт" />
-          <button class="btn-ok" onclick="saveCount(${item.id})">OK</button>
+          <input type="text" inputmode="decimal" class="qty-inp" id="qty_${item.id}" value="${inpVal}" placeholder="${inpPlaceholder}" />
+          <button class="btn-ok" onclick="saveCount(${item.id})">${countMode === "add" ? "+OK" : "OK"}</button>
+          <button class="btn-icon" onclick="openTareModal(${item.id})" title="Ваги/тара та штрихкод">⚖️</button>
           <button class="btn-icon" onclick="clearCount(${item.id})" title="Прибрати введений залишок">✖</button>
           ${appState.is_owner ? `<button class="btn-icon" onclick="removeItem(${item.id})" title="Видалити позицію">🗑</button>` : ""}
         </div>
@@ -291,12 +431,21 @@
   }
 
   async function saveCount(itemId) {
-    const val = parseFloat(document.getElementById(`qty_${itemId}`).value);
-    if (isNaN(val)) return;
+    const raw = document.getElementById(`qty_${itemId}`).value;
+    const val = evalMathExpr(raw);
+    if (isNaN(val)) {
+      alert("Введіть число або вираз (наприклад: 12.5 або 4*6+2)");
+      return;
+    }
     await fetch("/api/count", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ item_id: itemId, counted_qty: val, counted_by: tg?.initDataUnsafe?.user?.first_name || "Персонал" })
+      body: JSON.stringify({
+        item_id: itemId,
+        counted_qty: val,
+        counted_by: tg?.initDataUnsafe?.user?.first_name || "Персонал",
+        mode: countMode
+      })
     });
     loadInventory();
   }
@@ -307,7 +456,7 @@
   }
 
   async function resetAllCounts() {
-    if (!confirm("Обнулити всі введені фактичні залишки для нового переобліку?")) return;
+    if (!confirm("Обнулити всі введені фактичні залишки без збереження в архів?")) return;
     await fetch(`/api/count/reset_all?venue_id=${appState.venue.id}`, { method: "POST" });
     loadInventory();
   }
@@ -322,8 +471,193 @@
     loadInventory();
   }
 
+  // --- СКАНЕР ШТРИХКОДІВ ---
+  function scanBarcodeTG() {
+    if (tg?.showScanQrPopup) {
+      tg.showScanQrPopup({ text: "Наведіть камеру на штрихкод або QR товару" }, (scanned) => {
+        tg.closeScanQrPopup();
+        const codeStr = String(scanned || "").trim();
+        document.getElementById("searchInp").value = codeStr;
+        renderItems();
+        const found = appState.items.find(it => (it.barcode || "").trim() === codeStr || (it.sku || "").trim() === codeStr);
+        if (found) {
+          setTimeout(() => {
+            const inp = document.getElementById(`qty_${found.id}`);
+            if (inp) inp.focus();
+          }, 150);
+        } else if (confirm(`Товар зі штрихкодом ${codeStr} не знайдено. Додати новий товар із цим штрихкодом?`)) {
+          openAddItemModal();
+          document.getElementById("newItemBarcode").value = codeStr;
+        }
+        return true;
+      });
+    } else {
+      alert("Сканер камери працює всередині Telegram Mini App. Ви можете ввести штрихкод вручну в рядок пошуку.");
+    }
+  }
+
+  function scanBarcodeForNewItem() {
+    if (tg?.showScanQrPopup) {
+      tg.showScanQrPopup({ text: "Зчитайте штрихкод нового товару" }, (scanned) => {
+        tg.closeScanQrPopup();
+        document.getElementById("newItemBarcode").value = String(scanned || "").trim();
+        return true;
+      });
+    }
+  }
+
+  function scanBarcodeForEditItem() {
+    if (tg?.showScanQrPopup) {
+      tg.showScanQrPopup({ text: "Зчитайте штрихкод товару" }, (scanned) => {
+        tg.closeScanQrPopup();
+        document.getElementById("editItemBarcode").value = String(scanned || "").trim();
+        return true;
+      });
+    }
+  }
+
+  // --- ТАРА ТА ВАГИ (БРУТТО - ТАРА) ---
+  function openTareModal(itemId) {
+    activeTareItem = appState.items.find(x => x.id === itemId);
+    if (!activeTareItem) return;
+    document.getElementById("tareModalTitle").textContent = `⚖️ ${activeTareItem.name}`;
+    document.getElementById("tareItemInfo").textContent = `Одиниця обліку: ${activeTareItem.unit} • Зона: ${activeTareItem.zone_name}`;
+    document.getElementById("editItemBarcode").value = activeTareItem.barcode || "";
+    document.getElementById("editItemTare").value = activeTareItem.tare_weight || "";
+    document.getElementById("editItemFull").value = activeTareItem.full_weight || "";
+    document.getElementById("grossWeightInp").value = "";
+    document.getElementById("tareCalcPreview").textContent = "";
+    document.getElementById("tareModal").classList.add("open");
+  }
+
+  function calcNetFromTare() {
+    if (!activeTareItem) return NaN;
+    const tare = parseFloat(document.getElementById("editItemTare").value) || 0;
+    const full = parseFloat(document.getElementById("editItemFull").value) || 0;
+    const gross = parseFloat(document.getElementById("grossWeightInp").value);
+    if (isNaN(gross)) return NaN;
+    const netGrams = Math.max(0, gross - tare);
+    if (activeTareItem.unit === "шт" && full > tare) {
+      return Math.round((netGrams / (full - tare)) * 100) / 100;
+    }
+    if (activeTareItem.unit === "кг" || activeTareItem.unit === "л") {
+      return Math.round((netGrams / 1000) * 1000) / 1000;
+    }
+    return Math.round(netGrams * 100) / 100;
+  }
+
+  function recalcTarePreview() {
+    const net = calcNetFromTare();
+    const prev = document.getElementById("tareCalcPreview");
+    if (isNaN(net)) {
+      prev.textContent = "";
+      return;
+    }
+    const tare = parseFloat(document.getElementById("editItemTare").value) || 0;
+    const gross = parseFloat(document.getElementById("grossWeightInp").value) || 0;
+    prev.textContent = `Чиста вага (Нетто): ${Math.max(0, gross - tare)} г → у відомість піде: ${net} ${activeTareItem.unit}`;
+  }
+
+  async function saveItemMetaOnly() {
+    if (!activeTareItem) return;
+    await fetch("/api/items/meta", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        item_id: activeTareItem.id,
+        barcode: document.getElementById("editItemBarcode").value,
+        tare_weight: parseFloat(document.getElementById("editItemTare").value) || 0,
+        full_weight: parseFloat(document.getElementById("editItemFull").value) || 0,
+      })
+    });
+    closeModal("tareModal");
+    loadInventory();
+  }
+
+  async function applyTareCalculation() {
+    if (!activeTareItem) return;
+    const net = calcNetFromTare();
+    if (isNaN(net)) {
+      alert("Введіть вагу брутто на вагах у грамах");
+      return;
+    }
+    await fetch("/api/items/meta", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        item_id: activeTareItem.id,
+        barcode: document.getElementById("editItemBarcode").value,
+        tare_weight: parseFloat(document.getElementById("editItemTare").value) || 0,
+        full_weight: parseFloat(document.getElementById("editItemFull").value) || 0,
+      })
+    });
+    await fetch("/api/count", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        item_id: activeTareItem.id,
+        counted_qty: net,
+        counted_by: tg?.initDataUnsafe?.user?.first_name || "Персонал",
+        mode: countMode
+      })
+    });
+    closeModal("tareModal");
+    loadInventory();
+  }
+
+  // --- АРХІВ ПЕРЕОБЛІКІВ ---
+  function openArchiveModal() {
+    document.getElementById("archiveTitleInp").value = "";
+    document.getElementById("archiveModal").classList.add("open");
+  }
+
+  async function confirmArchiveSession() {
+    const title = document.getElementById("archiveTitleInp").value.trim();
+    const reset_counts = document.getElementById("archiveResetChk").checked;
+    await fetch("/api/sessions/archive", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ venue_id: appState.venue.id, title, reset_counts })
+    });
+    closeModal("archiveModal");
+    alert("✅ Ревізію збережено в архів!");
+    loadInventory();
+  }
+
+  async function viewArchivedSession(sessionId) {
+    const res = await fetch(`/api/sessions/${sessionId}?venue_id=${appState.venue.id}`);
+    const data = await res.json();
+    const s = data.session;
+    if (!s) return;
+    document.getElementById("sessViewTitle").textContent = s.title;
+    document.getElementById("sessViewMeta").textContent =
+      `Пораховано: ${s.counted_count} з ${s.total_count} • Баланс різниці: ${s.total_diff_money} грн`;
+    const box = document.getElementById("sessViewItems");
+    box.innerHTML = "";
+    (s.snapshot || []).forEach(it => {
+      const diff = Math.round((it.counted_qty - it.expected_qty) * 100) / 100;
+      const row = document.createElement("div");
+      row.className = "row-between";
+      row.innerHTML = `
+        <div><b>${it.name}</b><div class="sub">${it.zone_name}</div></div>
+        <div style="text-align:right;">
+          <b>Факт: ${it.counted_qty} ${it.unit}</b>
+          <div class="sub">Облік: ${it.expected_qty} (${diff >= 0 ? "+" : ""}${diff})</div>
+        </div>
+      `;
+      box.appendChild(row);
+    });
+    document.getElementById("sessionViewModal").classList.add("open");
+  }
+
   function openAddItemModal() { document.getElementById("addItemModal").classList.add("open"); }
-  function closeModal() { document.getElementById("addItemModal").classList.remove("open"); }
+  function closeModal(id) {
+    if (id) {
+      document.getElementById(id).classList.remove("open");
+    } else {
+      document.querySelectorAll(".modal-bg").forEach(m => m.classList.remove("open"));
+    }
+  }
 
   async function createNewItem() {
     const name = document.getElementById("newItemName").value.trim();
@@ -335,13 +669,19 @@
         venue_id: appState.venue.id,
         zone_name: document.getElementById("newItemZone").value,
         name,
+        barcode: document.getElementById("newItemBarcode").value.trim(),
         unit: document.getElementById("newItemUnit").value,
         price: parseFloat(document.getElementById("newItemPrice").value) || 0,
-        expected_qty: parseFloat(document.getElementById("newItemExpected").value) || 0
+        expected_qty: parseFloat(document.getElementById("newItemExpected").value) || 0,
+        tare_weight: parseFloat(document.getElementById("newItemTare").value) || 0,
+        full_weight: parseFloat(document.getElementById("newItemFull").value) || 0
       })
     });
     document.getElementById("newItemName").value = "";
-    closeModal();
+    document.getElementById("newItemBarcode").value = "";
+    document.getElementById("newItemTare").value = "";
+    document.getElementById("newItemFull").value = "";
+    closeModal("addItemModal");
     loadInventory();
   }
 
@@ -402,8 +742,24 @@
     }
   }
 
-  // --- НАЛАШТУВАННЯ ЗАКЛАДУ ТА ЗОН ---
+  // --- НАЛАШТУВАННЯ ЗАКЛАДУ, АРХІВ ТА ЗОНИ ---
   function renderSettingsLists() {
+    const sList = document.getElementById("sessionsArchiveList");
+    const sessions = appState.sessions || [];
+    sList.innerHTML = sessions.length ? "" : "<div class='sub'>Архів порожній. Натисніть 📦 у вкладці «Переоблік», щоб зберегти ревізію.</div>";
+    sessions.forEach(s => {
+      const row = document.createElement("div");
+      row.className = "row-between";
+      row.innerHTML = `
+        <div>
+          <b>${s.title}</b>
+          <div class="sub">Позицій: ${s.counted_count}/${s.total_count} • Баланс: ${s.total_diff_money} грн</div>
+        </div>
+        <button class="btn-icon" onclick="viewArchivedSession(${s.id})">Відкрити</button>
+      `;
+      sList.appendChild(row);
+    });
+
     const zList = document.getElementById("zonesManageList");
     zList.innerHTML = "";
     appState.zones.forEach(z => {

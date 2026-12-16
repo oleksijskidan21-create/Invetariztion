@@ -1,3 +1,4 @@
+import json
 import os
 import random
 import string
@@ -130,12 +131,25 @@ async def init_db() -> None:
                 venue_id INTEGER NOT NULL,
                 zone_name TEXT DEFAULT 'Основний склад',
                 sku TEXT DEFAULT '',
+                barcode TEXT DEFAULT '',
                 name TEXT NOT NULL,
                 unit TEXT DEFAULT 'кг',
                 price DOUBLE PRECISION DEFAULT 0,
                 expected_qty DOUBLE PRECISION DEFAULT 0,
                 counted_qty DOUBLE PRECISION DEFAULT NULL,
-                counted_by TEXT DEFAULT ''
+                counted_by TEXT DEFAULT '',
+                tare_weight DOUBLE PRECISION DEFAULT 0,
+                full_weight DOUBLE PRECISION DEFAULT 0
+            )""",
+            """CREATE TABLE IF NOT EXISTS inventory_sessions (
+                id SERIAL PRIMARY KEY,
+                venue_id INTEGER NOT NULL,
+                title TEXT NOT NULL,
+                closed_at TEXT NOT NULL,
+                total_count INTEGER DEFAULT 0,
+                counted_count INTEGER DEFAULT 0,
+                total_diff_money DOUBLE PRECISION DEFAULT 0,
+                snapshot_json TEXT DEFAULT '[]'
             )""",
             """CREATE TABLE IF NOT EXISTS staff_members (
                 id SERIAL PRIMARY KEY,
@@ -151,6 +165,9 @@ async def init_db() -> None:
                 status TEXT DEFAULT 'work',
                 UNIQUE (staff_id, work_date)
             )""",
+            "ALTER TABLE items ADD COLUMN IF NOT EXISTS barcode TEXT DEFAULT ''",
+            "ALTER TABLE items ADD COLUMN IF NOT EXISTS tare_weight DOUBLE PRECISION DEFAULT 0",
+            "ALTER TABLE items ADD COLUMN IF NOT EXISTS full_weight DOUBLE PRECISION DEFAULT 0",
         ]
         for s in stmts:
             await execute(s)
@@ -190,12 +207,25 @@ async def init_db() -> None:
                     venue_id INTEGER NOT NULL,
                     zone_name TEXT DEFAULT 'Основний склад',
                     sku TEXT DEFAULT '',
+                    barcode TEXT DEFAULT '',
                     name TEXT NOT NULL,
                     unit TEXT DEFAULT 'кг',
                     price REAL DEFAULT 0,
                     expected_qty REAL DEFAULT 0,
                     counted_qty REAL DEFAULT NULL,
-                    counted_by TEXT DEFAULT ''
+                    counted_by TEXT DEFAULT '',
+                    tare_weight REAL DEFAULT 0,
+                    full_weight REAL DEFAULT 0
+                );
+                CREATE TABLE IF NOT EXISTS inventory_sessions (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    venue_id INTEGER NOT NULL,
+                    title TEXT NOT NULL,
+                    closed_at TEXT NOT NULL,
+                    total_count INTEGER DEFAULT 0,
+                    counted_count INTEGER DEFAULT 0,
+                    total_diff_money REAL DEFAULT 0,
+                    snapshot_json TEXT DEFAULT '[]'
                 );
                 CREATE TABLE IF NOT EXISTS staff_members (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -213,6 +243,14 @@ async def init_db() -> None:
                 );
                 """
             )
+            cur = await db.execute("PRAGMA table_info(items)")
+            cols = {row[1] for row in await cur.fetchall()}
+            if "barcode" not in cols:
+                await db.execute("ALTER TABLE items ADD COLUMN barcode TEXT DEFAULT ''")
+            if "tare_weight" not in cols:
+                await db.execute("ALTER TABLE items ADD COLUMN tare_weight REAL DEFAULT 0")
+            if "full_weight" not in cols:
+                await db.execute("ALTER TABLE items ADD COLUMN full_weight REAL DEFAULT 0")
             await db.commit()
 
 
@@ -357,6 +395,9 @@ async def add_or_update_item(
     expected_qty: float = 0,
     zone_name: str = "Кухня / Холодильник",
     sku: str = "",
+    barcode: str = "",
+    tare_weight: float = 0,
+    full_weight: float = 0,
 ) -> int:
     clean_name = name.strip()
     existing = await fetch_one(
@@ -365,14 +406,27 @@ async def add_or_update_item(
     )
     if existing:
         await execute(
-            "UPDATE items SET zone_name = ?, sku = ?, unit = ?, price = ?, expected_qty = ? WHERE id = ?",
-            (zone_name, sku, unit, price, expected_qty, existing["id"]),
+            """UPDATE items SET zone_name = ?, sku = ?, barcode = ?, unit = ?, price = ?,
+               expected_qty = ?, tare_weight = ?, full_weight = ? WHERE id = ?""",
+            (zone_name, sku, barcode.strip(), unit, price, expected_qty, tare_weight, full_weight, existing["id"]),
         )
         return existing["id"]
     return await execute_insert(
-        """INSERT INTO items (venue_id, zone_name, sku, name, unit, price, expected_qty)
-           VALUES (?, ?, ?, ?, ?, ?, ?)""",
-        (venue_id, zone_name, sku, clean_name, unit, price, expected_qty),
+        """INSERT INTO items (venue_id, zone_name, sku, barcode, name, unit, price, expected_qty, tare_weight, full_weight)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+        (venue_id, zone_name, sku, barcode.strip(), clean_name, unit, price, expected_qty, tare_weight, full_weight),
+    )
+
+
+async def update_item_meta(
+    item_id: int,
+    barcode: str = "",
+    tare_weight: float = 0,
+    full_weight: float = 0,
+) -> None:
+    await execute(
+        "UPDATE items SET barcode = ?, tare_weight = ?, full_weight = ? WHERE id = ?",
+        (barcode.strip(), tare_weight, full_weight, item_id),
     )
 
 
@@ -388,11 +442,22 @@ async def reset_all_counts(venue_id: int) -> None:
     await execute("UPDATE items SET counted_qty = NULL, counted_by = '' WHERE venue_id = ?", (venue_id,))
 
 
-async def save_item_count(item_id: int, counted_qty: float, counted_by: str = "Персонал") -> None:
+async def save_item_count(
+    item_id: int,
+    counted_qty: float,
+    counted_by: str = "Персонал",
+    mode: str = "replace",
+) -> float:
+    final_qty = round(float(counted_qty), 3)
+    if mode == "add":
+        row = await fetch_one("SELECT counted_qty FROM items WHERE id = ?", (item_id,))
+        prev = float(row["counted_qty"]) if (row and row["counted_qty"] is not None) else 0.0
+        final_qty = round(prev + final_qty, 3)
     await execute(
         "UPDATE items SET counted_qty = ?, counted_by = ? WHERE id = ?",
-        (counted_qty, counted_by, item_id),
+        (final_qty, counted_by, item_id),
     )
+    return final_qty
 
 
 async def upsert_items_bulk(venue_id: int, rows: list[dict]) -> int:
@@ -405,8 +470,13 @@ async def upsert_items_bulk(venue_id: int, rows: list[dict]) -> int:
         price = float(r.get("price", 0) or 0)
         expected_qty = float(r.get("expected_qty", 0) or 0)
         sku = str(r.get("sku", "")).strip()
+        barcode = str(r.get("barcode", "")).strip()
+        tare_weight = float(r.get("tare_weight", 0) or 0)
+        full_weight = float(r.get("full_weight", 0) or 0)
         zone_name = str(r.get("zone_name", "Кухня / Холодильник")).strip() or "Кухня / Холодильник"
-        await add_or_update_item(venue_id, name, unit, price, expected_qty, zone_name, sku)
+        await add_or_update_item(
+            venue_id, name, unit, price, expected_qty, zone_name, sku, barcode, tare_weight, full_weight
+        )
         count += 1
     return count
 
@@ -430,11 +500,11 @@ async def apply_ai_counts(venue_id: int, recognized: list[dict], counted_by: str
                 break
 
         if matched:
-            await save_item_count(matched["id"], qty_val, counted_by)
+            await save_item_count(matched["id"], qty_val, counted_by, mode="replace")
             applied.append({"name": matched["name"], "qty": qty_val, "unit": matched["unit"], "created": False})
         else:
             new_id = await add_or_update_item(venue_id, entry["name"].strip(), unit, 0.0, 0.0)
-            await save_item_count(new_id, qty_val, counted_by)
+            await save_item_count(new_id, qty_val, counted_by, mode="replace")
             applied.append({"name": entry["name"].strip(), "qty": qty_val, "unit": unit, "created": True})
     return applied
 
@@ -468,6 +538,65 @@ async def get_inventory_report(venue_id: int) -> dict:
         "shortages": shortages,
         "items": items,
     }
+
+
+# --- АРХІВ ЗАВЕРШЕНИХ ПЕРЕОБЛІКІВ ---
+async def archive_current_session(venue_id: int, title: str = "", reset_counts: bool = True) -> dict:
+    report = await get_inventory_report(venue_id)
+    now = datetime.now(timezone.utc).isoformat()
+    sess_title = title.strip() or f"Ревізія {datetime.now().strftime('%d.%m.%Y %H:%M')}"
+    snapshot = [
+        {
+            "name": it["name"],
+            "zone_name": it["zone_name"],
+            "unit": it["unit"],
+            "price": it["price"],
+            "expected_qty": it["expected_qty"],
+            "counted_qty": it["counted_qty"],
+            "counted_by": it.get("counted_by", ""),
+        }
+        for it in report["items"]
+        if it["counted_qty"] is not None
+    ]
+    sess_id = await execute_insert(
+        """INSERT INTO inventory_sessions
+           (venue_id, title, closed_at, total_count, counted_count, total_diff_money, snapshot_json)
+           VALUES (?, ?, ?, ?, ?, ?, ?)""",
+        (
+            venue_id,
+            sess_title,
+            now,
+            report["total_count"],
+            report["counted_count"],
+            report["total_diff_money"],
+            json.dumps(snapshot, ensure_ascii=False),
+        ),
+    )
+    if reset_counts:
+        await reset_all_counts(venue_id)
+    return await fetch_one("SELECT * FROM inventory_sessions WHERE id = ?", (sess_id,))
+
+
+async def list_archived_sessions(venue_id: int) -> list[dict]:
+    return await fetch_all(
+        """SELECT id, venue_id, title, closed_at, total_count, counted_count, total_diff_money
+           FROM inventory_sessions WHERE venue_id = ? ORDER BY id DESC LIMIT 30""",
+        (venue_id,),
+    )
+
+
+async def get_archived_session(venue_id: int, session_id: int) -> dict | None:
+    row = await fetch_one(
+        "SELECT * FROM inventory_sessions WHERE venue_id = ? AND id = ?",
+        (venue_id, session_id),
+    )
+    if not row:
+        return None
+    try:
+        row["snapshot"] = json.loads(row.get("snapshot_json") or "[]")
+    except Exception:
+        row["snapshot"] = []
+    return row
 
 
 # --- ГРАФІК СПІВРОБІТНИКІВ ---

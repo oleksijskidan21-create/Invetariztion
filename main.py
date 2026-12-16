@@ -19,10 +19,12 @@ from database import (
     add_staff_member,
     add_venue_zone,
     apply_ai_counts,
+    archive_current_session,
     clear_item_count,
     delete_item,
     delete_staff_member,
     delete_venue_zone,
+    get_archived_session,
     get_inventory_report,
     get_staff_members,
     get_staff_shifts,
@@ -31,11 +33,13 @@ from database import (
     get_venue_zones,
     init_db,
     join_venue_by_code,
+    list_archived_sessions,
     remove_staff_access,
     rename_venue,
     reset_all_counts,
     save_item_count,
     set_staff_shift,
+    update_item_meta,
     upsert_items_bulk,
 )
 from excel_export import parse_inventory_file
@@ -59,6 +63,7 @@ class CountRequest(BaseModel):
     item_id: int
     counted_qty: float
     counted_by: str = "Персонал"
+    mode: str = "replace"  # "replace" або "add"
 
 
 class ItemCreateRequest(BaseModel):
@@ -69,6 +74,16 @@ class ItemCreateRequest(BaseModel):
     expected_qty: float = 0
     zone_name: str = "Кухня / Холодильник"
     sku: str = ""
+    barcode: str = ""
+    tare_weight: float = 0
+    full_weight: float = 0
+
+
+class ItemMetaRequest(BaseModel):
+    item_id: int
+    barcode: str = ""
+    tare_weight: float = 0
+    full_weight: float = 0
 
 
 class ItemDeleteRequest(BaseModel):
@@ -85,6 +100,12 @@ class ZoneRequest(BaseModel):
 class RenameRequest(BaseModel):
     venue_id: int
     title: str
+
+
+class ArchiveCreateRequest(BaseModel):
+    venue_id: int
+    title: str = ""
+    reset_counts: bool = True
 
 
 class StaffMemberRequest(BaseModel):
@@ -125,6 +146,7 @@ async def api_inventory(user_id: int = 1001, code: Optional[str] = None):
     report = await get_inventory_report(venue["id"])
     zones = await get_venue_zones(venue["id"])
     access = await get_venue_staff_access(venue["id"])
+    sessions = await list_archived_sessions(venue["id"])
     is_owner = int(venue["owner_id"]) == int(user_id) or int(user_id) == 1001
     return {
         "venue": venue,
@@ -132,14 +154,15 @@ async def api_inventory(user_id: int = 1001, code: Optional[str] = None):
         "blind_mode": not is_owner,
         "zones": zones,
         "staff_access": access,
+        "sessions": sessions,
         **report,
     }
 
 
 @app.post("/api/count")
 async def api_count(req: CountRequest):
-    await save_item_count(req.item_id, req.counted_qty, req.counted_by)
-    return {"status": "ok"}
+    final_qty = await save_item_count(req.item_id, req.counted_qty, req.counted_by, req.mode)
+    return {"status": "ok", "counted_qty": final_qty}
 
 
 @app.post("/api/count/clear")
@@ -157,9 +180,24 @@ async def api_reset_all(venue_id: int):
 @app.post("/api/items")
 async def api_add_item(req: ItemCreateRequest):
     item_id = await add_or_update_item(
-        req.venue_id, req.name, req.unit, req.price, req.expected_qty, req.zone_name, req.sku
+        req.venue_id,
+        req.name,
+        req.unit,
+        req.price,
+        req.expected_qty,
+        req.zone_name,
+        req.sku,
+        req.barcode,
+        req.tare_weight,
+        req.full_weight,
     )
     return {"status": "ok", "id": item_id}
+
+
+@app.post("/api/items/meta")
+async def api_update_item_meta(req: ItemMetaRequest):
+    await update_item_meta(req.item_id, req.barcode, req.tare_weight, req.full_weight)
+    return {"status": "ok"}
 
 
 @app.post("/api/items/delete")
@@ -174,6 +212,19 @@ async def api_import_file(venue_id: int = Form(...), file: UploadFile = File(...
     parsed = parse_inventory_file(content, file.filename or "import.xlsx")
     updated = await upsert_items_bulk(venue_id, parsed)
     return {"status": "ok", "updated": updated}
+
+
+# --- АРХІВ ПЕРЕОБЛІКІВ ---
+@app.post("/api/sessions/archive")
+async def api_archive_session(req: ArchiveCreateRequest):
+    sess = await archive_current_session(req.venue_id, req.title, req.reset_counts)
+    return {"status": "ok", "session": sess}
+
+
+@app.get("/api/sessions/{session_id}")
+async def api_get_session(session_id: int, venue_id: int):
+    sess = await get_archived_session(venue_id, session_id)
+    return {"status": "ok", "session": sess}
 
 
 @app.post("/api/zones/add")
