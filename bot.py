@@ -318,7 +318,7 @@ async def handle_voice_inventory(message: types.Message) -> None:
     buf = BytesIO()
     await bot.download(file_obj, destination=buf)
 
-    transcript, recognized = await analyze_voice_inventory(buf.getvalue())
+        transcript, recognized = await analyze_voice_inventory(buf.getvalue())
     if not recognized:
         await status_msg.edit_text(
             "⚠️ Не вдалося розпізнати товари та цифри. Перевірте ключі <code>GROQ_API_KEY</code> / <code>GEMINI_API_KEY</code> "
@@ -332,13 +332,11 @@ async def handle_voice_inventory(message: types.Message) -> None:
 
     lines = [f"👑 <b>AI Голосовий ввід ({venue['title']})</b>"]
     if transcript:
-        lines.append(f"🗣 <i>«{transcript}»</i>
-")
+        lines.append(f"🗣 <i>«{transcript}»</i>")
     for a in applied:
         tag = " (нова позиція)" if a["created"] else ""
         lines.append(f"• <b>{a['name']}</b>: {a['qty']} {a['unit']}{tag}")
     await status_msg.edit_text("\n".join(lines))
-
 
 # --- ПРЕМІУМ AI: АНАЛІЗ ТА ПІДРАХУНОК ПО ФОТО СПИСКУ ---
 @dp.message(F.photo)
@@ -347,6 +345,7 @@ async def handle_photo_inventory(message: types.Message) -> None:
     photo = message.photo[-1]
     buf = BytesIO()
     await bot.download(photo, destination=buf)
+
 
     recognized = await analyze_photo_inventory(buf.getvalue(), mime_type="image/jpeg")
     if not recognized:
