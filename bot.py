@@ -1,4 +1,5 @@
 import os
+from io import BytesIO
 from aiogram import Bot, Dispatcher, F, types
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
@@ -12,8 +13,8 @@ from aiogram.types import (
     WebAppInfo,
 )
 
-from database import get_workspace_state, join_restaurant_by_code, seed_demo_restaurant
-from excel_export import build_inventory_xlsx
+from database import bulk_upsert_products, get_workspace_state, join_restaurant_by_code, seed_demo_restaurant
+from excel_export import build_import_template_xlsx, build_inventory_xlsx, parse_uploaded_catalog
 
 BOT_TOKEN = os.getenv("BOT_TOKEN", "")
 WEBAPP_URL = os.getenv("WEBAPP_URL", "https://example.com")
@@ -27,7 +28,7 @@ def main_kb() -> ReplyKeyboardMarkup:
         keyboard=[
             [KeyboardButton(text="📋 Відкрити інвентаризацію", web_app=WebAppInfo(url=WEBAPP_URL))],
             [KeyboardButton(text="📊 Звіт за поточний переоблік"), KeyboardButton(text="📥 Завантажити Excel")],
-            [KeyboardButton(text="👥 Код для персоналу")],
+            [KeyboardButton(text="📤 Імпорт каталогу (Excel)"), KeyboardButton(text="👥 Код для персоналу")],
         ],
         resize_keyboard=True,
     )
@@ -53,9 +54,53 @@ async def cmd_start(message: types.Message, command: CommandObject):
         "👋 <b>Вітаю у системі ресторанної інвентаризації!</b>\n\n"
         "• Проводьте сліпий переоблік по зонах (Кухня, Бар, Склад)\n"
         "• Налаштовуйте щоденні, тижневі та місячні графіки\n"
-        "• Отримуйте миттєву звірку нестач та Excel-акт в 1 клік\n\n"
+        "• Імпортуйте прайси та вивантажуйте Excel-акт в 1 клік\n\n"
         "Натисніть <b>«📋 Відкрити інвентаризацію»</b>, щоб відкрити Mini App:",
         reply_markup=main_kb(),
+    )
+
+
+@dp.message(F.text == "📤 Імпорт каталогу (Excel)")
+async def msg_import_guide(message: types.Message):
+    buf = build_import_template_xlsx()
+    doc = BufferedInputFile(buf.read(), filename="Shablon_Katalog_RestoStock.xlsx")
+    await message.answer_document(
+        doc,
+        caption=(
+            "📤 <b>Масовий імпорт товарів та залишків</b>\n\n"
+            "1. Завантажте цей шаблон або вивантажте список залишків із вашої POS-системи (Poster / iiko / 1C).\n"
+            "2. Надішліть файл <b>.xlsx</b> або <b>.csv</b> прямо сюди в чат (або завантажте у вкладці <i>«Каталог»</i> всередині Mini App).\n\n"
+            "Система автоматично оновить ціни й облікові норми для наявних позицій і додасть нові!"
+        ),
+    )
+
+
+@dp.message(F.document)
+async def handle_excel_upload(message: types.Message):
+    doc = message.document
+    fname = doc.file_name or ""
+    if not (fname.lower().endswith(".xlsx") or fname.lower().endswith(".csv")):
+        await message.answer("⚠️ Будь ласка, надішліть файл у форматі <b>.xlsx</b> або <b>.csv</b>.")
+        return
+
+    wait_msg = await message.answer("⏳ Обробляю файл каталогу...")
+    buf = BytesIO()
+    await bot.download(doc, destination=buf)
+    rows = parse_uploaded_catalog(fname, buf.getvalue())
+
+    if not rows:
+        await wait_msg.edit_text("❌ Не вдалося знайти позиції у файлі. Перевірте, чи є колонка з назвою товару.")
+        return
+
+    res = await bulk_upsert_products(message.from_user.id, message.from_user.full_name, rows, replace_mode=False)
+    kb = InlineKeyboardMarkup(
+        inline_keyboard=[[InlineKeyboardButton(text="📱 Перевірити в Mini App", web_app=WebAppInfo(url=WEBAPP_URL))]]
+    )
+    await wait_msg.edit_text(
+        f"✅ <b>Імпорт завершено!</b>\n\n"
+        f"🆕 Додано нових позицій: <b>{res['added']}</b>\n"
+        f"🔄 Оновлено існуючих: <b>{res['updated']}</b>",
+        reply_markup=kb,
     )
 
 

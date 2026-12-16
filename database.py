@@ -21,7 +21,7 @@ async def init_db():
             restaurant_id INTEGER NOT NULL,
             user_id INTEGER NOT NULL,
             full_name TEXT,
-            role TEXT NOT NULL DEFAULT 'staff', -- 'owner' | 'staff'
+            role TEXT NOT NULL DEFAULT 'staff',
             joined_at TEXT NOT NULL,
             UNIQUE(restaurant_id, user_id)
         );
@@ -38,7 +38,7 @@ async def init_db():
             restaurant_id INTEGER NOT NULL,
             title TEXT NOT NULL,
             zone_filter TEXT DEFAULT 'ALL',
-            frequency TEXT NOT NULL, -- 'daily' | 'weekly' | 'monthly'
+            frequency TEXT NOT NULL,
             day_label TEXT NOT NULL,
             time_hhmm TEXT DEFAULT '22:00',
             is_active INTEGER DEFAULT 1
@@ -49,7 +49,7 @@ async def init_db():
             restaurant_id INTEGER NOT NULL,
             name TEXT NOT NULL,
             zone TEXT NOT NULL,
-            unit TEXT NOT NULL, -- 'кг' | 'л' | 'шт' | 'пляш.'
+            unit TEXT NOT NULL,
             expected_qty REAL NOT NULL DEFAULT 0,
             unit_price REAL NOT NULL DEFAULT 0,
             is_archived INTEGER DEFAULT 0
@@ -59,7 +59,7 @@ async def init_db():
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             restaurant_id INTEGER NOT NULL,
             title TEXT NOT NULL,
-            status TEXT DEFAULT 'open', -- 'open' | 'closed'
+            status TEXT DEFAULT 'open',
             started_by INTEGER NOT NULL,
             started_at TEXT NOT NULL,
             closed_at TEXT
@@ -148,10 +148,13 @@ async def seed_demo_restaurant(user_id: int, full_name: str):
         )
         sess_id = cur_sess.lastrowid
 
-        # Попередньо заповнимо 3 позиції для наочності
-        cur_p = await db.execute("SELECT id, expected_qty FROM products WHERE restaurant_id = ? LIMIT 3", (rest_id,))
+        cur_p = await db.execute("SELECT id FROM products WHERE restaurant_id = ? LIMIT 3", (rest_id,))
         sample_prods = await cur_p.fetchall()
-        sample_vals = [(sample_prods[0]["id"], 8.1, "9.3 - 1.2 тара"), (sample_prods[1]["id"], 12.0, "2 ящ × 6"), (sample_prods[2]["id"], 6.4, "")]
+        sample_vals = [
+            (sample_prods[0]["id"], 8.1, "9.3 - 1.2 тара"),
+            (sample_prods[1]["id"], 12.0, "2 ящ × 6"),
+            (sample_prods[2]["id"], 6.4, ""),
+        ]
         for pid, qty, note in sample_vals:
             await db.execute(
                 """INSERT INTO inventory_counts (session_id, product_id, actual_qty, formula_note, updated_by_name, updated_at)
@@ -227,7 +230,6 @@ async def get_workspace_state(user_id: int, full_name: str = "Користува
             ).fetchall()
         ]
 
-    # Формуємо зведений список позицій
     items = []
     total_diff_uah = 0.0
     for p in products:
@@ -299,6 +301,76 @@ async def add_product(user_id: int, actor_name: str, name: str, zone: str, unit:
             (rest_id, actor_name, f"Додано позицію «{name}» ({zone})", now),
         )
         await db.commit()
+
+
+async def bulk_upsert_products(user_id: int, actor_name: str, rows: list[dict], replace_mode: bool = False):
+    """
+    Масовий імпорт/оновлення позицій каталогу з Excel/CSV.
+    rows: [{"name": str, "zone": str, "unit": str, "expected_qty": float, "unit_price": float}, ...]
+    """
+    state = await get_workspace_state(user_id, actor_name)
+    rest_id = state["restaurant"]["id"]
+    now = datetime.now(timezone.utc).isoformat()
+    added = 0
+    updated = 0
+
+    async with aiosqlite.connect(DB_PATH) as db:
+        db.row_factory = aiosqlite.Row
+        if replace_mode:
+            await db.execute("UPDATE products SET is_archived = 1 WHERE restaurant_id = ?", (rest_id,))
+
+        existing_zones = {
+            r["name"].lower(): r["name"]
+            for r in await (await db.execute("SELECT name FROM zones WHERE restaurant_id = ?", (rest_id,))).fetchall()
+        }
+        next_sort = len(existing_zones)
+
+        for r in rows:
+            name = str(r.get("name", "")).strip()
+            if not name:
+                continue
+            zone_raw = str(r.get("zone", "")).strip() or "Загальний склад"
+            unit = str(r.get("unit", "")).strip() or "кг"
+            expected_qty = float(r.get("expected_qty", 0) or 0)
+            unit_price = float(r.get("unit_price", 0) or 0)
+
+            # Додаємо нову зону зберігання, якщо її ще немає в закладі
+            if zone_raw.lower() not in existing_zones:
+                await db.execute(
+                    "INSERT INTO zones (restaurant_id, name, sort_order) VALUES (?, ?, ?)",
+                    (rest_id, zone_raw, next_sort),
+                )
+                existing_zones[zone_raw.lower()] = zone_raw
+                next_sort += 1
+            zone_clean = existing_zones[zone_raw.lower()]
+
+            cur = await db.execute(
+                "SELECT id FROM products WHERE restaurant_id = ? AND LOWER(name) = LOWER(?) AND is_archived = 0 LIMIT 1",
+                (rest_id, name),
+            )
+            found = await cur.fetchone()
+            if found:
+                await db.execute(
+                    """UPDATE products SET zone = ?, unit = ?, expected_qty = ?, unit_price = ?
+                    WHERE id = ?""",
+                    (zone_clean, unit, expected_qty, unit_price, found["id"]),
+                )
+                updated += 1
+            else:
+                await db.execute(
+                    """INSERT INTO products (restaurant_id, name, zone, unit, expected_qty, unit_price)
+                    VALUES (?, ?, ?, ?, ?, ?)""",
+                    (rest_id, name, zone_clean, unit, expected_qty, unit_price),
+                )
+                added += 1
+
+        await db.execute(
+            "INSERT INTO audit_logs (restaurant_id, actor_name, action_text, created_at) VALUES (?, ?, ?, ?)",
+            (rest_id, actor_name, f"Імпорт із Excel: додано {added}, оновлено {updated} позицій", now),
+        )
+        await db.commit()
+
+    return {"added": added, "updated": updated}
 
 
 async def update_product(user_id: int, actor_name: str, product_id: int, name: str, zone: str, unit: str, expected_qty: float, unit_price: float):

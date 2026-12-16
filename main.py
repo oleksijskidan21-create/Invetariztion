@@ -5,7 +5,7 @@ from typing import Optional
 
 import uvicorn
 from dotenv import load_dotenv
-from fastapi import FastAPI
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -16,6 +16,7 @@ from bot import bot, dp
 from database import (
     add_product,
     archive_product,
+    bulk_upsert_products,
     get_workspace_state,
     init_db,
     save_count,
@@ -23,7 +24,7 @@ from database import (
     start_new_session,
     update_product,
 )
-from excel_export import build_inventory_xlsx
+from excel_export import build_import_template_xlsx, build_inventory_xlsx, parse_uploaded_catalog
 from scheduler import setup_scheduler
 
 
@@ -113,6 +114,31 @@ async def api_product(req: ProductReq):
     else:
         await add_product(req.user_id, req.actor_name, req.name, req.zone, req.unit, req.expected_qty, req.unit_price)
     return {"status": "ok"}
+
+
+@app.post("/api/products/import")
+async def api_import_products(
+    user_id: int = Form(1001),
+    actor_name: str = Form("Власник"),
+    replace_mode: bool = Form(False),
+    file: UploadFile = File(...),
+):
+    content = await file.read()
+    rows = parse_uploaded_catalog(file.filename or "catalog.xlsx", content)
+    if not rows:
+        raise HTTPException(status_code=400, detail="Не вдалося розпізнати позиції у файлі")
+    res = await bulk_upsert_products(user_id, actor_name, rows, replace_mode=replace_mode)
+    return {"status": "ok", **res}
+
+
+@app.get("/api/products/template")
+async def api_download_template():
+    buf = build_import_template_xlsx()
+    return StreamingResponse(
+        buf,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": "attachment; filename=Shablon_Katalog_RestoStock.xlsx"},
+    )
 
 
 @app.post("/api/products/archive")

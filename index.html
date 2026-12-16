@@ -158,12 +158,15 @@
     </div>
   </div>
 
-  <!-- ВКЛАДКА 3: КАТАЛОГ ТОВАРІВ -->
+  <!-- ВКЛАДКА 3: КАТАЛОГ ТОВАРІВ ТА ІМПОРТ EXCEL -->
   <div id="tab-catalog" class="tab">
     <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:12px;flex-wrap:wrap;">
         <h3 style="margin:0;font-size:16px;">📦 Каталог і норми</h3>
-        <button class="badge badge-green" style="border:none;padding:7px 12px;cursor:pointer;" onclick="openProductModal()">+ Додати товар</button>
+        <div style="display:flex;gap:6px;">
+          <button class="badge badge-blue" style="border:none;padding:7px 10px;cursor:pointer;" onclick="openImportModal()">📤 Імпорт Excel</button>
+          <button class="badge badge-green" style="border:none;padding:7px 10px;cursor:pointer;" onclick="openProductModal()">+ Додати</button>
+        </div>
       </div>
       <div id="catalogList"></div>
     </div>
@@ -193,6 +196,26 @@
     </div>
   </div>
 
+  <!-- МОДАЛКА ІМПОРТУ EXCEL -->
+  <div class="modal-bg" id="importModal">
+    <div class="modal">
+      <h3 style="margin-top:0;">📤 Масовий імпорт із Excel / CSV</h3>
+      <p style="font-size:13px;color:var(--muted);margin-top:0;">
+        Завантажте файл <b>.xlsx</b> або <b>.csv</b> (із Poster, iiko, 1C або наш шаблон). Система оновить норми та ціни існуючих позицій і додасть нові.
+      </p>
+      <button class="zone-chip" style="width:100%;margin-bottom:12px;text-align:center;" onclick="downloadTemplate()">
+        📄 Завантажити зразок шаблону (.xlsx)
+      </button>
+      <input type="file" id="importFileInput" accept=".xlsx,.csv" />
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:12px;">
+        <input type="checkbox" id="importReplaceChk" style="width:auto;margin:0;" />
+        <span>Замінити старий каталог (архівувати попередні позиції)</span>
+      </label>
+      <button class="btn-primary" id="importSubmitBtn" onclick="submitImportExcel()">🚀 Завантажити в каталог</button>
+      <button class="zone-chip" style="width:100%;margin-top:8px;text-align:center;" onclick="closeModals()">Скасувати</button>
+    </div>
+  </div>
+
   <!-- МОДАЛКА КАЛЬКУЛЯТОРА ТАРИ / КОРОБОК -->
   <div class="modal-bg" id="calcModal">
     <div class="modal">
@@ -212,12 +235,7 @@
     <div class="modal">
       <h3 id="prodModalTitle" style="margin-top:0;">Товар каталогу</h3>
       <input id="pmName" placeholder="Назва інгредієнта *" />
-      <select id="pmZone">
-        <option value="Холодильник 1">Холодильник 1</option>
-        <option value="Сухий склад">Сухий склад</option>
-        <option value="Барна стійка">Барна стійка</option>
-        <option value="М'ясний цех">М'ясний цех</option>
-      </select>
+      <select id="pmZone"></select>
       <select id="pmUnit">
         <option value="кг">кг</option>
         <option value="л">л</option>
@@ -236,13 +254,7 @@
     <div class="modal">
       <h3 style="margin-top:0;">Налаштування графіка</h3>
       <input id="smTitle" placeholder="Назва (напр. Кухня — тижневий)" />
-      <select id="smZone">
-        <option value="ALL">Усі зони</option>
-        <option value="Холодильник 1">Холодильник 1</option>
-        <option value="Сухий склад">Сухий склад</option>
-        <option value="Барна стійка">Барна стійка</option>
-        <option value="М'ясний цех">М'ясний цех</option>
-      </select>
+      <select id="smZone"></select>
       <select id="smFreq">
         <option value="daily">Щодня</option>
         <option value="weekly">Щотижня</option>
@@ -300,11 +312,17 @@
 
   function renderZones() {
     const bar = document.getElementById("zonesBar");
-    const zones = ["ALL", ...state.zones.map(z => z.name)];
+    const zoneNames = state.zones.map(z => z.name);
+    const zones = ["ALL", ...zoneNames];
     bar.innerHTML = zones.map(z => {
       const label = z === "ALL" ? "Усі зони" : z;
-      return `<div class="zone-chip ${activeZone === z ? "active" : ""}" onclick="selectZone('${z.replace(/'/g, "\\'")}')">${label}</div>`;
+      return `<div class="zone-chip ${activeZone === z ? "active" : ""}" onclick="selectZone('${z.replace(/'/g, "\'")}')">${label}</div>`;
     }).join("");
+
+    // Оновлюємо селекти зон у модалках
+    const opts = zoneNames.map(z => `<option value="${z}">${z}</option>`).join("");
+    document.getElementById("pmZone").innerHTML = opts;
+    document.getElementById("smZone").innerHTML = `<option value="ALL">Усі зони</option>` + opts;
   }
 
   function selectZone(z) {
@@ -342,7 +360,7 @@
             <input class="qty-input ${val !== "" ? "filled" : ""}" type="number" step="0.01"
               value="${val}" placeholder="0.0"
               onchange="saveItemCount(${item.id}, this.value, '')" />
-            <button class="icon-btn" onclick="openCalc(${item.id}, '${item.name.replace(/'/g, "\\'")}')">🧮</button>
+            <button class="icon-btn" onclick="openCalc(${item.id}, '${item.name.replace(/'/g, "\'")}')">🧮</button>
           </div>
         </div>
       `;
@@ -525,6 +543,47 @@
       body: JSON.stringify({ user_id: USER_ID, actor_name: FULL_NAME, product_id: id })
     });
     loadState();
+  }
+
+  function openImportModal() {
+    document.getElementById("importFileInput").value = "";
+    document.getElementById("importReplaceChk").checked = false;
+    document.getElementById("importModal").classList.add("open");
+  }
+
+  function downloadTemplate() {
+    window.open("/api/products/template", "_blank");
+  }
+
+  async function submitImportExcel() {
+    const fileInput = document.getElementById("importFileInput");
+    if (!fileInput.files.length) return alert("Оберіть файл .xlsx або .csv");
+    const btn = document.getElementById("importSubmitBtn");
+    btn.disabled = true;
+    btn.textContent = "⏳ Завантаження...";
+
+    const form = new FormData();
+    form.append("user_id", USER_ID);
+    form.append("actor_name", FULL_NAME);
+    form.append("replace_mode", document.getElementById("importReplaceChk").checked);
+    form.append("file", fileInput.files[0]);
+
+    try {
+      const res = await fetch("/api/products/import", { method: "POST", body: form });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.detail || "Помилка імпорту файлу");
+      } else {
+        alert(`✅ Готово! Додано: ${data.added}, оновлено: ${data.updated} позицій.`);
+        closeModals();
+        loadState();
+      }
+    } catch (e) {
+      alert("Помилка з'єднання під час завантаження файлу");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "🚀 Завантажити в каталог";
+    }
   }
 
   function renderReports() {
