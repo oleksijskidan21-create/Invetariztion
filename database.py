@@ -226,32 +226,11 @@ async def create_venue(owner_id: int, title: str, venue_type: str = "Ресто�
     for z in ["Кухня / Холодильник", "Бар", "Сухий склад"]:
         await execute("INSERT INTO zones (venue_id, name) VALUES (?, ?)", (venue_id, z))
 
-    seed_items = [
-        (venue_id, "Кухня / Холодильник", "FISH-01", "Лосось охолоджений філе", "кг", 680.0, 2.50, 2.10, "Кухар"),
-        (venue_id, "Кухня / Холодильник", "MEAT-01", "Яловичина вирізка", "кг", 420.0, 4.00, 4.00, "Кухар"),
-        (venue_id, "Кухня / Холодильник", "DAIRY-01", "Сир Моцарела", "кг", 260.0, 3.00, 3.00, "Кухар"),
-        (venue_id, "Кухня / Холодильник", "VEG-01", "Томати рожеві", "кг", 95.0, 5.00, None, ""),
-        (venue_id, "Сухий склад", "OIL-01", "Олія оливкова Extra Virgin", "л", 390.0, 3.00, None, ""),
-        (venue_id, "Бар", "BAR-01", "Кава зернова Arabica", "кг", 640.0, 4.00, None, ""),
-        (venue_id, "Бар", "BAR-02", "Молоко 2.5%", "л", 42.0, 12.00, None, ""),
-        (venue_id, "Сухий склад", "GROC-01", "Борошно пшеничне в/ґ", "кг", 24.0, 10.00, None, ""),
-    ]
-    for it in seed_items:
-        await execute(
-            """INSERT INTO items (venue_id, zone_name, sku, name, unit, price, expected_qty, counted_qty, counted_by)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-            it,
-        )
-
-    await execute_insert(
-        "INSERT INTO staff_members (venue_id, name, position) VALUES (?, ?, ?)",
-        (venue_id, "Марина", "Кухар"),
-    )
     await set_active_venue(owner_id, venue_id)
     return await fetch_one("SELECT * FROM venues WHERE id = ?", (venue_id,))
 
 
-async def get_or_create_venue(owner_id: int, default_title: str = "Кавказький двір") -> dict:
+async def get_or_create_venue(owner_id: int, default_title: str = "Мій заклад") -> dict:
     row = await fetch_one("SELECT * FROM venues WHERE owner_id = ? ORDER BY id ASC LIMIT 1", (owner_id,))
     if row:
         return row
@@ -527,7 +506,10 @@ async def set_staff_shift(venue_id: int, staff_id: int, work_date: str, status: 
         (staff_id, work_date),
     )
     if existing:
-        await execute("UPDATE staff_shifts SET status = ? WHERE id = ?", (status, existing["id"]))
+        await execute(
+            "UPDATE staff_shifts SET status = ? WHERE id = ?",
+            (status, existing["id"]),
+        )
     else:
         await execute(
             "INSERT INTO staff_shifts (venue_id, staff_id, work_date, status) VALUES (?, ?, ?, ?)",
