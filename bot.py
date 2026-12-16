@@ -17,7 +17,10 @@ from aiogram.types import (
     WebAppInfo,
 )
 
+from ai_assistant import analyze_photo_inventory, analyze_voice_inventory
 from database import (
+    USE_PG,
+    apply_ai_counts,
     create_venue,
     get_inventory_report,
     get_user_venue,
@@ -28,7 +31,7 @@ from database import (
     set_active_venue,
     upsert_items_bulk,
 )
-from excel_export import build_inventory_excel, parse_inventory_excel
+from excel_export import build_inventory_excel, parse_inventory_file
 
 BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
 WEBAPP_URL = os.getenv("WEBAPP_URL", "https://invetariztion-production.up.railway.app").strip()
@@ -52,32 +55,35 @@ def main_kb(venue_code: str) -> ReplyKeyboardMarkup:
                 KeyboardButton(text="📥 Завантажити Excel"),
             ],
             [
-                KeyboardButton(text="📤 Імпорт каталогу (Excel)"),
+                KeyboardButton(text="📤 Імпорт каталогу (Excel/CSV)"),
                 KeyboardButton(text="👥 Код для персоналу"),
             ],
             [
-                KeyboardButton(text="🏢 Мої заклади / Зміна назви"),
-                KeyboardButton(text="ℹ️ Допомога та опис"),
+                KeyboardButton(text="🏢 Заклади та зони"),
+                KeyboardButton(text="ℹ️ Допомога / AI Преміум"),
             ],
         ],
         resize_keyboard=True,
     )
 
 
-def venue_manage_kb(venues: list[dict], active_id: int) -> InlineKeyboardMarkup:
+def venue_manage_kb(venues: list[dict], active_id: int, venue_code: str) -> InlineKeyboardMarkup:
     rows = []
     for v in venues:
         mark = "✅ " if v["id"] == active_id else "▫️ "
         role = " (персонал)" if v.get("is_staff") else ""
         rows.append(
-            [
-                InlineKeyboardButton(
-                    text=f"{mark}{v['title']}{role}",
-                    callback_data=f"select_venue:{v['id']}",
-                )
-            ]
+            [InlineKeyboardButton(text=f"{mark}{v['title']}{role}", callback_data=f"select_venue:{v['id']}")]
         )
     rows.append([InlineKeyboardButton(text="✏️ Змінити назву поточного закладу", callback_data="rename_venue")])
+    rows.append(
+        [
+            InlineKeyboardButton(
+                text="🗂 Зони, персонал і графік у Mini App",
+                web_app=WebAppInfo(url=f"{WEBAPP_URL}?code={venue_code}"),
+            )
+        ]
+    )
     rows.append(
         [
             InlineKeyboardButton(text="➕ Ресторан / Кафе", callback_data="new_venue:Ресторан"),
@@ -88,16 +94,13 @@ def venue_manage_kb(venues: list[dict], active_id: int) -> InlineKeyboardMarkup:
 
 
 HELP_TEXT = (
-    "ℹ️ <b>Ревізор Pro / Revizor Kitchen — опис та інструкція</b>\n\n"
-    "Бот допомагає швидко проводити переоблік на кухні, барі, складі чи в магазині без паперових бланків:\n\n"
-    "1️⃣ <b>Оберіть або створіть заклад:</b> натисніть <i>«🏢 Мої заклади / Зміна назви»</i>, щоб перемкнутися між точками, "
-    "створити новий заклад або перейменувати поточний.\n"
-    "2️⃣ <b>Завантажте залишки з Excel:</b> натисніть <i>«📤 Імпорт каталогу (Excel)»</i>, заповніть шаблон "
-    "(Артикул, Назва, Од., Ціна, Облік) та надішліть файл <code>.xlsx</code> у чат.\n"
-    "3️⃣ <b>Проведіть переоблік у Mini App:</b> натисніть <i>«📋 Відкрити інвентаризацію»</i> та внесіть фактичну кількість.\n"
-    "4️⃣ <b>Підключіть персонал (сліпий режим):</b> натисніть <i>«👥 Код для персоналу»</i> і передайте посилання кухарю/бармену — "
-    "вони бачитимуть список товарів без облікових залишків і цін.\n"
-    "5️⃣ <b>Отримайте звіт:</b> натисніть <i>«📊 Звіт за поточний переоблік»</i> або вивантажте <i>«📥 Завантажити Excel»</i>."
+    "ℹ️ <b>Ревізор Pro / Revizor Kitchen — опис можливостей</b>\n\n"
+    "1️⃣ <b>Імпорт 200–500 позицій з Excel / CSV:</b> натисніть <i>«📤 Імпорт каталогу (Excel/CSV)»</i> і надішліть вивантаження з Poster / iiko / 1C.\n"
+    "2️⃣ <b>Інвентаризація та зони зберігання:</b> у Mini App можна додавати/видаляти товари, редагувати цехи й холодильники та обнуляти залишки.\n"
+    "3️⃣ <b>Графік персоналу:</b> у Mini App відкрийте вкладку <i>«Графік»</i>, додайте співробітників (наприклад, Марина — кухар) і відмітьте в календарі робочі дні та вихідні.\n"
+    "4️⃣ <b>👑 AI Преміум (голос і фото списку):</b>\n"
+    "• Надішліть <b>голосове повідомлення</b> у чат: <i>«Лосось 4.2 кг, вершки 6 літрів»</i> — AI сам рознесе цифри по позиціях.\n"
+    "• Надішліть <b>фото рукописного списку</b> чи накладної — система розпізнає товари та запише фактичні залишки."
 )
 
 
@@ -114,38 +117,39 @@ async def cmd_start(message: types.Message, command: CommandObject, state: FSMCo
         if venue:
             await message.answer(
                 f"✅ Ви підключені до закладу <b>{venue['title']}</b> у режимі сліпого переобліку.\n"
-                "Натисніть <b>«📋 Відкрити інвентаризацію»</b>, щоб вносити фактичні залишки.",
+                "Відкрийте Mini App або надиктуйте залишки голосовим повідомленням!",
                 reply_markup=main_kb(venue["venue_code"]),
             )
             return
 
     venue = await get_user_venue(message.from_user.id)
+    db_status = "PostgreSQL (постійна хмарна БД)" if USE_PG else "SQLite (локальна БД)"
     await message.answer(
-        f"👋 Вітаємо у <b>Ревізор Pro / Revizor Kitchen</b>!\n"
-        "Це ваш помічник для швидкого переобліку кухні, бару та складу зі звітами в Excel і сліпим режимом для персоналу.\n\n"
-        f"🏢 Активний заклад: <b>{venue['title']}</b> ({venue.get('venue_type', 'Ресторан')})\n"
-        f"🔑 Код закладу: <code>{venue['venue_code']}</code>\n\n"
-        "Оберіть дію в меню нижче (натисніть <b>«🏢 Мої заклади / Зміна назви»</b>, щоб перейменувати або додати точку):",
+        f"👋 Вітаємо у <b>Ревізор Pro / Revizor Kitchen</b>!\n\n"
+        f"🏢 Активний заклад: <b>{venue['title']}</b>\n"
+        f"🔑 Код для персоналу: <code>{venue['venue_code']}</code>\n"
+        f"🗄 База даних: <b>{db_status}</b>\n\n"
+        "Відкрийте <b>Mini App</b> для переобліку, графіка персоналу та налаштування зон, або надішліть Excel/голос/фото прямо сюди:",
         reply_markup=main_kb(venue["venue_code"]),
     )
 
 
 @dp.message(Command("help"))
-@dp.message(F.text == "ℹ️ Допомога та опис")
+@dp.message(F.text == "ℹ️ Допомога / AI Преміум")
 async def msg_help(message: types.Message) -> None:
     await message.answer(HELP_TEXT)
 
 
-@dp.message(F.text == "🏢 Мої заклади / Зміна назви")
+@dp.message(F.text == "🏢 Заклади та зони")
 async def msg_venues(message: types.Message, state: FSMContext) -> None:
     await state.clear()
     active = await get_user_venue(message.from_user.id)
     venues = await list_user_venues(message.from_user.id)
     await message.answer(
-        f"🏢 <b>Керування закладами</b>\n"
-        f"Зараз активний: <b>{active['title']}</b> ({active.get('venue_type', 'Ресторан')})\n\n"
-        "Оберіть заклад зі списку нижче, змініть назву поточного або створіть новий:",
-        reply_markup=venue_manage_kb(venues, active["id"]),
+        f"🏢 <b>Керування закладами та зонами</b>\n"
+        f"Активний: <b>{active['title']}</b>\n\n"
+        "Оберіть заклад, перейменуйте поточний або відкрийте Mini App для керування цехами та доступом:",
+        reply_markup=venue_manage_kb(venues, active["id"], active["venue_code"]),
     )
 
 
@@ -158,28 +162,24 @@ async def cb_select_venue(callback: types.CallbackQuery) -> None:
         return
     venues = await list_user_venues(callback.from_user.id)
     await callback.message.edit_text(
-        f"✅ Активний заклад перемкнено на: <b>{venue['title']}</b>\n"
-        f"🔑 Код: <code>{venue['venue_code']}</code>",
-        reply_markup=venue_manage_kb(venues, venue["id"]),
+        f"✅ Активний заклад: <b>{venue['title']}</b>\n🔑 Код: <code>{venue['venue_code']}</code>",
+        reply_markup=venue_manage_kb(venues, venue["id"], venue["venue_code"]),
     )
     await callback.message.answer(
-        f"Меню оновлено для закладу <b>{venue['title']}</b>:",
+        f"Меню оновлено для <b>{venue['title']}</b>:",
         reply_markup=main_kb(venue["venue_code"]),
     )
-    await callback.answer("Заклад обрано")
+    await callback.answer("Обрано")
 
 
 @dp.callback_query(F.data == "rename_venue")
 async def cb_rename_venue(callback: types.CallbackQuery, state: FSMContext) -> None:
     venue = await get_user_venue(callback.from_user.id)
     if venue["owner_id"] != callback.from_user.id:
-        await callback.answer("Змінювати назву може лише власник закладу.", show_alert=True)
+        await callback.answer("Перейменовувати може лише власник закладу.", show_alert=True)
         return
     await state.set_state(VenueStates.waiting_rename_venue)
-    await callback.message.answer(
-        f"✏️ Поточна назва: <b>{venue['title']}</b>\n"
-        "Надішліть нову назву закладу одним повідомленням:"
-    )
+    await callback.message.answer(f"✏️ Поточна назва: <b>{venue['title']}</b>\nВведіть нову назву закладу:")
     await callback.answer()
 
 
@@ -193,7 +193,7 @@ async def process_rename_venue(message: types.Message, state: FSMContext) -> Non
     updated = await rename_venue(venue["id"], new_title)
     await state.clear()
     await message.answer(
-        f"✅ Назву закладу змінено на <b>{updated['title']}</b>!",
+        f"✅ Назву змінено на <b>{updated['title']}</b>!",
         reply_markup=main_kb(updated["venue_code"]),
     )
 
@@ -203,10 +203,7 @@ async def cb_new_venue(callback: types.CallbackQuery, state: FSMContext) -> None
     vtype = callback.data.split(":", 1)[1]
     await state.update_data(new_venue_type=vtype)
     await state.set_state(VenueStates.waiting_new_venue_name)
-    await callback.message.answer(
-        f"➕ Створення нового об'єкта (тип: <b>{vtype}</b>).\n"
-        "Введіть назву нового закладу або складу:"
-    )
+    await callback.message.answer(f"➕ Створення нового об'єкта ({vtype}). Введіть назву:")
     await callback.answer()
 
 
@@ -214,15 +211,14 @@ async def cb_new_venue(callback: types.CallbackQuery, state: FSMContext) -> None
 async def process_new_venue_name(message: types.Message, state: FSMContext) -> None:
     title = (message.text or "").strip()
     if len(title) < 2:
-        await message.answer("⚠️ Назва закоротка. Введіть хоча б 2 символи:")
+        await message.answer("⚠️ Введіть хоча б 2 символи:")
         return
     data = await state.get_data()
     vtype = data.get("new_venue_type", "Ресторан")
     venue = await create_venue(message.from_user.id, title, vtype)
     await state.clear()
     await message.answer(
-        f"✅ Створено та активовано новий заклад: <b>{venue['title']}</b> ({vtype})\n"
-        f"🔑 Код для персоналу: <code>{venue['venue_code']}</code>",
+        f"✅ Створено заклад <b>{venue['title']}</b>!\n🔑 Код: <code>{venue['venue_code']}</code>",
         reply_markup=main_kb(venue["venue_code"]),
     )
 
@@ -263,8 +259,7 @@ async def msg_staff_code(message: types.Message) -> None:
     link = f"https://t.me/{me.username}?start={venue['venue_code']}"
     await message.answer(
         f"🔑 <b>Код закладу: {venue['venue_code']}</b>\n\n"
-        "Надішліть це посилання кухарю або бармену, щоб вони підключилися до вашого складу "
-        "в режимі сліпого переобліку:\n"
+        "Надішліть це посилання кухарю або бармену для сліпого переобліку:\n"
         f"{link}"
     )
 
@@ -278,7 +273,7 @@ async def msg_export_excel(message: types.Message) -> None:
     await message.answer_document(doc, caption=f"📊 Звіт переобліку — {venue['title']}")
 
 
-@dp.message(F.text == "📤 Імпорт каталогу (Excel)")
+@dp.message(F.text == "📤 Імпорт каталогу (Excel/CSV)")
 async def msg_import_hint(message: types.Message) -> None:
     venue = await get_user_venue(message.from_user.id)
     items = await get_venue_items(venue["id"])
@@ -287,28 +282,87 @@ async def msg_import_hint(message: types.Message) -> None:
     await message.answer_document(
         doc,
         caption=(
-            "📥 <b>Масовий імпорт товарів та залишків</b>\n\n"
-            "1. Завантажте цей шаблон або вивантажте список залишків із вашої POS-системи (Poster / iiko / 1C).\n"
-            "2. Надішліть файл <code>.xlsx</code> прямо сюди в чат.\n\n"
-            "Система автоматично оновить ціни й облікові норми для наявних позицій і додасть нові!"
+            "📥 <b>Масовий імпорт товарів та залишків (200–500+ позицій)</b>\n\n"
+            "1. Завантажте цей шаблон або вивантажте залишки з Poster / iiko / 1C.\n"
+            "2. Надішліть файл <code>.xlsx</code> або <code>.csv</code> прямо сюди в чат (або у Mini App).\n\n"
+            "Система автоматично оновить ціни, зони та облікові залишки!"
         ),
     )
 
 
 @dp.message(F.document)
-async def handle_excel_upload(message: types.Message) -> None:
+async def handle_file_upload(message: types.Message) -> None:
     doc = message.document
-    if not doc or not (doc.file_name or "").lower().endswith(".xlsx"):
-        await message.answer("⚠️ Надішліть файл у форматі <code>.xlsx</code>.")
+    fname = (doc.file_name or "").lower()
+    if not (fname.endswith(".xlsx") or fname.endswith(".csv")):
+        await message.answer("⚠️ Підтримуються файли <code>.xlsx</code> та <code>.csv</code>.")
         return
 
     buf = BytesIO()
     await bot.download(doc, destination=buf)
-    parsed = parse_inventory_excel(buf.getvalue())
+    parsed = parse_inventory_file(buf.getvalue(), fname)
     if not parsed:
-        await message.answer("⚠️ Не вдалося знайти рядки товарів у таблиці.")
+        await message.answer("⚠️ Не вдалося знайти рядки товарів у файлі.")
         return
 
     venue = await get_user_venue(message.from_user.id)
     updated = await upsert_items_bulk(venue["id"], parsed)
     await message.answer(f"✅ Імпорт завершено! Оновлено/додано позицій: <b>{updated}</b>.")
+
+
+# --- ПРЕМІУМ AI: ГОЛОСОВИЙ ВВІД ЗАЛИШКІВ ---
+@dp.message(F.voice | F.audio)
+async def handle_voice_inventory(message: types.Message) -> None:
+    status_msg = await message.answer("🎙 Розпізнаю голосовий переоблік через AI...")
+    file_obj = message.voice or message.audio
+    buf = BytesIO()
+    await bot.download(file_obj, destination=buf)
+
+    transcript, recognized = await analyze_voice_inventory(buf.getvalue())
+    if not recognized:
+        await status_msg.edit_text(
+            "⚠️ Не вдалося розпізнати товари та цифри. Перевірте ключі <code>GROQ_API_KEY</code> / <code>GEMINI_API_KEY</code> "
+            "або скажіть чіткіше, наприклад: <i>«Лосось 4.2 кг, вершки 6 літрів»</i>."
+        )
+        return
+
+    venue = await get_user_venue(message.from_user.id)
+    who = message.from_user.full_name or "Голос AI"
+    applied = await apply_ai_counts(venue["id"], recognized, counted_by=who)
+
+    lines = [f"👑 <b>AI Голосовий ввід ({venue['title']})</b>"]
+    if transcript:
+        lines.append(f"🗣 <i>«{transcript}»</i>
+")
+    for a in applied:
+        tag = " (нова позиція)" if a["created"] else ""
+        lines.append(f"• <b>{a['name']}</b>: {a['qty']} {a['unit']}{tag}")
+    await status_msg.edit_text("\n".join(lines))
+
+
+# --- ПРЕМІУМ AI: АНАЛІЗ ТА ПІДРАХУНОК ПО ФОТО СПИСКУ ---
+@dp.message(F.photo)
+async def handle_photo_inventory(message: types.Message) -> None:
+    status_msg = await message.answer("📸 Аналізую фото списку через AI Vision...")
+    photo = message.photo[-1]
+    buf = BytesIO()
+    await bot.download(photo, destination=buf)
+
+    recognized = await analyze_photo_inventory(buf.getvalue(), mime_type="image/jpeg")
+    if not recognized:
+        await status_msg.edit_text(
+            "⚠️ Не вдалося розпізнати список на фото. Перевірте ключ <code>GEMINI_API_KEY</code> "
+            "та переконайтеся, що текст на фото чіткий."
+        )
+        return
+
+    venue = await get_user_venue(message.from_user.id)
+    who = message.from_user.full_name or "Фото AI"
+    applied = await apply_ai_counts(venue["id"], recognized, counted_by=who)
+
+    lines = [f"👑 <b>AI Підрахунок по фото ({venue['title']})</b>
+"]
+    for a in applied:
+        tag = " (нова позиція)" if a["created"] else ""
+        lines.append(f"• <b>{a['name']}</b>: {a['qty']} {a['unit']}{tag}")
+    await status_msg.edit_text("\n".join(lines))

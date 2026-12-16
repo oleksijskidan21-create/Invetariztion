@@ -1,9 +1,17 @@
+import os
 import random
 import string
 from datetime import datetime, timezone
 import aiosqlite
+import asyncpg
 
-DB_PATH = "revizor_kitchen.db"
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
+
+SQLITE_PATH = "revizor_kitchen.db"
+USE_PG = bool(DATABASE_URL)
+_pg_pool: asyncpg.Pool | None = None
 
 
 def _gen_venue_code() -> str:
@@ -11,252 +19,445 @@ def _gen_venue_code() -> str:
     return f"REST-{digits}"
 
 
-def _seed_items_for(venue_id: int) -> list[tuple]:
-    return [
-        (venue_id, "FISH-01", "Лосось охолоджений філе", "кг", 680.0, 2.50, 2.10, "Кухар"),
-        (venue_id, "MEAT-01", "Яловичина вирізка", "кг", 420.0, 4.00, 4.00, "Кухар"),
-        (venue_id, "DAIRY-01", "Сир Моцарела", "кг", 260.0, 3.00, 3.00, "Кухар"),
-        (venue_id, "VEG-01", "Томати рожеві", "кг", 95.0, 5.00, None, ""),
-        (venue_id, "OIL-01", "Олія оливкова Extra Virgin", "л", 390.0, 3.00, None, ""),
-        (venue_id, "BAR-01", "Кава зернова Arabica", "кг", 640.0, 4.00, None, ""),
-        (venue_id, "BAR-02", "Молоко 2.5%", "л", 42.0, 12.00, None, ""),
-        (venue_id, "GROC-01", "Борошно пшеничне в/ґ", "кг", 24.0, 10.00, None, ""),
-    ]
+def _convert_sql(sql: str) -> str:
+    if not USE_PG:
+        return sql
+    out = []
+    idx = 1
+    for ch in sql:
+        if ch == "?":
+            out.append(f"${idx}")
+            idx += 1
+        else:
+            out.append(ch)
+    return "".join(out)
+
+
+async def _get_pool() -> asyncpg.Pool:
+    global _pg_pool
+    if _pg_pool is None:
+        _pg_pool = await asyncpg.create_pool(DATABASE_URL, min_size=1, max_size=5)
+    return _pg_pool
+
+
+async def execute(sql: str, params: tuple = ()) -> None:
+    if USE_PG:
+        pool = await _get_pool()
+        async with pool.acquire() as conn:
+            await conn.execute(_convert_sql(sql), *params)
+    else:
+        async with aiosqlite.connect(SQLITE_PATH) as db:
+            await db.execute(sql, params)
+            await db.commit()
+
+
+async def execute_insert(sql: str, params: tuple = ()) -> int:
+    if USE_PG:
+        pool = await _get_pool()
+        async with pool.acquire() as conn:
+            q = _convert_sql(sql)
+            if "RETURNING" not in q.upper():
+                q = q.rstrip().rstrip(";") + " RETURNING id"
+            val = await conn.fetchval(q, *params)
+            return int(val)
+    else:
+        async with aiosqlite.connect(SQLITE_PATH) as db:
+            cur = await db.execute(sql, params)
+            await db.commit()
+            return int(cur.lastrowid)
+
+
+async def fetch_one(sql: str, params: tuple = ()) -> dict | None:
+    if USE_PG:
+        pool = await _get_pool()
+        async with pool.acquire() as conn:
+            row = await conn.fetchrow(_convert_sql(sql), *params)
+            return dict(row) if row else None
+    else:
+        async with aiosqlite.connect(SQLITE_PATH) as db:
+            db.row_factory = aiosqlite.Row
+            cur = await db.execute(sql, params)
+            row = await cur.fetchone()
+            return dict(row) if row else None
+
+
+async def fetch_all(sql: str, params: tuple = ()) -> list[dict]:
+    if USE_PG:
+        pool = await _get_pool()
+        async with pool.acquire() as conn:
+            rows = await conn.fetch(_convert_sql(sql), *params)
+            return [dict(r) for r in rows]
+    else:
+        async with aiosqlite.connect(SQLITE_PATH) as db:
+            db.row_factory = aiosqlite.Row
+            cur = await db.execute(sql, params)
+            rows = await cur.fetchall()
+            return [dict(r) for r in rows]
 
 
 async def init_db() -> None:
-    async with aiosqlite.connect(DB_PATH) as db:
-        await db.executescript(
-            """
-            CREATE TABLE IF NOT EXISTS venues (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                owner_id INTEGER NOT NULL,
+    if USE_PG:
+        stmts = [
+            """CREATE TABLE IF NOT EXISTS venues (
+                id SERIAL PRIMARY KEY,
+                owner_id BIGINT NOT NULL,
                 title TEXT NOT NULL,
                 venue_type TEXT DEFAULT 'Ресторан',
                 venue_code TEXT UNIQUE NOT NULL,
+                is_premium INTEGER DEFAULT 0,
                 created_at TEXT NOT NULL
-            );
-
-            CREATE TABLE IF NOT EXISTS user_active_venue (
-                user_id INTEGER PRIMARY KEY,
+            )""",
+            """CREATE TABLE IF NOT EXISTS user_active_venue (
+                user_id BIGINT PRIMARY KEY,
                 venue_id INTEGER NOT NULL,
                 is_staff INTEGER DEFAULT 0
-            );
-
-            CREATE TABLE IF NOT EXISTS staff_access (
-                user_id INTEGER NOT NULL,
+            )""",
+            """CREATE TABLE IF NOT EXISTS staff_access (
+                user_id BIGINT NOT NULL,
                 venue_id INTEGER NOT NULL,
                 full_name TEXT DEFAULT '',
+                role TEXT DEFAULT 'Персонал',
                 joined_at TEXT NOT NULL,
                 PRIMARY KEY (user_id, venue_id)
-            );
-
-            CREATE TABLE IF NOT EXISTS items (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
+            )""",
+            """CREATE TABLE IF NOT EXISTS zones (
+                id SERIAL PRIMARY KEY,
                 venue_id INTEGER NOT NULL,
+                name TEXT NOT NULL
+            )""",
+            """CREATE TABLE IF NOT EXISTS items (
+                id SERIAL PRIMARY KEY,
+                venue_id INTEGER NOT NULL,
+                zone_name TEXT DEFAULT 'Основний склад',
                 sku TEXT DEFAULT '',
                 name TEXT NOT NULL,
                 unit TEXT DEFAULT 'кг',
-                price REAL DEFAULT 0,
-                expected_qty REAL DEFAULT 0,
-                counted_qty REAL DEFAULT NULL,
+                price DOUBLE PRECISION DEFAULT 0,
+                expected_qty DOUBLE PRECISION DEFAULT 0,
+                counted_qty DOUBLE PRECISION DEFAULT NULL,
                 counted_by TEXT DEFAULT ''
-            );
-            """
-        )
-        # Міграція колонки venue_type для існуючих баз
-        cur = await db.execute("PRAGMA table_info(venues)")
-        cols = [r[1] for r in await cur.fetchall()]
-        if "venue_type" not in cols:
-            await db.execute("ALTER TABLE venues ADD COLUMN venue_type TEXT DEFAULT 'Ресторан'")
-        await db.commit()
+            )""",
+            """CREATE TABLE IF NOT EXISTS staff_members (
+                id SERIAL PRIMARY KEY,
+                venue_id INTEGER NOT NULL,
+                name TEXT NOT NULL,
+                position TEXT DEFAULT 'Кухар'
+            )""",
+            """CREATE TABLE IF NOT EXISTS staff_shifts (
+                id SERIAL PRIMARY KEY,
+                venue_id INTEGER NOT NULL,
+                staff_id INTEGER NOT NULL,
+                work_date TEXT NOT NULL,
+                status TEXT DEFAULT 'work',
+                UNIQUE (staff_id, work_date)
+            )""",
+        ]
+        for s in stmts:
+            await execute(s)
+    else:
+        async with aiosqlite.connect(SQLITE_PATH) as db:
+            await db.executescript(
+                """
+                CREATE TABLE IF NOT EXISTS venues (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    owner_id INTEGER NOT NULL,
+                    title TEXT NOT NULL,
+                    venue_type TEXT DEFAULT 'Ресторан',
+                    venue_code TEXT UNIQUE NOT NULL,
+                    is_premium INTEGER DEFAULT 0,
+                    created_at TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS user_active_venue (
+                    user_id INTEGER PRIMARY KEY,
+                    venue_id INTEGER NOT NULL,
+                    is_staff INTEGER DEFAULT 0
+                );
+                CREATE TABLE IF NOT EXISTS staff_access (
+                    user_id INTEGER NOT NULL,
+                    venue_id INTEGER NOT NULL,
+                    full_name TEXT DEFAULT '',
+                    role TEXT DEFAULT 'Персонал',
+                    joined_at TEXT NOT NULL,
+                    PRIMARY KEY (user_id, venue_id)
+                );
+                CREATE TABLE IF NOT EXISTS zones (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    venue_id INTEGER NOT NULL,
+                    name TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS items (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    venue_id INTEGER NOT NULL,
+                    zone_name TEXT DEFAULT 'Основний склад',
+                    sku TEXT DEFAULT '',
+                    name TEXT NOT NULL,
+                    unit TEXT DEFAULT 'кг',
+                    price REAL DEFAULT 0,
+                    expected_qty REAL DEFAULT 0,
+                    counted_qty REAL DEFAULT NULL,
+                    counted_by TEXT DEFAULT ''
+                );
+                CREATE TABLE IF NOT EXISTS staff_members (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    venue_id INTEGER NOT NULL,
+                    name TEXT NOT NULL,
+                    position TEXT DEFAULT 'Кухар'
+                );
+                CREATE TABLE IF NOT EXISTS staff_shifts (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    venue_id INTEGER NOT NULL,
+                    staff_id INTEGER NOT NULL,
+                    work_date TEXT NOT NULL,
+                    status TEXT DEFAULT 'work',
+                    UNIQUE (staff_id, work_date)
+                );
+                """
+            )
+            await db.commit()
 
 
 async def create_venue(owner_id: int, title: str, venue_type: str = "Ресторан") -> dict:
-    async with aiosqlite.connect(DB_PATH) as db:
-        db.row_factory = aiosqlite.Row
-        now = datetime.now(timezone.utc).isoformat()
-        code = _gen_venue_code()
-        cur = await db.execute(
-            "INSERT INTO venues (owner_id, title, venue_type, venue_code, created_at) VALUES (?, ?, ?, ?, ?)",
-            (owner_id, title.strip(), venue_type.strip(), code, now),
+    now = datetime.now(timezone.utc).isoformat()
+    code = _gen_venue_code()
+    venue_id = await execute_insert(
+        "INSERT INTO venues (owner_id, title, venue_type, venue_code, is_premium, created_at) VALUES (?, ?, ?, ?, 1, ?)",
+        (owner_id, title.strip(), venue_type.strip(), code, now),
+    )
+    for z in ["Кухня / Холодильник", "Бар", "Сухий склад"]:
+        await execute("INSERT INTO zones (venue_id, name) VALUES (?, ?)", (venue_id, z))
+
+    seed_items = [
+        (venue_id, "Кухня / Холодильник", "FISH-01", "Лосось охолоджений філе", "кг", 680.0, 2.50, 2.10, "Кухар"),
+        (venue_id, "Кухня / Холодильник", "MEAT-01", "Яловичина вирізка", "кг", 420.0, 4.00, 4.00, "Кухар"),
+        (venue_id, "Кухня / Холодильник", "DAIRY-01", "Сир Моцарела", "кг", 260.0, 3.00, 3.00, "Кухар"),
+        (venue_id, "Кухня / Холодильник", "VEG-01", "Томати рожеві", "кг", 95.0, 5.00, None, ""),
+        (venue_id, "Сухий склад", "OIL-01", "Олія оливкова Extra Virgin", "л", 390.0, 3.00, None, ""),
+        (venue_id, "Бар", "BAR-01", "Кава зернова Arabica", "кг", 640.0, 4.00, None, ""),
+        (venue_id, "Бар", "BAR-02", "Молоко 2.5%", "л", 42.0, 12.00, None, ""),
+        (venue_id, "Сухий склад", "GROC-01", "Борошно пшеничне в/ґ", "кг", 24.0, 10.00, None, ""),
+    ]
+    for it in seed_items:
+        await execute(
+            """INSERT INTO items (venue_id, zone_name, sku, name, unit, price, expected_qty, counted_qty, counted_by)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            it,
         )
-        venue_id = cur.lastrowid
-        await db.executemany(
-            """
-            INSERT INTO items (venue_id, sku, name, unit, price, expected_qty, counted_qty, counted_by)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-            _seed_items_for(venue_id),
-        )
-        await db.execute(
-            """
-            INSERT INTO user_active_venue (user_id, venue_id, is_staff)
-            VALUES (?, ?, 0)
-            ON CONFLICT(user_id) DO UPDATE SET venue_id=excluded.venue_id, is_staff=0
-            """,
-            (owner_id, venue_id),
-        )
-        await db.commit()
-        cur = await db.execute("SELECT * FROM venues WHERE id = ?", (venue_id,))
-        return dict(await cur.fetchone())
+
+    await execute_insert(
+        "INSERT INTO staff_members (venue_id, name, position) VALUES (?, ?, ?)",
+        (venue_id, "Марина", "Кухар"),
+    )
+    await set_active_venue(owner_id, venue_id)
+    return await fetch_one("SELECT * FROM venues WHERE id = ?", (venue_id,))
 
 
-async def get_or_create_venue(owner_id: int, default_title: str = "Ресторан «Смак & Вогонь»") -> dict:
-    async with aiosqlite.connect(DB_PATH) as db:
-        db.row_factory = aiosqlite.Row
-        cur = await db.execute("SELECT * FROM venues WHERE owner_id = ? ORDER BY id ASC LIMIT 1", (owner_id,))
-        row = await cur.fetchone()
-        if row:
-            return dict(row)
+async def get_or_create_venue(owner_id: int, default_title: str = "Кавказький двір") -> dict:
+    row = await fetch_one("SELECT * FROM venues WHERE owner_id = ? ORDER BY id ASC LIMIT 1", (owner_id,))
+    if row:
+        return row
     return await create_venue(owner_id, default_title, "Ресторан")
 
 
 async def list_user_venues(user_id: int) -> list[dict]:
     await get_or_create_venue(user_id)
-    async with aiosqlite.connect(DB_PATH) as db:
-        db.row_factory = aiosqlite.Row
-        cur = await db.execute(
-            """
-            SELECT DISTINCT v.*,
-                CASE WHEN v.owner_id = ? THEN 0 ELSE 1 END AS is_staff
-            FROM venues v
-            LEFT JOIN staff_access s ON s.venue_id = v.id
-            WHERE v.owner_id = ? OR s.user_id = ?
-            ORDER BY v.id ASC
-            """,
-            (user_id, user_id, user_id),
-        )
-        return [dict(r) for r in await cur.fetchall()]
+    return await fetch_all(
+        """
+        SELECT DISTINCT v.*,
+            CASE WHEN v.owner_id = ? THEN 0 ELSE 1 END AS is_staff
+        FROM venues v
+        LEFT JOIN staff_access s ON s.venue_id = v.id
+        WHERE v.owner_id = ? OR s.user_id = ?
+        ORDER BY v.id ASC
+        """,
+        (user_id, user_id, user_id),
+    )
 
 
 async def set_active_venue(user_id: int, venue_id: int) -> dict | None:
-    async with aiosqlite.connect(DB_PATH) as db:
-        db.row_factory = aiosqlite.Row
-        cur = await db.execute("SELECT * FROM venues WHERE id = ?", (venue_id,))
-        venue = await cur.fetchone()
-        if not venue:
-            return None
-        is_staff = 0 if venue["owner_id"] == user_id else 1
-        await db.execute(
-            """
-            INSERT INTO user_active_venue (user_id, venue_id, is_staff)
-            VALUES (?, ?, ?)
-            ON CONFLICT(user_id) DO UPDATE SET venue_id=excluded.venue_id, is_staff=excluded.is_staff
-            """,
+    venue = await fetch_one("SELECT * FROM venues WHERE id = ?", (venue_id,))
+    if not venue:
+        return None
+    is_staff = 0 if venue["owner_id"] == user_id else 1
+    existing = await fetch_one("SELECT user_id FROM user_active_venue WHERE user_id = ?", (user_id,))
+    if existing:
+        await execute(
+            "UPDATE user_active_venue SET venue_id = ?, is_staff = ? WHERE user_id = ?",
+            (venue_id, is_staff, user_id),
+        )
+    else:
+        await execute(
+            "INSERT INTO user_active_venue (user_id, venue_id, is_staff) VALUES (?, ?, ?)",
             (user_id, venue_id, is_staff),
         )
-        await db.commit()
-        return dict(venue)
+    return venue
 
 
 async def rename_venue(venue_id: int, new_title: str) -> dict | None:
-    async with aiosqlite.connect(DB_PATH) as db:
-        db.row_factory = aiosqlite.Row
-        await db.execute("UPDATE venues SET title = ? WHERE id = ?", (new_title.strip(), venue_id))
-        await db.commit()
-        cur = await db.execute("SELECT * FROM venues WHERE id = ?", (venue_id,))
-        row = await cur.fetchone()
-        return dict(row) if row else None
+    await execute("UPDATE venues SET title = ? WHERE id = ?", (new_title.strip(), venue_id))
+    return await fetch_one("SELECT * FROM venues WHERE id = ?", (venue_id,))
 
 
 async def join_venue_by_code(user_id: int, full_name: str, venue_code: str) -> dict | None:
-    async with aiosqlite.connect(DB_PATH) as db:
-        db.row_factory = aiosqlite.Row
-        cur = await db.execute("SELECT * FROM venues WHERE venue_code = ?", (venue_code.strip(),))
-        venue = await cur.fetchone()
-        if not venue:
-            return None
-        now = datetime.now(timezone.utc).isoformat()
-        await db.execute(
-            """
-            INSERT INTO staff_access (user_id, venue_id, full_name, joined_at)
-            VALUES (?, ?, ?, ?)
-            ON CONFLICT(user_id, venue_id) DO UPDATE SET full_name=excluded.full_name
-            """,
+    venue = await fetch_one("SELECT * FROM venues WHERE venue_code = ?", (venue_code.strip(),))
+    if not venue:
+        return None
+    now = datetime.now(timezone.utc).isoformat()
+    exists = await fetch_one(
+        "SELECT user_id FROM staff_access WHERE user_id = ? AND venue_id = ?",
+        (user_id, venue["id"]),
+    )
+    if exists:
+        await execute(
+            "UPDATE staff_access SET full_name = ? WHERE user_id = ? AND venue_id = ?",
+            (full_name, user_id, venue["id"]),
+        )
+    else:
+        await execute(
+            "INSERT INTO staff_access (user_id, venue_id, full_name, role, joined_at) VALUES (?, ?, ?, 'Персонал', ?)",
             (user_id, venue["id"], full_name, now),
         )
-        is_staff = 0 if venue["owner_id"] == user_id else 1
-        await db.execute(
-            """
-            INSERT INTO user_active_venue (user_id, venue_id, is_staff)
-            VALUES (?, ?, ?)
-            ON CONFLICT(user_id) DO UPDATE SET venue_id=excluded.venue_id, is_staff=excluded.is_staff
-            """,
-            (user_id, venue["id"], is_staff),
-        )
-        await db.commit()
-        return dict(venue)
+    await set_active_venue(user_id, venue["id"])
+    return venue
 
 
 async def get_user_venue(user_id: int) -> dict:
-    async with aiosqlite.connect(DB_PATH) as db:
-        db.row_factory = aiosqlite.Row
-        cur = await db.execute(
-            """
-            SELECT v.* FROM venues v
-            JOIN user_active_venue a ON a.venue_id = v.id
-            WHERE a.user_id = ?
-            """,
-            (user_id,),
-        )
-        row = await cur.fetchone()
-        if row:
-            return dict(row)
+    row = await fetch_one(
+        """
+        SELECT v.* FROM venues v
+        JOIN user_active_venue a ON a.venue_id = v.id
+        WHERE a.user_id = ?
+        """,
+        (user_id,),
+    )
+    if row:
+        return row
     venue = await get_or_create_venue(user_id)
     await set_active_venue(user_id, venue["id"])
     return venue
 
 
+async def get_venue_zones(venue_id: int) -> list[dict]:
+    zones = await fetch_all("SELECT * FROM zones WHERE venue_id = ? ORDER BY id ASC", (venue_id,))
+    if not zones:
+        for z in ["Кухня / Холодильник", "Бар", "Сухий склад"]:
+            await execute("INSERT INTO zones (venue_id, name) VALUES (?, ?)", (venue_id, z))
+        zones = await fetch_all("SELECT * FROM zones WHERE venue_id = ? ORDER BY id ASC", (venue_id,))
+    return zones
+
+
+async def add_venue_zone(venue_id: int, name: str) -> None:
+    clean = name.strip()
+    if not clean:
+        return
+    exists = await fetch_one("SELECT id FROM zones WHERE venue_id = ? AND name = ?", (venue_id, clean))
+    if not exists:
+        await execute("INSERT INTO zones (venue_id, name) VALUES (?, ?)", (venue_id, clean))
+
+
+async def delete_venue_zone(venue_id: int, zone_id: int) -> None:
+    await execute("DELETE FROM zones WHERE venue_id = ? AND id = ?", (venue_id, zone_id))
+
+
+async def get_venue_staff_access(venue_id: int) -> list[dict]:
+    return await fetch_all("SELECT * FROM staff_access WHERE venue_id = ? ORDER BY joined_at ASC", (venue_id,))
+
+
+async def remove_staff_access(venue_id: int, user_id: int) -> None:
+    await execute("DELETE FROM staff_access WHERE venue_id = ? AND user_id = ?", (venue_id, user_id))
+
+
 async def get_venue_items(venue_id: int) -> list[dict]:
-    async with aiosqlite.connect(DB_PATH) as db:
-        db.row_factory = aiosqlite.Row
-        cur = await db.execute("SELECT * FROM items WHERE venue_id = ? ORDER BY id ASC", (venue_id,))
-        return [dict(r) for r in await cur.fetchall()]
+    return await fetch_all("SELECT * FROM items WHERE venue_id = ? ORDER BY zone_name ASC, id ASC", (venue_id,))
+
+
+async def add_or_update_item(
+    venue_id: int,
+    name: str,
+    unit: str = "кг",
+    price: float = 0,
+    expected_qty: float = 0,
+    zone_name: str = "Кухня / Холодильник",
+    sku: str = "",
+) -> int:
+    clean_name = name.strip()
+    existing = await fetch_one(
+        "SELECT id FROM items WHERE venue_id = ? AND LOWER(name) = LOWER(?)",
+        (venue_id, clean_name),
+    )
+    if existing:
+        await execute(
+            "UPDATE items SET zone_name = ?, sku = ?, unit = ?, price = ?, expected_qty = ? WHERE id = ?",
+            (zone_name, sku, unit, price, expected_qty, existing["id"]),
+        )
+        return existing["id"]
+    return await execute_insert(
+        """INSERT INTO items (venue_id, zone_name, sku, name, unit, price, expected_qty)
+           VALUES (?, ?, ?, ?, ?, ?, ?)""",
+        (venue_id, zone_name, sku, clean_name, unit, price, expected_qty),
+    )
+
+
+async def delete_item(venue_id: int, item_id: int) -> None:
+    await execute("DELETE FROM items WHERE venue_id = ? AND id = ?", (venue_id, item_id))
+
+
+async def clear_item_count(item_id: int) -> None:
+    await execute("UPDATE items SET counted_qty = NULL, counted_by = '' WHERE id = ?", (item_id,))
+
+
+async def reset_all_counts(venue_id: int) -> None:
+    await execute("UPDATE items SET counted_qty = NULL, counted_by = '' WHERE venue_id = ?", (venue_id,))
 
 
 async def save_item_count(item_id: int, counted_qty: float, counted_by: str = "Персонал") -> None:
-    async with aiosqlite.connect(DB_PATH) as db:
-        await db.execute(
-            "UPDATE items SET counted_qty = ?, counted_by = ? WHERE id = ?",
-            (counted_qty, counted_by, item_id),
-        )
-        await db.commit()
+    await execute(
+        "UPDATE items SET counted_qty = ?, counted_by = ? WHERE id = ?",
+        (counted_qty, counted_by, item_id),
+    )
 
 
 async def upsert_items_bulk(venue_id: int, rows: list[dict]) -> int:
     count = 0
-    async with aiosqlite.connect(DB_PATH) as db:
-        for r in rows:
-            name = str(r.get("name", "")).strip()
-            if not name:
-                continue
-            unit = str(r.get("unit", "кг")).strip() or "кг"
-            price = float(r.get("price", 0) or 0)
-            expected_qty = float(r.get("expected_qty", 0) or 0)
-            sku = str(r.get("sku", "")).strip()
-
-            cur = await db.execute(
-                "SELECT id FROM items WHERE venue_id = ? AND name = ?",
-                (venue_id, name),
-            )
-            existing = await cur.fetchone()
-            if existing:
-                await db.execute(
-                    "UPDATE items SET sku = ?, unit = ?, price = ?, expected_qty = ? WHERE id = ?",
-                    (sku, unit, price, expected_qty, existing[0]),
-                )
-            else:
-                await db.execute(
-                    """
-                    INSERT INTO items (venue_id, sku, name, unit, price, expected_qty)
-                    VALUES (?, ?, ?, ?, ?, ?)
-                    """,
-                    (venue_id, sku, name, unit, price, expected_qty),
-                )
-            count += 1
-        await db.commit()
+    for r in rows:
+        name = str(r.get("name", "")).strip()
+        if not name:
+            continue
+        unit = str(r.get("unit", "кг")).strip() or "кг"
+        price = float(r.get("price", 0) or 0)
+        expected_qty = float(r.get("expected_qty", 0) or 0)
+        sku = str(r.get("sku", "")).strip()
+        zone_name = str(r.get("zone_name", "Кухня / Холодильник")).strip() or "Кухня / Холодильник"
+        await add_or_update_item(venue_id, name, unit, price, expected_qty, zone_name, sku)
+        count += 1
     return count
+
+
+async def apply_ai_counts(venue_id: int, recognized: list[dict], counted_by: str = "AI Асистент") -> list[dict]:
+    items = await get_venue_items(venue_id)
+    applied = []
+    for entry in recognized:
+        q_name = str(entry.get("name", "")).strip().lower()
+        qty = entry.get("qty")
+        unit = str(entry.get("unit", "кг")).strip() or "кг"
+        if not q_name or qty is None:
+            continue
+        qty_val = float(qty)
+
+        matched = None
+        for it in items:
+            it_name = it["name"].lower()
+            if q_name == it_name or q_name in it_name or it_name in q_name:
+                matched = it
+                break
+
+        if matched:
+            await save_item_count(matched["id"], qty_val, counted_by)
+            applied.append({"name": matched["name"], "qty": qty_val, "unit": matched["unit"], "created": False})
+        else:
+            new_id = await add_or_update_item(venue_id, entry["name"].strip(), unit, 0.0, 0.0)
+            await save_item_count(new_id, qty_val, counted_by)
+            applied.append({"name": entry["name"].strip(), "qty": qty_val, "unit": unit, "created": True})
+    return applied
 
 
 async def get_inventory_report(venue_id: int) -> dict:
@@ -267,8 +468,8 @@ async def get_inventory_report(venue_id: int) -> dict:
     shortages = []
 
     for i in counted_items:
-        diff_qty = round(i["counted_qty"] - i["expected_qty"], 3)
-        diff_money = round(diff_qty * i["price"], 2)
+        diff_qty = round(float(i["counted_qty"]) - float(i["expected_qty"]), 3)
+        diff_money = round(diff_qty * float(i["price"]), 2)
         total_diff_money += diff_money
         if diff_qty < 0:
             shortages.append(
@@ -288,3 +489,47 @@ async def get_inventory_report(venue_id: int) -> dict:
         "shortages": shortages,
         "items": items,
     }
+
+
+# --- ГРАФІК СПІВРОБІТНИКІВ ---
+async def get_staff_members(venue_id: int) -> list[dict]:
+    return await fetch_all("SELECT * FROM staff_members WHERE venue_id = ? ORDER BY id ASC", (venue_id,))
+
+
+async def add_staff_member(venue_id: int, name: str, position: str = "Кухар") -> int:
+    return await execute_insert(
+        "INSERT INTO staff_members (venue_id, name, position) VALUES (?, ?, ?)",
+        (venue_id, name.strip(), position.strip() or "Кухар"),
+    )
+
+
+async def delete_staff_member(venue_id: int, staff_id: int) -> None:
+    await execute("DELETE FROM staff_shifts WHERE venue_id = ? AND staff_id = ?", (venue_id, staff_id))
+    await execute("DELETE FROM staff_members WHERE venue_id = ? AND id = ?", (venue_id, staff_id))
+
+
+async def get_staff_shifts(venue_id: int, month_prefix: str) -> list[dict]:
+    return await fetch_all(
+        "SELECT * FROM staff_shifts WHERE venue_id = ? AND work_date LIKE ?",
+        (venue_id, f"{month_prefix}%"),
+    )
+
+
+async def set_staff_shift(venue_id: int, staff_id: int, work_date: str, status: str) -> None:
+    if status == "clear":
+        await execute(
+            "DELETE FROM staff_shifts WHERE venue_id = ? AND staff_id = ? AND work_date = ?",
+            (venue_id, staff_id, work_date),
+        )
+        return
+    existing = await fetch_one(
+        "SELECT id FROM staff_shifts WHERE staff_id = ? AND work_date = ?",
+        (staff_id, work_date),
+    )
+    if existing:
+        await execute("UPDATE staff_shifts SET status = ? WHERE id = ?", (status, existing["id"]))
+    else:
+        await execute(
+            "INSERT INTO staff_shifts (venue_id, staff_id, work_date, status) VALUES (?, ?, ?, ?)",
+            (venue_id, staff_id, work_date, status),
+        )
