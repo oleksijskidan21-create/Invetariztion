@@ -2,634 +2,76 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>RestoStock — Інвентаризація</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ревізор Pro — Інвентаризація</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    :root {
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --primary: #0f172a;
-      --accent: #2563eb;
-      --accent-soft: #eff6ff;
-      --green: #16a34a;
-      --green-soft: #dcfce7;
-      --red: #dc2626;
-      --red-soft: #fee2e2;
-      --muted: #64748b;
-      --border: #e2e8f0;
-    }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--primary); padding-bottom: 82px; }
-    .topbar {
-      background: var(--primary); color: #fff; padding: 12px 16px;
-      display: flex; justify-content: space-between; align-items: center;
-      position: sticky; top: 0; z-index: 20;
-    }
-    .role-switch {
-      display: flex; background: #1e293b; border-radius: 12px; padding: 3px;
-    }
-    .role-switch button {
-      border: none; background: transparent; color: #94a3b8;
-      padding: 6px 10px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer;
-    }
-    .role-switch button.active { background: var(--accent); color: #fff; }
-    .zones-bar {
-      display: flex; gap: 8px; overflow-x: auto; padding: 12px 14px 4px;
-      scrollbar-width: none;
-    }
-    .zones-bar::-webkit-scrollbar { display: none; }
-    .zone-chip {
-      white-space: nowrap; padding: 7px 14px; border-radius: 20px;
-      background: var(--card); border: 1px solid var(--border);
-      font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer;
-    }
-    .zone-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .card {
-      background: var(--card); margin: 12px 14px; padding: 15px;
-      border-radius: 16px; box-shadow: 0 1px 4px rgba(15,23,42,0.05);
-    }
-    .item-row {
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      padding: 12px 0; border-bottom: 1px solid var(--border);
-    }
-    .item-row:last-child { border-bottom: none; padding-bottom: 0; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #11161d; color: #f3f6fa; padding: 14px; }
+    .header { background: #1b222c; padding: 14px; border-radius: 14px; margin-bottom: 12px; }
+    .header h2 { margin: 0 0 4px; font-size: 18px; }
+    .sub { color: #9aa7b8; font-size: 13px; }
+    .item { background: #1b222c; border-radius: 12px; padding: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .item-title { font-weight: 700; font-size: 15px; }
-    .item-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
-    .qty-box {
-      display: flex; align-items: center; gap: 6px;
-    }
-    .qty-input {
-      width: 78px; padding: 8px; border-radius: 10px; border: 1.5px solid var(--border);
-      font-size: 15px; font-weight: 700; text-align: center;
-    }
-    .qty-input.filled { border-color: var(--green); background: #f0fdf4; }
-    .icon-btn {
-      width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border);
-      background: #f8fafc; font-size: 16px; cursor: pointer;
-    }
-    .badge {
-      display: inline-block; padding: 3px 8px; border-radius: 8px; font-size: 11px; font-weight: 700;
-    }
-    .badge-red { background: var(--red-soft); color: var(--red); }
-    .badge-green { background: var(--green-soft); color: var(--green); }
-    .badge-blue { background: var(--accent-soft); color: var(--accent); }
-    .btn-primary {
-      width: 100%; padding: 12px; border-radius: 12px; border: none;
-      background: var(--accent); color: #fff; font-weight: 700; font-size: 14px; cursor: pointer;
-    }
-    .btn-dark {
-      width: 100%; padding: 12px; border-radius: 12px; border: none;
-      background: var(--primary); color: #fff; font-weight: 700; font-size: 14px; cursor: pointer;
-    }
-    input, select {
-      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
-      margin-bottom: 10px; font-size: 14px;
-    }
-    .nav {
-      position: fixed; bottom: 0; left: 0; right: 0; height: 64px;
-      background: var(--card); border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(4, 1fr); z-index: 20;
-    }
-    .nav button {
-      border: none; background: none; font-size: 11px; font-weight: 700;
-      color: var(--muted); cursor: pointer;
-    }
-    .nav button.active { color: var(--accent); }
-    .tab { display: none; }
-    .tab.active { display: block; }
-    .modal-bg {
-      position: fixed; inset: 0; background: rgba(15,23,42,0.5);
-      display: none; align-items: flex-end; z-index: 50;
-    }
-    .modal-bg.open { display: flex; }
-    .modal {
-      background: var(--card); width: 100%; border-radius: 20px 20px 0 0;
-      padding: 18px 16px 26px; max-height: 88vh; overflow-y: auto;
-    }
-    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-    .kpi { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
-    .kpi .lbl { font-size: 12px; color: var(--muted); }
-    .kpi .val { font-size: 18px; font-weight: 800; margin-top: 4px; }
+    .item-meta { font-size: 12px; color: #9aa7b8; margin-top: 3px; }
+    .controls { display: flex; align-items: center; gap: 6px; }
+    input { width: 78px; padding: 8px; border-radius: 8px; border: 1px solid #334155; background: #0f141a; color: #fff; font-size: 14px; text-align: right; }
+    button { padding: 8px 12px; border-radius: 8px; border: none; background: #22c55e; color: #052e16; font-weight: 700; cursor: pointer; }
   </style>
 </head>
 <body>
-
-  <div class="topbar">
-    <div>
-      <div id="restName" style="font-weight:800;font-size:14px;">RestoStock</div>
-      <div id="sessTitle" style="font-size:11px;color:#94a3b8;">Поточний переоблік</div>
-    </div>
-    <div class="role-switch">
-      <button id="roleStaffBtn" class="active" onclick="setRoleView('staff')">👨‍🍳 Персонал</button>
-      <button id="roleOwnerBtn" onclick="setRoleView('owner')">👑 Власник</button>
-    </div>
+  <div class="header">
+    <h2 id="venueTitle">Завантаження...</h2>
+    <div class="sub" id="progressInfo">Переоблік складу та кухні</div>
   </div>
+  <div id="itemsList"></div>
 
-  <!-- ВКЛАДКА 1: ПЕРЕОБЛІК -->
-  <div id="tab-count" class="tab active">
-    <div class="zones-bar" id="zonesBar"></div>
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) { tg.ready(); tg.expand(); }
+    const params = new URLSearchParams(window.location.search);
+    const userId = tg?.initDataUnsafe?.user?.id || 1001;
+    const code = params.get("code") || "";
 
-    <div class="card" style="padding:12px 14px;">
-      <input id="searchBox" style="margin-bottom:0;" placeholder="🔍 Пошук інгредієнта..." oninput="renderCountList()" />
-      <div id="blindNotice" style="font-size:12px;color:var(--accent);margin-top:8px;font-weight:600;">
-        🙈 Режим сліпого переобліку: облікові норми приховані від персоналу
-      </div>
-    </div>
-
-    <div class="card" id="countListCard"></div>
-  </div>
-
-  <!-- ВКЛАДКА 2: ГРАФІКИ ТА ЦИКЛИ -->
-  <div id="tab-schedules" class="tab">
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <h3 style="margin:0;font-size:16px;">🗓 Графіки інвентаризацій</h3>
-        <button class="badge badge-blue" style="border:none;padding:6px 10px;cursor:pointer;" onclick="openScheduleModal()">+ Новий</button>
-      </div>
-      <div id="schedulesList"></div>
-    </div>
-
-    <div class="card">
-      <h3 style="margin-top:0;font-size:16px;">🔄 Позаплановий переоблік</h3>
-      <p style="font-size:13px;color:var(--muted);">Закрити поточну відомість і почати чистий лист переобліку прямо зараз:</p>
-      <input id="newSessInput" placeholder="Назва (напр. Переоблік кухні 15.12)" />
-      <button class="btn-dark" onclick="createNewSession()">Почати новий переоблік</button>
-    </div>
-  </div>
-
-  <!-- ВКЛАДКА 3: КАТАЛОГ ТОВАРІВ ТА ІМПОРТ EXCEL -->
-  <div id="tab-catalog" class="tab">
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:12px;flex-wrap:wrap;">
-        <h3 style="margin:0;font-size:16px;">📦 Каталог і норми</h3>
-        <div style="display:flex;gap:6px;">
-          <button class="badge badge-blue" style="border:none;padding:7px 10px;cursor:pointer;" onclick="openImportModal()">📤 Імпорт Excel</button>
-          <button class="badge badge-green" style="border:none;padding:7px 10px;cursor:pointer;" onclick="openProductModal()">+ Додати</button>
-        </div>
-      </div>
-      <div id="catalogList"></div>
-    </div>
-  </div>
-
-  <!-- ВКЛАДКА 4: ЗВІТИ ТА EXCEL -->
-  <div id="tab-reports" class="tab">
-    <div class="card">
-      <h3 style="margin-top:0;font-size:16px;">📊 Звірка: Факт vs План</h3>
-      <div class="kpi-grid">
-        <div class="kpi">
-          <div class="lbl">Пораховано позицій</div>
-          <div class="val" id="kpiCounted">0 / 0</div>
-        </div>
-        <div class="kpi">
-          <div class="lbl">Баланс різниці</div>
-          <div class="val" id="kpiMoney">0 грн</div>
-        </div>
-      </div>
-      <button class="btn-primary" onclick="downloadExcel()">📥 Завантажити акт в Excel (.xlsx)</button>
-      <div id="reportDiffList" style="margin-top:14px;"></div>
-    </div>
-
-    <div class="card">
-      <h3 style="margin-top:0;font-size:15px;">🛡 Історія змін (Логи)</h3>
-      <div id="auditLogsList"></div>
-    </div>
-  </div>
-
-  <!-- МОДАЛКА ІМПОРТУ EXCEL -->
-  <div class="modal-bg" id="importModal">
-    <div class="modal">
-      <h3 style="margin-top:0;">📤 Масовий імпорт із Excel / CSV</h3>
-      <p style="font-size:13px;color:var(--muted);margin-top:0;">
-        Завантажте файл <b>.xlsx</b> або <b>.csv</b> (із Poster, iiko, 1C або наш шаблон). Система оновить норми та ціни існуючих позицій і додасть нові.
-      </p>
-      <button class="zone-chip" style="width:100%;margin-bottom:12px;text-align:center;" onclick="downloadTemplate()">
-        📄 Завантажити зразок шаблону (.xlsx)
-      </button>
-      <input type="file" id="importFileInput" accept=".xlsx,.csv" />
-      <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:12px;">
-        <input type="checkbox" id="importReplaceChk" style="width:auto;margin:0;" />
-        <span>Замінити старий каталог (архівувати попередні позиції)</span>
-      </label>
-      <button class="btn-primary" id="importSubmitBtn" onclick="submitImportExcel()">🚀 Завантажити в каталог</button>
-      <button class="zone-chip" style="width:100%;margin-top:8px;text-align:center;" onclick="closeModals()">Скасувати</button>
-    </div>
-  </div>
-
-  <!-- МОДАЛКА КАЛЬКУЛЯТОРА ТАРИ / КОРОБОК -->
-  <div class="modal-bg" id="calcModal">
-    <div class="modal">
-      <h3 id="calcTitle" style="margin-top:0;">Калькулятор кількості</h3>
-      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">
-        Приклад: <code>3 * 12 + 4</code> (ящики + штуки) або <code>9.4 - 1.2</code> (брутто мінус вага каструлі)
-      </div>
-      <input id="calcExpr" placeholder="Введіть вираз, напр. 3 * 12 + 4" oninput="evalCalc()" />
-      <div style="font-size:18px;font-weight:800;margin-bottom:12px;">Результат: <span id="calcResult">0</span></div>
-      <button class="btn-primary" onclick="applyCalc()">✅ Підставити значення</button>
-      <button class="zone-chip" style="width:100%;margin-top:8px;text-align:center;" onclick="closeModals()">Скасувати</button>
-    </div>
-  </div>
-
-  <!-- МОДАЛКА ДОДАВАННЯ / РЕДАГУВАННЯ ТОВАРУ -->
-  <div class="modal-bg" id="prodModal">
-    <div class="modal">
-      <h3 id="prodModalTitle" style="margin-top:0;">Товар каталогу</h3>
-      <input id="pmName" placeholder="Назва інгредієнта *" />
-      <select id="pmZone"></select>
-      <select id="pmUnit">
-        <option value="кг">кг</option>
-        <option value="л">л</option>
-        <option value="шт">шт</option>
-        <option value="пляш.">пляш.</option>
-      </select>
-      <input type="number" step="0.01" id="pmExpected" placeholder="Обліковий залишок (План)" />
-      <input type="number" step="0.01" id="pmPrice" placeholder="Закупівельна ціна за од. (грн)" />
-      <button class="btn-primary" onclick="submitProduct()">Зберегти позицію</button>
-      <button class="zone-chip" style="width:100%;margin-top:8px;text-align:center;" onclick="closeModals()">Закрити</button>
-    </div>
-  </div>
-
-  <!-- МОДАЛКА ГРАФІКА -->
-  <div class="modal-bg" id="schedModal">
-    <div class="modal">
-      <h3 style="margin-top:0;">Налаштування графіка</h3>
-      <input id="smTitle" placeholder="Назва (напр. Кухня — тижневий)" />
-      <select id="smZone"></select>
-      <select id="smFreq">
-        <option value="daily">Щодня</option>
-        <option value="weekly">Щотижня</option>
-        <option value="monthly">Щомісяця</option>
-      </select>
-      <input id="smDayLabel" placeholder="Період (напр. Щонеділі або 1-го числа)" />
-      <input type="time" id="smTime" value="22:00" />
-      <button class="btn-primary" onclick="submitSchedule()">Зберегти графік</button>
-      <button class="zone-chip" style="width:100%;margin-top:8px;text-align:center;" onclick="closeModals()">Закрити</button>
-    </div>
-  </div>
-
-  <div class="nav">
-    <button class="active" id="nav-count" onclick="switchTab('count')">📋 Переоблік</button>
-    <button id="nav-schedules" onclick="switchTab('schedules')">🗓 Графіки</button>
-    <button id="nav-catalog" onclick="switchTab('catalog')">📦 Каталог</button>
-    <button id="nav-reports" onclick="switchTab('reports')">📊 Звіти</button>
-  </div>
-
-<script>
-  const tg = window.Telegram?.WebApp;
-  if (tg) { tg.ready(); tg.expand(); }
-
-  const urlParams = new URLSearchParams(window.location.search);
-  const USER_ID = tg?.initDataUnsafe?.user?.id || Number(urlParams.get("user_id")) || 1001;
-  const FULL_NAME = tg?.initDataUnsafe?.user?.first_name || "Власник";
-
-  let state = null;
-  let roleView = "staff";
-  let activeZone = "ALL";
-  let calcTargetProductId = null;
-  let editProductId = null;
-  let editScheduleId = null;
-
-  async function loadState() {
-    const res = await fetch(`/api/state?user_id=${USER_ID}&full_name=${encodeURIComponent(FULL_NAME)}`);
-    state = await res.json();
-    document.getElementById("restName").textContent = state.restaurant.name;
-    document.getElementById("sessTitle").textContent = state.session.title;
-    renderZones();
-    renderCountList();
-    renderSchedules();
-    renderCatalog();
-    renderReports();
-  }
-
-  function setRoleView(role) {
-    roleView = role;
-    document.getElementById("roleStaffBtn").classList.toggle("active", role === "staff");
-    document.getElementById("roleOwnerBtn").classList.toggle("active", role === "owner");
-    document.getElementById("blindNotice").style.display = role === "staff" ? "block" : "none";
-    renderCountList();
-    renderCatalog();
-  }
-
-  function renderZones() {
-    const bar = document.getElementById("zonesBar");
-    const zoneNames = state.zones.map(z => z.name);
-    const zones = ["ALL", ...zoneNames];
-    bar.innerHTML = zones.map(z => {
-      const label = z === "ALL" ? "Усі зони" : z;
-      return `<div class="zone-chip ${activeZone === z ? "active" : ""}" onclick="selectZone('${z.replace(/'/g, "\'")}')">${label}</div>`;
-    }).join("");
-
-    // Оновлюємо селекти зон у модалках
-    const opts = zoneNames.map(z => `<option value="${z}">${z}</option>`).join("");
-    document.getElementById("pmZone").innerHTML = opts;
-    document.getElementById("smZone").innerHTML = `<option value="ALL">Усі зони</option>` + opts;
-  }
-
-  function selectZone(z) {
-    activeZone = z;
-    renderZones();
-    renderCountList();
-  }
-
-  function renderCountList() {
-    const q = document.getElementById("searchBox").value.toLowerCase();
-    const list = document.getElementById("countListCard");
-    const filtered = state.items.filter(item => {
-      const matchZone = activeZone === "ALL" || item.zone === activeZone;
-      const matchQ = item.name.toLowerCase().includes(q);
-      return matchZone && matchQ;
-    });
-
-    if (filtered.length === 0) {
-      list.innerHTML = `<div style="color:var(--muted);font-size:13px;">Позицій не знайдено.</div>`;
-      return;
-    }
-
-    list.innerHTML = filtered.map(item => {
-      const val = item.actual_qty !== null ? item.actual_qty : "";
-      const planText = roleView === "owner" ? ` • План: <b>${item.expected_qty} ${item.unit}</b>` : "";
-      const noteText = item.formula_note ? `<div style="font-size:11px;color:var(--accent);">🧮 ${item.formula_note}</div>` : "";
-      return `
-        <div class="item-row">
-          <div>
-            <div class="item-title">${item.name}</div>
-            <div class="item-meta">${item.zone} • Од: ${item.unit}${planText}</div>
-            ${noteText}
-          </div>
-          <div class="qty-box">
-            <input class="qty-input ${val !== "" ? "filled" : ""}" type="number" step="0.01"
-              value="${val}" placeholder="0.0"
-              onchange="saveItemCount(${item.id}, this.value, '')" />
-            <button class="icon-btn" onclick="openCalc(${item.id}, '${item.name.replace(/'/g, "\'")}')">🧮</button>
-          </div>
-        </div>
-      `;
-    }).join("");
-  }
-
-  async function saveItemCount(productId, rawVal, formulaNote) {
-    const qty = parseFloat(rawVal);
-    if (isNaN(qty)) return;
-    await fetch("/api/count", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        user_id: USER_ID,
-        actor_name: FULL_NAME,
-        product_id: productId,
-        actual_qty: qty,
-        formula_note: formulaNote
-      })
-    });
-    loadState();
-  }
-
-  function openCalc(productId, name) {
-    calcTargetProductId = productId;
-    document.getElementById("calcTitle").textContent = name;
-    document.getElementById("calcExpr").value = "";
-    document.getElementById("calcResult").textContent = "0";
-    document.getElementById("calcModal").classList.add("open");
-  }
-
-  function evalCalc() {
-    const expr = document.getElementById("calcExpr").value.replace(",", ".");
-    if (!/^[0-9+\-*/().\s]+$/.test(expr)) {
-      document.getElementById("calcResult").textContent = "—";
-      return null;
-    }
-    try {
-      const res = Function(`"use strict"; return (${expr})`)();
-      if (typeof res === "number" && isFinite(res)) {
-        const rounded = Math.round(res * 1000) / 1000;
-        document.getElementById("calcResult").textContent = rounded;
-        return rounded;
-      }
-    } catch (e) {}
-    return null;
-  }
-
-  function applyCalc() {
-    const res = evalCalc();
-    const expr = document.getElementById("calcExpr").value;
-    if (res !== null && calcTargetProductId) {
-      saveItemCount(calcTargetProductId, res, expr);
-      closeModals();
-    }
-  }
-
-  function renderSchedules() {
-    const box = document.getElementById("schedulesList");
-    box.innerHTML = state.schedules.map(s => `
-      <div class="item-row">
-        <div>
-          <div class="item-title">${s.title}</div>
-          <div class="item-meta">Зона: ${s.zone_filter === "ALL" ? "Усі" : s.zone_filter} • ${s.day_label} о ${s.time_hhmm}</div>
-        </div>
-        <button class="icon-btn" onclick="openScheduleModal(${s.id})">✏️</button>
-      </div>
-    `).join("");
-  }
-
-  function openScheduleModal(id = null) {
-    editScheduleId = id;
-    if (id) {
-      const s = state.schedules.find(x => x.id === id);
-      document.getElementById("smTitle").value = s.title;
-      document.getElementById("smZone").value = s.zone_filter;
-      document.getElementById("smFreq").value = s.frequency;
-      document.getElementById("smDayLabel").value = s.day_label;
-      document.getElementById("smTime").value = s.time_hhmm;
-    } else {
-      document.getElementById("smTitle").value = "";
-      document.getElementById("smDayLabel").value = "Щоп'ятниці";
-    }
-    document.getElementById("schedModal").classList.add("open");
-  }
-
-  async function submitSchedule() {
-    const title = document.getElementById("smTitle").value.trim();
-    if (!title) return alert("Вкажіть назву графіка");
-    await fetch("/api/schedules", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        user_id: USER_ID,
-        actor_name: FULL_NAME,
-        schedule_id: editScheduleId,
-        title,
-        zone_filter: document.getElementById("smZone").value,
-        frequency: document.getElementById("smFreq").value,
-        day_label: document.getElementById("smDayLabel").value || "Щотижня",
-        time_hhmm: document.getElementById("smTime").value || "22:00",
-        is_active: 1
-      })
-    });
-    closeModals();
-    loadState();
-  }
-
-  async function createNewSession() {
-    const title = document.getElementById("newSessInput").value.trim() || "Позаплановий переоблік";
-    await fetch("/api/sessions/new", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ user_id: USER_ID, actor_name: FULL_NAME, title })
-    });
-    document.getElementById("newSessInput").value = "";
-    switchTab("count");
-    loadState();
-  }
-
-  function renderCatalog() {
-    const box = document.getElementById("catalogList");
-    box.innerHTML = state.items.map(item => `
-      <div class="item-row">
-        <div>
-          <div class="item-title">${item.name}</div>
-          <div class="item-meta">${item.zone} • Норма: ${item.expected_qty} ${item.unit} • ${item.unit_price} грн/${item.unit}</div>
-        </div>
-        <div style="display:flex;gap:6px;">
-          <button class="icon-btn" onclick="openProductModal(${item.id})">✏️</button>
-          <button class="icon-btn" onclick="archiveItem(${item.id})">🗑</button>
-        </div>
-      </div>
-    `).join("");
-  }
-
-  function openProductModal(id = null) {
-    editProductId = id;
-    if (id) {
-      const p = state.items.find(x => x.id === id);
-      document.getElementById("pmName").value = p.name;
-      document.getElementById("pmZone").value = p.zone;
-      document.getElementById("pmUnit").value = p.unit;
-      document.getElementById("pmExpected").value = p.expected_qty;
-      document.getElementById("pmPrice").value = p.unit_price;
-    } else {
-      document.getElementById("pmName").value = "";
-      document.getElementById("pmExpected").value = "";
-      document.getElementById("pmPrice").value = "";
-    }
-    document.getElementById("prodModal").classList.add("open");
-  }
-
-  async function submitProduct() {
-    const name = document.getElementById("pmName").value.trim();
-    if (!name) return alert("Введіть назву товару");
-    await fetch("/api/products", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        user_id: USER_ID,
-        actor_name: FULL_NAME,
-        product_id: editProductId,
-        name,
-        zone: document.getElementById("pmZone").value,
-        unit: document.getElementById("pmUnit").value,
-        expected_qty: parseFloat(document.getElementById("pmExpected").value) || 0,
-        unit_price: parseFloat(document.getElementById("pmPrice").value) || 0
-      })
-    });
-    closeModals();
-    loadState();
-  }
-
-  async function archiveItem(id) {
-    if (!confirm("Прибрати товар із активного каталогу?")) return;
-    await fetch("/api/products/archive", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ user_id: USER_ID, actor_name: FULL_NAME, product_id: id })
-    });
-    loadState();
-  }
-
-  function openImportModal() {
-    document.getElementById("importFileInput").value = "";
-    document.getElementById("importReplaceChk").checked = false;
-    document.getElementById("importModal").classList.add("open");
-  }
-
-  function downloadTemplate() {
-    window.open("/api/products/template", "_blank");
-  }
-
-  async function submitImportExcel() {
-    const fileInput = document.getElementById("importFileInput");
-    if (!fileInput.files.length) return alert("Оберіть файл .xlsx або .csv");
-    const btn = document.getElementById("importSubmitBtn");
-    btn.disabled = true;
-    btn.textContent = "⏳ Завантаження...";
-
-    const form = new FormData();
-    form.append("user_id", USER_ID);
-    form.append("actor_name", FULL_NAME);
-    form.append("replace_mode", document.getElementById("importReplaceChk").checked);
-    form.append("file", fileInput.files[0]);
-
-    try {
-      const res = await fetch("/api/products/import", { method: "POST", body: form });
+    async function loadInventory() {
+      const res = await fetch(`/api/inventory?user_id=${userId}&code=${encodeURIComponent(code)}`);
       const data = await res.json();
-      if (!res.ok) {
-        alert(data.detail || "Помилка імпорту файлу");
-      } else {
-        alert(`✅ Готово! Додано: ${data.added}, оновлено: ${data.updated} позицій.`);
-        closeModals();
-        loadState();
-      }
-    } catch (e) {
-      alert("Помилка з'єднання під час завантаження файлу");
-    } finally {
-      btn.disabled = false;
-      btn.textContent = "🚀 Завантажити в каталог";
-    }
-  }
+      document.getElementById("venueTitle").textContent = data.venue.title;
+      document.getElementById("progressInfo").textContent =
+        `Пораховано: ${data.counted_count} з ${data.total_count}` +
+        (data.blind_mode ? " • Сліпий режим" : ` • Баланс: ${data.total_diff_money} грн`);
 
-  function renderReports() {
-    const counted = state.items.filter(x => x.actual_qty !== null);
-    document.getElementById("kpiCounted").textContent = `${counted.length} / ${state.items.length}`;
-    const moneyEl = document.getElementById("kpiMoney");
-    moneyEl.textContent = `${state.total_diff_uah >= 0 ? "+" : ""}${state.total_diff_uah} грн`;
-    moneyEl.style.color = state.total_diff_uah < 0 ? "var(--red)" : "var(--green)";
-
-    const diffBox = document.getElementById("reportDiffList");
-    diffBox.innerHTML = counted.map(item => {
-      const badgeCls = item.diff_qty < -0.001 ? "badge-red" : (item.diff_qty > 0.001 ? "badge-green" : "badge-blue");
-      return `
-        <div class="item-row">
+      const list = document.getElementById("itemsList");
+      list.innerHTML = "";
+      data.items.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "item";
+        const expectedText = data.blind_mode ? "" : `Облік: ${item.expected_qty} ${item.unit} • `;
+        div.innerHTML = `
           <div>
             <div class="item-title">${item.name}</div>
-            <div class="item-meta">План: ${item.expected_qty} → Факт: ${item.actual_qty} ${item.unit}</div>
+            <div class="item-meta">${expectedText}Од.: ${item.unit}</div>
           </div>
-          <span class="badge ${badgeCls}">${item.diff_qty >= 0 ? "+" : ""}${item.diff_qty} ${item.unit} (${item.diff_uah >= 0 ? "+" : ""}${item.diff_uah} грн)</span>
-        </div>
-      `;
-    }).join("") || `<div style="color:var(--muted);font-size:13px;">Ще немає заповнених позицій у поточній сесії.</div>`;
+          <div class="controls">
+            <input type="number" step="0.01" id="qty_${item.id}" value="${item.counted_qty ?? ""}" placeholder="Факт" />
+            <button onclick="saveCount(${item.id})">OK</button>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+    }
 
-    document.getElementById("auditLogsList").innerHTML = state.logs.map(l => `
-      <div style="font-size:12px;padding:6px 0;border-bottom:1px solid var(--border);">
-        <b>${l.actor_name}:</b> ${l.action_text}
-      </div>
-    `).join("");
-  }
+    async function saveCount(itemId) {
+      const val = parseFloat(document.getElementById(`qty_${itemId}`).value);
+      if (isNaN(val)) return;
+      await fetch("/api/count", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ item_id: itemId, counted_qty: val })
+      });
+      loadInventory();
+    }
 
-  function downloadExcel() {
-    window.open(`/api/export/xlsx?user_id=${USER_ID}&full_name=${encodeURIComponent(FULL_NAME)}`, "_blank");
-  }
-
-  function switchTab(name) {
-    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-    document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
-    document.getElementById(`tab-${name}`).classList.add("active");
-    document.getElementById(`nav-${name}`).classList.add("active");
-  }
-
-  function closeModals() {
-    document.querySelectorAll(".modal-bg").forEach(m => m.classList.remove("open"));
-  }
-
-  loadState();
-</script>
+    loadInventory();
+  </script>
 </body>
 </html>
