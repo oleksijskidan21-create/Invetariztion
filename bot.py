@@ -42,20 +42,26 @@ async def cmd_start(message: types.Message, command: CommandObject):
     if command.args:
         rest = await join_restaurant_by_code(user_id, full_name, command.args)
         if rest:
+                    if rest:
             await message.answer(
-                f"✅ Ви приєдналися до закладу <b>{rest['name']}</b> як працівник!
-"
-                "Натискайте кнопку нижче, щоб почати переоблік.",
+                f"""✅ Ви приєдналися до закладу <b>{rest['name']}</b> як працівник!
+Натискайте кнопку нижче, щоб почати переоблік.""",
                 reply_markup=main_kb(),
             )
             return
+            return
 
-    await seed_demo_restaurant(user_id, full_name)
-    await message.answer(
-        "👋 <b>Вітаю у системі ресторанної інвентаризації!</b>
+        await message.answer(
+        """👋 <b>Вітаю у системі ресторанної інвентаризації!</b>
 
-"
-        "• Проводьте сліпий переоблік по зонах (Кухня, Бар, Склад)
+• Проводьте сліпий переоблік по зонах (Кухня, Бар, Склад)
+• Налаштовуйте щоденні, тижневі та місячні графіки
+• Отримуйте миттєву звірку нестач та Excel-акт в 1 клік
+
+Натисніть <b>«📋 Відкрити інвентаризацію»</b>, щоб відкрити Mini App:""",
+        reply_markup=main_kb(),
+    )
+
 "
         "• Налаштовуйте щоденні, тижневі та місячні графіки
 "
