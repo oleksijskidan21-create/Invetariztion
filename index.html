@@ -33,6 +33,17 @@
     }
     .tool-btn.prem { border-color: rgba(245,158,11,0.5); color: #fcd34d; }
 
+    .filter-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; }
+    .filter-chip {
+      white-space: nowrap; padding: 5px 10px; border-radius: 14px; border: 1px solid var(--border);
+      background: var(--card2); color: var(--muted); font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .filter-chip.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .diff-neg { color: #fca5a5; font-weight: 700; }
+    .diff-pos { color: #86efac; font-weight: 700; }
+    .diff-zero { color: var(--muted); }
+    .item.shortage-row { border-color: rgba(239,68,68,0.55); background: rgba(239,68,68,0.06); }
+
     .zones-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; }
     .zone-chip {
       white-space: nowrap; padding: 6px 12px; border-radius: 20px; border: 1px solid var(--border);
@@ -126,6 +137,12 @@
     <input type="file" id="photoFileInp" accept="image/*" style="display:none" onchange="uploadPhotoAI(this)" />
 
     <div class="zones-bar" id="zonesBar"></div>
+    <div class="filter-bar" id="statusFilterBar">
+      <div class="filter-chip active" data-f="all" onclick="setStatusFilter('all')">Усі позиції</div>
+      <div class="filter-chip" data-f="uncounted" onclick="setStatusFilter('uncounted')">⏳ Непораховані</div>
+      <div class="filter-chip" data-f="shortage" onclick="setStatusFilter('shortage')">🔻 Нестачі</div>
+      <div class="filter-chip" data-f="surplus" onclick="setStatusFilter('surplus')">🔺 Надлишки</div>
+    </div>
 
     <div class="search-row">
       <input id="searchInp" placeholder="Назва, артикул або штрихкод..." oninput="renderItems()" />
@@ -180,6 +197,15 @@
       <div style="display:flex;gap:8px;">
         <input id="venueRenameInp" placeholder="Назва ресторану чи складу" />
         <button class="btn-ok" onclick="saveVenueName()">Зберегти</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>📤 Експорт відомості переобліку</h3>
+      <div class="sub" style="margin-bottom:10px;">Завантажте актуальну таблицю з обліком, фактом, різницею та сумами:</div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-primary" style="margin-top:0;" onclick="downloadReport('csv')">📄 Завантажити CSV</button>
+        <button class="btn-amber" style="margin-top:0;" onclick="downloadReport('xlsx')">📊 Завантажити Excel (.xlsx)</button>
       </div>
     </div>
 
@@ -310,6 +336,7 @@
 
   let appState = null;
   let activeZone = "ALL";
+  let statusFilter = "all";
   let countMode = "replace"; // "replace" або "add"
   let activeTareItem = null;
   let schedDate = new Date();
@@ -379,6 +406,19 @@
     });
   }
 
+  function setStatusFilter(f) {
+    statusFilter = f;
+    document.querySelectorAll("#statusFilterBar .filter-chip").forEach(el => {
+      el.classList.toggle("active", el.getAttribute("data-f") === f);
+    });
+    renderItems();
+  }
+
+  function downloadReport(fmt) {
+    if (!appState?.venue?.id) return;
+    window.open(`/api/export?venue_id=${appState.venue.id}&fmt=${encodeURIComponent(fmt)}`, "_blank");
+  }
+
   function renderItems() {
     const q = (document.getElementById("searchInp").value || "").toLowerCase().trim();
     const list = document.getElementById("itemsList");
@@ -397,26 +437,61 @@
         || it.name.toLowerCase().includes(q)
         || (it.sku || "").toLowerCase().includes(q)
         || (it.barcode || "").toLowerCase().includes(q);
-      return matchZone && matchQ;
+      if (!matchZone || !matchQ) return false;
+
+      const hasCount = it.counted_qty !== null && it.counted_qty !== undefined;
+      const diffQty = hasCount ? (Number(it.counted_qty) - Number(it.expected_qty || 0)) : 0;
+
+      if (statusFilter === "uncounted") return !hasCount;
+      if (statusFilter === "shortage") return hasCount && diffQty < -0.0001;
+      if (statusFilter === "surplus") return hasCount && diffQty > 0.0001;
+      return true;
     });
+
+    if (!filtered.length) {
+      list.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">За обраним фільтром позицій немає.</div>`;
+      return;
+    }
 
     filtered.forEach(item => {
       const div = document.createElement("div");
       const hasCount = item.counted_qty !== null && item.counted_qty !== undefined;
-      div.className = "item" + (hasCount ? " counted" : "");
+      const diffQty = hasCount ? Math.round((Number(item.counted_qty) - Number(item.expected_qty || 0)) * 1000) / 1000 : 0;
+      const diffMoney = hasCount ? Math.round(diffQty * Number(item.price || 0) * 100) / 100 : 0;
+
+      let rowClass = "item" + (hasCount ? " counted" : "");
+      if (!appState.blind_mode && hasCount && diffQty < -0.0001) rowClass += " shortage-row";
+
       const expectedText = appState.blind_mode ? "" : `Облік: ${item.expected_qty} ${item.unit} • `;
-      const countedBadge = hasCount ? `<span class="mini-tag" style="color:#86efac;">Факт: ${item.counted_qty} ${item.unit}</span>` : "";
+      const countedBadge = hasCount
+        ? `<span class="mini-tag" style="color:#86efac;">Факт: ${item.counted_qty} ${item.unit}</span>`
+        : `<span class="mini-tag" style="color:#fcd34d;">Не пораховано</span>`;
+
+      let diffBadge = "";
+      if (!appState.blind_mode && hasCount) {
+        if (diffQty < -0.0001) {
+          const moneyStr = diffMoney !== 0 ? ` (${diffMoney} грн)` : "";
+          diffBadge = `<span class="mini-tag diff-neg">Нестача: ${diffQty} ${item.unit}${moneyStr}</span>`;
+        } else if (diffQty > 0.0001) {
+          const moneyStr = diffMoney !== 0 ? ` (+${diffMoney} грн)` : "";
+          diffBadge = `<span class="mini-tag diff-pos">Надлишок: +${diffQty} ${item.unit}${moneyStr}</span>`;
+        } else {
+          diffBadge = `<span class="mini-tag diff-zero">Різниця: 0</span>`;
+        }
+      }
+
       const tareBadge = item.tare_weight > 0 ? `<span class="mini-tag">⚖️ Тара: ${item.tare_weight} г</span>` : "";
       const bcBadge = item.barcode ? `<span class="mini-tag">🏷 ${item.barcode}</span>` : "";
 
       const inpPlaceholder = countMode === "add" ? "+ додати" : "Факт / 2*5";
       const inpVal = countMode === "add" ? "" : (hasCount ? item.counted_qty : "");
 
+      div.className = rowClass;
       div.innerHTML = `
         <div style="flex:1;min-width:0;">
           <div class="item-title">${item.name}</div>
           <div class="item-meta">${item.zone_name} • ${expectedText}Од.: ${item.unit}</div>
-          <div class="item-tags">${countedBadge}${tareBadge}${bcBadge}</div>
+          <div class="item-tags">${countedBadge}${diffBadge}${tareBadge}${bcBadge}</div>
         </div>
         <div class="controls">
           <input type="text" inputmode="decimal" class="qty-inp" id="qty_${item.id}" value="${inpVal}" placeholder="${inpPlaceholder}" />

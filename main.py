@@ -5,8 +5,10 @@ from typing import Optional
 
 import uvicorn
 from dotenv import load_dotenv
+import csv
+import io
 from fastapi import FastAPI, File, Form, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -15,6 +17,7 @@ load_dotenv()
 from ai_assistant import analyze_photo_inventory, analyze_voice_inventory
 from bot import bot, dp
 from database import (
+    get_export_rows,
     add_or_update_item,
     add_staff_member,
     add_venue_zone,
@@ -42,6 +45,10 @@ from database import (
     update_item_meta,
     upsert_items_bulk,
 )
+try:
+    import openpyxl
+except ImportError:
+    openpyxl = None
 from excel_export import parse_inventory_file
 
 
@@ -206,10 +213,97 @@ async def api_delete_item(req: ItemDeleteRequest):
     return {"status": "ok"}
 
 
+
+def _parse_uploaded_rows(content: bytes, filename: str) -> list[dict]:
+    fname = (filename or "").lower()
+    rows: list[dict] = []
+
+    if fname.endswith(".xlsx") and openpyxl is not None:
+        wb = openpyxl.load_workbook(io.BytesIO(content), data_only=True)
+        ws = wb.active
+        headers = []
+        for r_idx, row in enumerate(ws.iter_rows(values_only=True)):
+            vals = [str(c).strip() if c is not None else "" for c in row]
+            if not any(vals):
+                continue
+            if r_idx == 0 and any(h.lower() in ("назва", "name", "товар", "продукт", "найменування") for h in vals):
+                headers = [h.lower() for h in vals]
+                continue
+            def get_col(names: list[str], fallback_idx: int) -> str:
+                for n in names:
+                    if n in headers:
+                        idx = headers.index(n)
+                        if idx < len(vals):
+                            return vals[idx]
+                return vals[fallback_idx] if fallback_idx < len(vals) else ""
+
+            name = get_col(["назва", "name", "товар", "продукт", "найменування"], 0)
+            if not name:
+                continue
+            unit = get_col(["од", "од.", "unit", "одиниця"], 1) or "кг"
+            price_raw = get_col(["ціна", "price", "вартість"], 2) or "0"
+            exp_raw = get_col(["облік", "expected", "expected_qty", "залишок", "кількість"], 3) or "0"
+            zone = get_col(["зона", "zone", "zone_name", "цех", "склад"], 4) or "Кухня / Холодильник"
+            sku = get_col(["артикул", "sku", "код"], 5)
+            barcode = get_col(["штрихкод", "barcode", "ean"], 6)
+            tare_raw = get_col(["тара", "tare", "tare_weight", "вага тари"], 7) or "0"
+
+            def to_float(s: str) -> float:
+                try:
+                    return float(str(s).replace(",", ".").replace(" ", ""))
+                except Exception:
+                    return 0.0
+
+            rows.append({
+                "name": name,
+                "unit": unit,
+                "price": to_float(price_raw),
+                "expected_qty": to_float(exp_raw),
+                "zone_name": zone,
+                "sku": sku,
+                "barcode": barcode,
+                "tare_weight": to_float(tare_raw),
+            })
+        if rows:
+            return rows
+
+    # Fallback через parse_inventory_file (CSV/XLSX) + додаткова обробка CSV з колонками barcode/tare
+    base_rows = parse_inventory_file(content, filename)
+    if base_rows:
+        return base_rows
+
+    text = content.decode("utf-8-sig", errors="ignore")
+    reader = csv.DictReader(io.StringIO(text), delimiter=";" if (text.splitlines() and ";" in text.splitlines()[0]) else ",")
+    for r in reader:
+        norm = { (k or "").strip().lower(): (v or "").strip() for k, v in r.items() }
+        name = norm.get("назва") or norm.get("name") or norm.get("товар") or ""
+        if not name:
+            continue
+        def fval(*keys: str) -> float:
+            for k in keys:
+                if norm.get(k):
+                    try:
+                        return float(norm[k].replace(",", "."))
+                    except Exception:
+                        pass
+            return 0.0
+        rows.append({
+            "name": name,
+            "unit": norm.get("од") or norm.get("од.") or norm.get("unit") or "кг",
+            "price": fval("ціна", "price"),
+            "expected_qty": fval("облік", "expected", "expected_qty", "залишок"),
+            "zone_name": norm.get("зона") or norm.get("zone") or norm.get("zone_name") or "Кухня / Холодильник",
+            "sku": norm.get("артикул") or norm.get("sku") or "",
+            "barcode": norm.get("штрихкод") or norm.get("barcode") or norm.get("ean") or "",
+            "tare_weight": fval("тара", "tare", "tare_weight"),
+        })
+    return rows
+
+
 @app.post("/api/import")
 async def api_import_file(venue_id: int = Form(...), file: UploadFile = File(...)):
     content = await file.read()
-    parsed = parse_inventory_file(content, file.filename or "import.xlsx")
+    parsed = _parse_uploaded_rows(content, file.filename or "import.xlsx")
     updated = await upsert_items_bulk(venue_id, parsed)
     return {"status": "ok", "updated": updated}
 
@@ -292,6 +386,77 @@ async def api_del_staff(req: StaffMemberRequest):
 async def api_set_shift(req: ShiftRequest):
     await set_staff_shift(req.venue_id, req.staff_id, req.work_date, req.status)
     return {"status": "ok"}
+
+
+
+
+@app.get("/api/export")
+async def api_export_report(venue_id: int, fmt: str = "csv"):
+    rows = await get_export_rows(venue_id)
+    headers = [
+        "Зона",
+        "Назва",
+        "Артикул",
+        "Штрихкод",
+        "Од.",
+        "Облік",
+        "Факт",
+        "Різниця (од.)",
+        "Ціна (грн)",
+        "Сума різниці (грн)",
+        "Хто рахував",
+    ]
+    if fmt.lower() == "xlsx" and openpyxl is not None:
+        wb = openpyxl.Workbook()
+        ws = wb.active
+        ws.title = "Переоблік"
+        ws.append(headers)
+        for r in rows:
+            ws.append([
+                r["zone_name"],
+                r["name"],
+                r["sku"],
+                r["barcode"],
+                r["unit"],
+                r["expected_qty"],
+                r["counted_qty"],
+                r["diff_qty"],
+                r["price"],
+                r["diff_money"],
+                r["counted_by"],
+            ])
+        buf = io.BytesIO()
+        wb.save(buf)
+        buf.seek(0)
+        return StreamingResponse(
+            buf,
+            media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            headers={"Content-Disposition": f'attachment; filename="revizor_venue_{venue_id}.xlsx"'},
+        )
+
+    out = io.StringIO()
+    writer = csv.writer(out, delimiter=";")
+    writer.writerow(headers)
+    for r in rows:
+        writer.writerow([
+            r["zone_name"],
+            r["name"],
+            r["sku"],
+            r["barcode"],
+            r["unit"],
+            r["expected_qty"],
+            r["counted_qty"],
+            r["diff_qty"],
+            r["price"],
+            r["diff_money"],
+            r["counted_by"],
+        ])
+    csv_bytes = ("\ufeff" + out.getvalue()).encode("utf-8")
+    return StreamingResponse(
+        io.BytesIO(csv_bytes),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="revizor_venue_{venue_id}.csv"'},
+    )
 
 
 if __name__ == "__main__":

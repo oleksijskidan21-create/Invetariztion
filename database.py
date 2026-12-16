@@ -644,3 +644,29 @@ async def set_staff_shift(venue_id: int, staff_id: int, work_date: str, status: 
             "INSERT INTO staff_shifts (venue_id, staff_id, work_date, status) VALUES (?, ?, ?, ?)",
             (venue_id, staff_id, work_date, status),
         )
+
+
+async def get_export_rows(venue_id: int) -> list[dict]:
+    items = await get_venue_items(venue_id)
+    rows = []
+    for it in items:
+        expected = float(it.get("expected_qty") or 0)
+        counted_raw = it.get("counted_qty")
+        counted = float(counted_raw) if counted_raw is not None else 0.0
+        diff_qty = round(counted - expected, 3) if counted_raw is not None else 0.0
+        price = float(it.get("price") or 0)
+        diff_money = round(diff_qty * price, 2) if counted_raw is not None else 0.0
+        rows.append({
+            "zone_name": it.get("zone_name") or "",
+            "name": it.get("name") or "",
+            "sku": it.get("sku") or "",
+            "barcode": it.get("barcode") or "",
+            "unit": it.get("unit") or "кг",
+            "expected_qty": expected,
+            "counted_qty": "" if counted_raw is None else counted,
+            "diff_qty": "" if counted_raw is None else diff_qty,
+            "price": price,
+            "diff_money": "" if counted_raw is None else diff_money,
+            "counted_by": it.get("counted_by") or "",
+        })
+    return rows
