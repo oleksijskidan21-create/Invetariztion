@@ -38,36 +38,22 @@ async def cmd_start(message: types.Message, command: CommandObject):
     user_id = message.from_user.id
     full_name = message.from_user.full_name
 
-    # Якщо перейшли за інвайт-кодом: /start REST-12345
     if command.args:
         rest = await join_restaurant_by_code(user_id, full_name, command.args)
         if rest:
-                    if rest:
             await message.answer(
-                f"""✅ Ви приєдналися до закладу <b>{rest['name']}</b> як працівник!
-Натискайте кнопку нижче, щоб почати переоблік.""",
+                f"✅ Ви приєдналися до закладу <b>{rest['name']}</b> як працівник!\n"
+                "Натискайте кнопку нижче, щоб почати переоблік.",
                 reply_markup=main_kb(),
             )
             return
-            return
 
-        await message.answer(
-        """👋 <b>Вітаю у системі ресторанної інвентаризації!</b>
-
-• Проводьте сліпий переоблік по зонах (Кухня, Бар, Склад)
-• Налаштовуйте щоденні, тижневі та місячні графіки
-• Отримуйте миттєву звірку нестач та Excel-акт в 1 клік
-
-Натисніть <b>«📋 Відкрити інвентаризацію»</b>, щоб відкрити Mini App:""",
-        reply_markup=main_kb(),
-    )
-
-"
-        "• Налаштовуйте щоденні, тижневі та місячні графіки
-"
-        "• Отримуйте миттєву звірку нестач та Excel-акт в 1 клік
-
-"
+    await seed_demo_restaurant(user_id, full_name)
+    await message.answer(
+        "👋 <b>Вітаю у системі ресторанної інвентаризації!</b>\n\n"
+        "• Проводьте сліпий переоблік по зонах (Кухня, Бар, Склад)\n"
+        "• Налаштовуйте щоденні, тижневі та місячні графіки\n"
+        "• Отримуйте миттєву звірку нестач та Excel-акт в 1 клік\n\n"
         "Натисніть <b>«📋 Відкрити інвентаризацію»</b>, щоб відкрити Mini App:",
         reply_markup=main_kb(),
     )
@@ -83,8 +69,7 @@ async def msg_report(message: types.Message):
         f"🏪 <b>{state['restaurant']['name']}</b>",
         f"📌 Сесія: <b>{state['session']['title']}</b>",
         f"📦 Пораховано позицій: <b>{len(counted)} з {len(state['items'])}</b>",
-        f"💰 Загальний баланс різниці: <b>{state['total_diff_uah']:+.2f} грн</b>
-",
+        f"💰 Загальний баланс різниці: <b>{state['total_diff_uah']:+.2f} грн</b>\n",
     ]
     if shortages:
         lines.append("🔴 <b>Найбільші нестачі:</b>")
@@ -96,8 +81,7 @@ async def msg_report(message: types.Message):
     kb = InlineKeyboardMarkup(
         inline_keyboard=[[InlineKeyboardButton(text="📱 Відкрити в Mini App", web_app=WebAppInfo(url=WEBAPP_URL))]]
     )
-    await message.answer("
-".join(lines), reply_markup=kb)
+    await message.answer("\n".join(lines), reply_markup=kb)
 
 
 @dp.message(F.text == "📥 Завантажити Excel")
@@ -115,10 +99,7 @@ async def msg_invite(message: types.Message):
     me = await bot.get_me()
     link = f"https://t.me/{me.username}?start={code}"
     await message.answer(
-        f"🔑 <b>Код закладу:</b> <code>{code}</code>
-
-"
-        f"Надішліть це посилання кухарю або бармену, щоб вони підключилися до вашого складу в режимі сліпого переобліку:
-"
+        f"🔑 <b>Код закладу:</b> <code>{code}</code>\n\n"
+        f"Надішліть це посилання кухарю або бармену, щоб вони підключилися до вашого складу в режимі сліпого переобліку:\n"
         f"{link}"
     )
