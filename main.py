@@ -88,7 +88,11 @@ class SessionReq(BaseModel):
 
 @app.get("/")
 async def index():
-    return FileResponse("static/index.html")
+    if os.path.exists("static/index.html"):
+        return FileResponse("static/index.html")
+    if os.path.exists("index.html"):
+        return FileResponse("index.html")
+    return {"error": "index.html not found in repository"}
 
 
 @app.get("/api/state")
