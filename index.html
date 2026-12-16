@@ -399,6 +399,29 @@
       border-color: rgba(245, 158, 11, 0.45);
     }
 
+    /* Детальний перегляд акту з історії */
+    .act-detail-box {
+      background: var(--card-inner);
+      border: 1px solid var(--green);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    .act-detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    .act-detail-row:last-child {
+      border-bottom: none;
+    }
+
     /* Окремий калькулятор */
     .calc-display-box {
       background: var(--card-inner);
@@ -750,7 +773,7 @@
         padding: 0 !important;
       }
       .bottom-nav, .add-grid, .add-grid-3, .btn-primary, .btn-secondary, .btn-del,
-      .cal-nav-btn, .templates-bar, .note-box, .pro-badge, .status-banner, .zone-filter-bar {
+      .cal-nav-btn, .templates-bar, .note-box, .pro-badge, .status-banner, .zone-filter-bar, .act-detail-box {
         display: none !important;
       }
       .print-only-header {
@@ -868,8 +891,12 @@
     </div>
 
     <div class="card">
-      <div class="section-title" style="margin-bottom:8px;">🗂 Історія збережених актів ревізії</div>
+      <div class="section-head" style="margin-bottom:8px;">
+        <div class="section-title">🗂 Історія збережених актів ревізії</div>
+        <span class="venue-sub">Натисніть на акт для детального перегляду</span>
+      </div>
       <ul id="invHistoryList" class="emp-list"></ul>
+      <div id="invActDetail" class="act-detail-box hidden"></div>
     </div>
 
     <div class="card">
@@ -888,8 +915,8 @@
           <span><b>Копіювати акт</b> формує готовий звіт ревізії з усіма нестачами та надлишками для Telegram; <b>Друк</b> готує паперовий бланк; <b>Excel</b> вивантажує таблицю у файл.</span>
         </div>
         <div class="guide-item">
-          <strong>💾 Зберегти акт в історію / 🔄 Нова ревізія</strong><br />
-          <span><b>Зберегти акт</b> фіксує поточні підсумки ревізії з датою й часом; <b>Нова ревізія</b> залишає список товарів і зон, але очищає поле «Факт» для наступного переобліку.</span>
+          <strong>💾 Зберегти акт в історію / Історія актів / 🔄 Нова ревізія</strong><br />
+          <span><b>Зберегти акт</b> зберігає повний знімок товарів, плану, факту та різниць на момент перевірки; клік по запису відкриває деталі акту з кнопкою копіювання; <b>Нова ревізія</b> обнуляє «Факт» для наступного переобліку.</span>
         </div>
       </div>
     </div>
@@ -1133,7 +1160,7 @@
         "Липень", "Серпень", "Вересень", "Жовтень", "Листопад", "Грудень"
       ];
 
-      const STORAGE_KEY = "revizor_schedule_state_v3";
+      const STORAGE_KEY = "revizor_schedule_state_v4";
 
       let state = {
         venueName: "Кавказький двір",
@@ -1178,6 +1205,7 @@
 
       let activeTab = "schedule";
       let activeNoteDate = null;
+      let selectedActId = null;
       let bannerTimer = null;
       let calcExpr = "";
       let calcLastResult = "0";
@@ -1436,22 +1464,26 @@
         showBanner("Додано в ревізію: " + name + " (" + zone + ").");
       }
 
-      function copyInventoryAct() {
-        const items = getFilteredInventory();
-        const now = new Date();
-        const dateStr = now.toLocaleDateString("uk-UA") + " " + now.toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" });
-        const zoneTitle = state.activeInvZone === "ALL" ? "Усі зони" : state.activeInvZone;
-        const lines = ["📋 Акт переобліку — " + state.venueName + " (" + zoneTitle + ", " + dateStr + ")"];
-
-        items.forEach(function (it, idx) {
+      function formatActReportText(act) {
+        const lines = ["📋 Акт переобліку — " + state.venueName + " (" + act.zone + ", " + act.date + ")"];
+        const list = Array.isArray(act.items) ? act.items : [];
+        list.forEach(function (it, idx) {
           const plan = parseFloat(it.plan) || 0;
           const fact = parseFloat(it.fact) || 0;
           const diff = Math.round((fact - plan) * 100) / 100;
           const diffStr = diff === 0 ? "норма" : ((diff > 0 ? "+" : "") + formatNum(diff) + " " + it.unit);
           lines.push((idx + 1) + ". " + it.name + " [" + it.zone + "]: облік " + formatNum(plan) + " / факт " + formatNum(fact) + " " + it.unit + " (" + diffStr + ")");
         });
+        return lines.join(String.fromCharCode(10));
+      }
 
-        const text = lines.join(String.fromCharCode(10));
+      function copyInventoryAct() {
+        const items = getFilteredInventory();
+        const now = new Date();
+        const dateStr = now.toLocaleDateString("uk-UA") + " " + now.toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" });
+        const zoneTitle = state.activeInvZone === "ALL" ? "Усі зони" : state.activeInvZone;
+        const text = formatActReportText({ date: dateStr, zone: zoneTitle, items: items });
+
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(function () {
             showBanner("Акт переобліку скопійовано для Telegram!");
@@ -1496,27 +1528,121 @@
         }
         let shortCnt = 0;
         let overCnt = 0;
-        items.forEach(function (it) {
-          const diff = Math.round(((parseFloat(it.fact) || 0) - (parseFloat(it.plan) || 0)) * 100) / 100;
+        const snapshot = items.map(function (it) {
+          const plan = parseFloat(it.plan) || 0;
+          const fact = parseFloat(it.fact) || 0;
+          const diff = Math.round((fact - plan) * 100) / 100;
           if (diff < 0) shortCnt++;
           if (diff > 0) overCnt++;
+          return {
+            name: it.name,
+            zone: it.zone,
+            unit: it.unit,
+            plan: plan,
+            fact: fact,
+            diff: diff
+          };
         });
         const now = new Date();
         const stamp = now.toLocaleDateString("uk-UA") + " " + now.toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" });
         const zoneTitle = state.activeInvZone === "ALL" ? "Усі зони" : state.activeInvZone;
+        const newActId = Date.now();
 
         state.invHistory.unshift({
-          id: Date.now(),
+          id: newActId,
           date: stamp,
           zone: zoneTitle,
           total: items.length,
           shortCnt: shortCnt,
-          overCnt: overCnt
+          overCnt: overCnt,
+          items: snapshot
         });
-        if (state.invHistory.length > 15) state.invHistory.pop();
+        if (state.invHistory.length > 20) state.invHistory.pop();
+        selectedActId = newActId;
         persistState();
         renderInvHistory();
-        showBanner("Акт ревізії збережено в історію!");
+        showBanner("Акт ревізії з деталями збережено в історію!");
+      }
+
+      function renderActDetail() {
+        const detailBox = document.getElementById("invActDetail");
+        if (!selectedActId) {
+          detailBox.classList.add("hidden");
+          detailBox.innerHTML = "";
+          return;
+        }
+        const act = state.invHistory.find(function (a) { return a.id === selectedActId; });
+        if (!act) {
+          detailBox.classList.add("hidden");
+          detailBox.innerHTML = "";
+          return;
+        }
+
+        detailBox.classList.remove("hidden");
+        detailBox.innerHTML = "";
+
+        const head = document.createElement("div");
+        head.className = "section-head";
+        head.style.marginBottom = "8px";
+
+        const titleEl = document.createElement("div");
+        titleEl.innerHTML = "<strong>Деталі акту: " + act.date + "</strong><div class='venue-sub'>" + act.zone + " • Позицій: " + act.total + "</div>";
+
+        const btnGroup = document.createElement("div");
+        btnGroup.className = "action-btns";
+
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "btn-secondary";
+        copyBtn.textContent = "📋 Копіювати";
+        copyBtn.addEventListener("click", function () {
+          const text = formatActReportText(act);
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              showBanner("Текст обраного акту скопійовано!");
+            }).catch(function () {
+              showBanner("Текст акту готовий.");
+            });
+          } else {
+            showBanner("Текст акту готовий.");
+          }
+        });
+
+        const closeBtn = document.createElement("button");
+        closeBtn.type = "button";
+        closeBtn.className = "btn-secondary";
+        closeBtn.textContent = "Закрити";
+        closeBtn.addEventListener("click", function () {
+          selectedActId = null;
+          renderInvHistory();
+        });
+
+        btnGroup.appendChild(copyBtn);
+        btnGroup.appendChild(closeBtn);
+        head.appendChild(titleEl);
+        head.appendChild(btnGroup);
+        detailBox.appendChild(head);
+
+        const snapItems = Array.isArray(act.items) ? act.items : [];
+        if (!snapItems.length) {
+          const emptyNote = document.createElement("div");
+          emptyNote.className = "venue-sub";
+          emptyNote.textContent = "Детальний список позицій для цього старого запису не зберігався.";
+          detailBox.appendChild(emptyNote);
+        } else {
+          snapItems.forEach(function (it, i) {
+            const diff = Math.round(((parseFloat(it.fact) || 0) - (parseFloat(it.plan) || 0)) * 100) / 100;
+            const diffText = diff === 0 ? "0 (Норма)" : ((diff > 0 ? "+" : "") + formatNum(diff) + " " + (it.unit || ""));
+            const diffColor = diff === 0 ? "#86efac" : (diff < 0 ? "#fca5a5" : "#fcd34d");
+
+            const row = document.createElement("div");
+            row.className = "act-detail-row";
+            row.innerHTML =
+              "<div><strong>" + (i + 1) + ". " + it.name + "</strong> <span class='venue-sub'>(" + (it.zone || "") + ")</span><br><span class='venue-sub'>Облік: " + formatNum(it.plan) + " " + (it.unit || "") + " • Факт: " + formatNum(it.fact) + " " + (it.unit || "") + "</span></div>" +
+              "<div style='font-weight:700;color:" + diffColor + ";white-space:nowrap;'>" + diffText + "</div>";
+            detailBox.appendChild(row);
+          });
+        }
       }
 
       function renderInvHistory() {
@@ -1524,14 +1650,41 @@
         ul.innerHTML = "";
         if (!state.invHistory.length) {
           ul.innerHTML = '<li class="emp-row"><span class="emp-role">Ще немає збережених актів ревізії.</span></li>';
+          renderActDetail();
           return;
         }
         state.invHistory.forEach(function (act, i) {
           const li = document.createElement("li");
-          li.className = "emp-row";
-          li.innerHTML = '<div class="emp-info"><div class="emp-num">' + (i + 1) + '</div><div><div class="emp-name">' + act.date + " • " + act.zone + '</div><div class="emp-role">Позицій: ' + act.total + " | Нестач: " + act.shortCnt + " | Надлишків: " + act.overCnt + "</div></div></div>";
+          li.className = "emp-row" + (act.id === selectedActId ? " active" : "");
+
+          const info = document.createElement("div");
+          info.className = "emp-info";
+          info.innerHTML = '<div class="emp-num">' + (i + 1) + '</div><div><div class="emp-name">' + act.date + " • " + act.zone + '</div><div class="emp-role">Позицій: ' + act.total + " | Нестач: " + act.shortCnt + " | Надлишків: " + act.overCnt + "</div></div>";
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn-del";
+          delBtn.title = "Видалити акт";
+          delBtn.textContent = "✕";
+          delBtn.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            state.invHistory = state.invHistory.filter(function (x) { return x.id !== act.id; });
+            if (selectedActId === act.id) selectedActId = null;
+            persistState();
+            renderInvHistory();
+            showBanner("Запис акту видалено з історії.");
+          });
+
+          li.addEventListener("click", function () {
+            selectedActId = (selectedActId === act.id) ? null : act.id;
+            renderInvHistory();
+          });
+
+          li.appendChild(info);
+          li.appendChild(delBtn);
           ul.appendChild(li);
         });
+        renderActDetail();
       }
 
       function resetInventoryFacts() {
