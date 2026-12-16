@@ -17,6 +17,8 @@
       --green-bg: rgba(34, 197, 94, 0.18);
       --red: #ef4444;
       --red-bg: rgba(239, 68, 68, 0.18);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.16);
     }
 
     * {
@@ -28,7 +30,7 @@
       margin: 0;
       background: var(--bg);
       color: var(--text);
-      padding: 12px 12px 82px;
+      padding: 12px 12px 84px;
     }
 
     .card {
@@ -43,6 +45,7 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
+      gap: 10px;
     }
 
     .venue-title {
@@ -64,6 +67,7 @@
       font-weight: 700;
       padding: 4px 10px;
       border-radius: 999px;
+      white-space: nowrap;
     }
 
     .section-head {
@@ -78,14 +82,12 @@
     .section-title {
       font-size: 15px;
       font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 6px;
     }
 
     .action-btns {
       display: flex;
       gap: 6px;
+      flex-wrap: wrap;
     }
 
     .btn-secondary {
@@ -93,10 +95,16 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 7px 11px;
+      padding: 7px 10px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
+    }
+
+    .btn-secondary.active-pill {
+      border-color: var(--green);
+      color: #86efac;
+      background: var(--green-bg);
     }
 
     .add-grid {
@@ -106,15 +114,18 @@
       margin-bottom: 8px;
     }
 
-    input {
-      width: 100%;
+    input, select {
       background: var(--card-inner);
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 10px;
-      padding: 10px 12px;
+      padding: 9px 11px;
       font-size: 13px;
       outline: none;
+    }
+
+    input {
+      width: 100%;
     }
 
     input::placeholder {
@@ -134,6 +145,47 @@
       margin-bottom: 12px;
     }
 
+    /* Сьогодні в зміні */
+    .today-box {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 12px;
+    }
+
+    .today-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .today-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip-work {
+      background: var(--green-bg);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .chip-none {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    /* Список співробітників */
     .emp-list {
       list-style: none;
       margin: 0;
@@ -203,6 +255,7 @@
     .emp-stats {
       font-size: 11px;
       color: var(--muted);
+      text-align: right;
       white-space: nowrap;
     }
 
@@ -219,6 +272,36 @@
       flex-shrink: 0;
     }
 
+    /* Панель шаблонів і годин */
+    .templates-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 12px;
+    }
+
+    .hours-inline {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+      color: var(--muted);
+    }
+
+    .hours-inline input {
+      width: 54px;
+      padding: 5px 7px;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    /* Календар */
     .cal-header {
       display: flex;
       justify-content: space-between;
@@ -243,12 +326,14 @@
     }
 
     .cal-subtitle {
-      font-size: 13px;
+      font-size: 12px;
       color: var(--muted);
       margin-bottom: 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
     }
 
     .weekdays {
@@ -268,7 +353,7 @@
     }
 
     .day-cell {
-      height: 38px;
+      min-height: 44px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--card-inner);
@@ -276,10 +361,13 @@
       font-size: 13px;
       font-weight: 700;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       user-select: none;
+      position: relative;
+      padding: 2px;
     }
 
     .day-cell.empty {
@@ -299,6 +387,65 @@
       border-color: rgba(239, 68, 68, 0.55);
       color: #fca5a5;
     }
+
+    .day-note-dot {
+      font-size: 9px;
+      color: var(--amber);
+      line-height: 1;
+      margin-top: 2px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .note-box {
+      margin-top: 10px;
+      padding: 10px;
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .note-box input {
+      flex: 1;
+      min-width: 160px;
+    }
+
+    /* Зведена таблиця по всіх співробітниках */
+    .matrix-wrap {
+      overflow-x: auto;
+      margin-top: 8px;
+    }
+
+    table.matrix {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+
+    table.matrix th, table.matrix td {
+      border: 1px solid var(--border);
+      padding: 5px 4px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    table.matrix th.sticky-col, table.matrix td.sticky-col {
+      text-align: left;
+      padding-left: 8px;
+      position: sticky;
+      left: 0;
+      background: var(--card-inner);
+      z-index: 2;
+    }
+
+    .m-work { background: var(--green-bg); color: #86efac; font-weight: 700; }
+    .m-off  { background: var(--red-bg); color: #fca5a5; font-weight: 700; }
 
     .legend {
       display: flex;
@@ -355,9 +502,17 @@
       display: none;
     }
 
+    .hidden {
+      display: none !important;
+    }
+
     @media print {
       @page {
-        margin: 12mm;
+        margin: 10mm;
+      }
+
+      body.landscape-print {
+        size: landscape;
       }
 
       body {
@@ -372,6 +527,8 @@
       .btn-secondary,
       .btn-del,
       .cal-nav-btn,
+      .templates-bar,
+      .note-box,
       .pro-badge {
         display: none !important;
       }
@@ -379,11 +536,11 @@
       .print-only-header {
         display: block !important;
         font-size: 12px;
-        color: #475569;
+        color: #334155;
         margin-bottom: 8px;
       }
 
-      .card {
+      .card, .today-box {
         background: #ffffff !important;
         color: #000000 !important;
         border: 1px solid #cbd5e1 !important;
@@ -402,45 +559,30 @@
         background: #f0fdf4 !important;
       }
 
-      .emp-name,
-      .cal-month-title,
-      .venue-title {
+      .emp-name, .cal-month-title, .venue-title, table.matrix th, table.matrix td {
         color: #000000 !important;
       }
 
-      .emp-role,
-      .emp-stats,
-      .cal-subtitle,
-      .venue-sub,
-      .legend {
-        color: #334155 !important;
+      table.matrix th.sticky-col, table.matrix td.sticky-col {
+        background: #f8fafc !important;
+        position: static;
       }
 
-      .day-cell {
-        background: #ffffff !important;
-        border: 1px solid #94a3b8 !important;
-        color: #000000 !important;
-        height: 36px !important;
+      .day-cell, .m-work, .m-off {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
       }
 
-      .day-cell.empty {
-        border: none !important;
-      }
-
-      .day-cell.work {
+      .day-cell.work, .m-work {
         background: #dcfce7 !important;
         border-color: #16a34a !important;
         color: #14532d !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
       }
 
-      .day-cell.off {
+      .day-cell.off, .m-off {
         background: #fee2e2 !important;
         border-color: #dc2626 !important;
         color: #7f1d1d !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
       }
     }
   </style>
@@ -452,7 +594,7 @@
   <div class="card header-card">
     <div>
       <h1 class="venue-title">Кавказький двір</h1>
-      <div class="venue-sub">Ревізор Pro / Revizor Kitchen • Графік змін</div>
+      <div class="venue-sub">Ревізор Pro / Revizor Kitchen • Графік змін та команда</div>
     </div>
     <span class="pro-badge">Власник • PRO</span>
   </div>
@@ -461,9 +603,18 @@
     <div class="section-head">
       <div class="section-title">👥 Команда та змінні графіки</div>
       <div class="action-btns">
-        <button type="button" class="btn-secondary" onclick="printSchedule()">🖨 Друк графіка</button>
+        <button type="button" class="btn-secondary" onclick="copyScheduleText()">📋 Копіювати</button>
+        <button type="button" class="btn-secondary" onclick="printSchedule()">🖨 Друк</button>
         <button type="button" class="btn-secondary" onclick="downloadExcel()">📊 Excel</button>
       </div>
+    </div>
+
+    <div class="today-box">
+      <div class="today-title">
+        <span id="todayLabel">Сьогодні в зміні:</span>
+        <span id="todayCount" style="color: var(--muted); font-weight: 500;"></span>
+      </div>
+      <div class="today-chips" id="todayChips"></div>
     </div>
 
     <div class="add-grid">
@@ -476,27 +627,61 @@
   </div>
 
   <div class="card">
+    <div class="section-head" style="margin-bottom: 8px;">
+      <div class="action-btns">
+        <button type="button" id="btnViewSingle" class="btn-secondary active-pill" onclick="setViewMode('single')">📅 Календар працівника</button>
+        <button type="button" id="btnViewMatrix" class="btn-secondary" onclick="setViewMode('matrix')">📑 Зведена (всі)</button>
+      </div>
+      <button type="button" id="btnLandscape" class="btn-secondary" onclick="toggleLandscape()">↔ Альбомний друк: ВИМК</button>
+    </div>
+
+    <div class="templates-bar">
+      <span style="color: var(--muted); font-weight: 600;">Шаблони:</span>
+      <button type="button" class="btn-secondary" onclick="applyTemplate('2/2')">2/2</button>
+      <button type="button" class="btn-secondary" onclick="applyTemplate('5/2')">5/2</button>
+      <button type="button" class="btn-secondary" onclick="copyPrevMonth()">↩ Копія з мид. міс.</button>
+      <button type="button" class="btn-secondary" onclick="clearMonthShifts()">Очистити</button>
+
+      <div class="hours-inline">
+        <span>Год/зміна:</span>
+        <input id="hoursPerShift" type="number" min="1" max="24" value="10" onchange="renderAll()" />
+      </div>
+    </div>
+
     <div class="cal-header">
       <button type="button" class="cal-nav-btn" onclick="changeMonth(-1)">◀</button>
       <div class="cal-month-title" id="monthTitle">Грудень 2026</div>
       <button type="button" class="cal-nav-btn" onclick="changeMonth(1)">▶</button>
     </div>
 
-    <div class="cal-subtitle">
-      <span id="selectedEmpLabel">Графік: —</span>
-      <span id="monthSummaryLabel"></span>
+    <div id="singleView">
+      <div class="cal-subtitle">
+        <span id="selectedEmpLabel">Графік: —</span>
+        <span id="monthSummaryLabel"></span>
+      </div>
+
+      <div class="weekdays">
+        <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Нд</div>
+      </div>
+
+      <div class="days-grid" id="daysGrid"></div>
+
+      <div class="note-box">
+        <span id="noteDayLabel" style="font-size: 12px; color: var(--muted); font-weight: 600;">Примітка до дня:</span>
+        <input id="dayNoteInput" placeholder="Напр. Бенкет, санітарний день або стажування..." />
+        <button type="button" class="btn-secondary" onclick="saveDayNote()">Зберегти</button>
+      </div>
     </div>
 
-    <div class="weekdays">
-      <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Нд</div>
+    <div id="matrixView" class="matrix-wrap hidden">
+      <table class="matrix" id="matrixTable"></table>
     </div>
-
-    <div class="days-grid" id="daysGrid"></div>
 
     <div class="legend">
       <div class="legend-item"><span class="dot work"></span> Робочий день (Р)</div>
       <div class="legend-item"><span class="dot off"></span> Вихідний (В)</div>
       <div class="legend-item"><span class="dot none"></span> Не задано</div>
+      <div class="legend-item" style="color: var(--amber);">• Примітка до дня</div>
     </div>
   </div>
 
@@ -520,6 +705,9 @@
 
     let currentYear = 2026;
     let currentMonth = 12;
+    let viewMode = "single"; // "single" | "matrix"
+    let landscapeMode = false;
+    let activeNoteDate = null;
 
     let employees = [
       { id: 1, name: "Влад", role: "Старший кухар" },
@@ -544,8 +732,18 @@
       2: {}
     };
 
-    function getMonthPrefix() {
-      return `${currentYear}-${String(currentMonth).padStart(2, "0")}-`;
+    // Примітки: { [empId]: { "YYYY-MM-DD": "текст" } }
+    let notes = {
+      1: { "2026-12-25": "Передсвятковий банкет" }
+    };
+
+    function getHoursPerShift() {
+      const val = parseFloat(document.getElementById("hoursPerShift")?.value || "10");
+      return isNaN(val) || val <= 0 ? 10 : val;
+    }
+
+    function getMonthPrefix(y = currentYear, m = currentMonth) {
+      return `${y}-${String(m).padStart(2, "0")}-`;
     }
 
     function countStats(empId) {
@@ -557,7 +755,30 @@
         if (st === "work") work++;
         if (st === "off") off++;
       }
-      return { work, off };
+      const hours = work * getHoursPerShift();
+      return { work, off, hours };
+    }
+
+    function renderTodayInShift() {
+      const now = new Date();
+      const isoToday = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      const workingToday = employees.filter(e => (shifts[e.id] || {})[isoToday] === "work");
+
+      document.getElementById("todayLabel").textContent = `Сьогодні в зміні (${isoToday}):`;
+      document.getElementById("todayCount").textContent = `${workingToday.length} з ${employees.length}`;
+
+      const box = document.getElementById("todayChips");
+      box.innerHTML = "";
+      if (!workingToday.length) {
+        box.innerHTML = `<span class="chip-none">На сьогодні змін ще не позначено (клікніть по дню в календарі, щоб задати «Р»)</span>`;
+        return;
+      }
+      workingToday.forEach(emp => {
+        const span = document.createElement("span");
+        span.className = "chip-work";
+        span.textContent = `${emp.name} (${emp.role})`;
+        box.appendChild(span);
+      });
     }
 
     function renderEmployees() {
@@ -570,6 +791,7 @@
         li.className = "emp-row" + (emp.id === selectedEmpId ? " active" : "");
         li.onclick = () => {
           selectedEmpId = emp.id;
+          activeNoteDate = null;
           renderAll();
         };
 
@@ -581,7 +803,10 @@
               <div class="emp-role">${emp.role}</div>
             </div>
           </div>
-          <div class="emp-stats">Р: ${stats.work} • В: ${stats.off}</div>
+          <div class="emp-stats">
+            <div>Р: ${stats.work} • В: ${stats.off}</div>
+            <div style="color: #86efac;">${stats.hours} год</div>
+          </div>
           <button type="button" class="btn-del" title="Видалити" onclick="removeEmployee(event, ${emp.id})">✕</button>
         `;
         ul.appendChild(li);
@@ -597,7 +822,7 @@
 
       if (emp) {
         const st = countStats(emp.id);
-        document.getElementById("monthSummaryLabel").textContent = `Роб: ${st.work} | Вих: ${st.off}`;
+        document.getElementById("monthSummaryLabel").textContent = `Роб: ${st.work} (${st.hours} год) | Вих: ${st.off}`;
       } else {
         document.getElementById("monthSummaryLabel").textContent = "";
       }
@@ -616,17 +841,124 @@
       }
 
       const empShifts = (emp && shifts[emp.id]) ? shifts[emp.id] : {};
+      const empNotes = (emp && notes[emp.id]) ? notes[emp.id] : {};
+
+      if (!activeNoteDate || !activeNoteDate.startsWith(getMonthPrefix())) {
+        activeNoteDate = `${getMonthPrefix()}01`;
+      }
+      document.getElementById("noteDayLabel").textContent = `Примітка (${activeNoteDate}):`;
+      document.getElementById("dayNoteInput").value = empNotes[activeNoteDate] || "";
 
       for (let d = 1; d <= daysInMonth; d++) {
         const dateStr = `${currentYear}-${String(currentMonth).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
         const status = empShifts[dateStr] || "none";
+        const noteText = empNotes[dateStr] || "";
 
         const cell = document.createElement("div");
         cell.className = "day-cell" + (status !== "none" ? ` ${status}` : "");
-        cell.textContent = d;
-        cell.onclick = () => toggleDayStatus(dateStr);
+        cell.innerHTML = `<span>${d}</span>` + (noteText ? `<span class="day-note-dot">${noteText}</span>` : "");
+        cell.onclick = () => {
+          activeNoteDate = dateStr;
+          toggleDayStatus(dateStr);
+        };
         grid.appendChild(cell);
       }
+    }
+
+    function renderMatrix() {
+      const table = document.getElementById("matrixTable");
+      const daysInMonth = new Date(currentYear, currentMonth, 0).getDate();
+
+      let thead = `<thead><tr><th class="sticky-col">Співробітник</th><th>Год</th>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        thead += `<th>${d}</th>`;
+      }
+      thead += `</tr></thead>`;
+
+      let tbody = `<tbody>`;
+      employees.forEach(emp => {
+        const st = countStats(emp.id);
+        const map = shifts[emp.id] || {};
+        tbody += `<tr><td class="sticky-col"><strong>${emp.name}</strong> <span style="color:var(--muted)">(${emp.role})</span></td><td>${st.hours}</td>`;
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dt = `${currentYear}-${String(currentMonth).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+          const val = map[dt] || "none";
+          if (val === "work") tbody += `<td class="m-work">Р</td>`;
+          else if (val === "off") tbody += `<td class="m-off">В</td>`;
+          else tbody += `<td>—</td>`;
+        }
+        tbody += `</tr>`;
+      });
+      tbody += `</tbody>`;
+      table.innerHTML = thead + tbody;
+    }
+
+    function saveDayNote() {
+      if (!selectedEmpId || !activeNoteDate) return;
+      const val = document.getElementById("dayNoteInput").value.trim();
+      notes[selectedEmpId] = notes[selectedEmpId] || {};
+      if (val) {
+        notes[selectedEmpId][activeNoteDate] = val;
+      } else {
+        delete notes[selectedEmpId][activeNoteDate];
+      }
+      renderAll();
+    }
+
+    function applyTemplate(type) {
+      if (!selectedEmpId) return;
+      const daysInMonth = new Date(currentYear, currentMonth, 0).getDate();
+      shifts[selectedEmpId] = shifts[selectedEmpId] || {};
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dt = `${currentYear}-${String(currentMonth).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        if (type === "2/2") {
+          const cycle = (d - 1) % 4;
+          shifts[selectedEmpId][dt] = (cycle < 2) ? "work" : "off";
+        } else if (type === "5/2") {
+          const wd = (new Date(currentYear, currentMonth - 1, d).getDay() + 6) % 7; // 0..6
+          shifts[selectedEmpId][dt] = (wd < 5) ? "work" : "off";
+        }
+      }
+      renderAll();
+    }
+
+    function copyPrevMonth() {
+      if (!selectedEmpId) return;
+      let prevM = currentMonth - 1;
+      let prevY = currentYear;
+      if (prevM < 1) { prevM = 12; prevY--; }
+
+      const prevPrefix = getMonthPrefix(prevY, prevM);
+      const curPrefix = getMonthPrefix(currentYear, currentMonth);
+      const map = shifts[selectedEmpId] || {};
+      let copied = 0;
+
+      for (const [dt, st] of Object.entries(map)) {
+        if (dt.startsWith(prevPrefix)) {
+          const dayPart = dt.slice(prevPrefix.length);
+          const targetDt = curPrefix + dayPart;
+          const daysInCur = new Date(currentYear, currentMonth, 0).getDate();
+          if (parseInt(dayPart, 10) <= daysInCur) {
+            map[targetDt] = st;
+            copied++;
+          }
+        }
+      }
+      if (!copied) {
+        alert("За попередній місяць ще немає збережених змін для цього співробітника.");
+      }
+      renderAll();
+    }
+
+    function clearMonthShifts() {
+      if (!selectedEmpId) return;
+      const prefix = getMonthPrefix();
+      const map = shifts[selectedEmpId] || {};
+      Object.keys(map).forEach(dt => {
+        if (dt.startsWith(prefix)) delete map[dt];
+      });
+      renderAll();
     }
 
     async function toggleDayStatus(dateStr) {
@@ -668,6 +1000,7 @@
 
       employees.push({ id: newId, name, role });
       shifts[newId] = {};
+      notes[newId] = {};
       selectedEmpId = newId;
       nameEl.value = "";
       roleEl.value = "";
@@ -678,6 +1011,7 @@
       event.stopPropagation();
       employees = employees.filter(e => e.id !== id);
       delete shifts[id];
+      delete notes[id];
       if (selectedEmpId === id) {
         selectedEmpId = employees.length ? employees[0].id : null;
       }
@@ -700,11 +1034,45 @@
       renderAll();
     }
 
+    function setViewMode(mode) {
+      viewMode = mode;
+      document.getElementById("btnViewSingle").classList.toggle("active-pill", mode === "single");
+      document.getElementById("btnViewMatrix").classList.toggle("active-pill", mode === "matrix");
+      document.getElementById("singleView").classList.toggle("hidden", mode !== "single");
+      document.getElementById("matrixView").classList.toggle("hidden", mode !== "matrix");
+      if (mode === "matrix") renderMatrix();
+    }
+
+    function toggleLandscape() {
+      landscapeMode = !landscapeMode;
+      document.body.classList.toggle("landscape-print", landscapeMode);
+      document.getElementById("btnLandscape").textContent =
+        `↔ Альбомний друк: ${landscapeMode ? "УВІМК" : "ВИМК"}`;
+    }
+
+    async function copyScheduleText() {
+      const monthLabel = `${MONTHS_UK[currentMonth - 1]} ${currentYear}`;
+      let lines = [`📅 Графік — Кавказький двір (${monthLabel})`];
+      employees.forEach(emp => {
+        const st = countStats(emp.id);
+        lines.push(`• ${emp.name} (${emp.role}): Роб ${st.work} дн / ${st.hours} год, Вих ${st.off} дн`);
+      });
+      const text = lines.join("
+");
+      try {
+        await navigator.clipboard.writeText(text);
+        alert("Зведений графік скопійовано — можна вставити в Telegram!");
+      } catch (_) {
+        alert(text);
+      }
+    }
+
     function printSchedule() {
       const emp = employees.find(e => e.id === selectedEmpId);
       const nowStr = new Date().toLocaleDateString("uk-UA");
       document.getElementById("printMeta").textContent =
-        `Кавказький двір • Роздруковано: ${nowStr}` + (emp ? ` • Обраний графік: ${emp.name} (${emp.role})` : "");
+        `Кавказький двір • ${MONTHS_UK[currentMonth - 1]} ${currentYear} • Друк: ${nowStr}` +
+        (viewMode === "matrix" ? " • Зведена таблиця команди" : (emp ? ` • ${emp.name} (${emp.role})` : ""));
 
       try {
         window.print();
@@ -723,8 +1091,10 @@
     }
 
     function renderAll() {
+      renderTodayInShift();
       renderEmployees();
       renderCalendar();
+      if (viewMode === "matrix") renderMatrix();
     }
 
     renderAll();
