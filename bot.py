@@ -338,6 +338,7 @@ async def handle_voice_inventory(message: types.Message) -> None:
         lines.append(f"• <b>{a['name']}</b>: {a['qty']} {a['unit']}{tag}")
     await status_msg.edit_text("\n".join(lines))
 
+
 # --- ПРЕМІУМ AI: АНАЛІЗ ТА ПІДРАХУНОК ПО ФОТО СПИСКУ ---
 @dp.message(F.photo)
 async def handle_photo_inventory(message: types.Message) -> None:
@@ -345,7 +346,6 @@ async def handle_photo_inventory(message: types.Message) -> None:
     photo = message.photo[-1]
     buf = BytesIO()
     await bot.download(photo, destination=buf)
-
 
     recognized = await analyze_photo_inventory(buf.getvalue(), mime_type="image/jpeg")
     if not recognized:
@@ -359,8 +359,7 @@ async def handle_photo_inventory(message: types.Message) -> None:
     who = message.from_user.full_name or "Фото AI"
     applied = await apply_ai_counts(venue["id"], recognized, counted_by=who)
 
-    lines = [f"👑 <b>AI Підрахунок по фото ({venue['title']})</b>
-"]
+    lines = [f"👑 <b>AI Підрахунок по фото ({venue['title']})</b>"]
     for a in applied:
         tag = " (нова позиція)" if a["created"] else ""
         lines.append(f"• <b>{a['name']}</b>: {a['qty']} {a['unit']}{tag}")
