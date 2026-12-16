@@ -23,10 +23,8 @@ def setup_scheduler(bot):
                 try:
                     await bot.send_message(
                         item["owner_id"],
-                        f"⏰ <b>Нагадування про переоблік!</b>
-"
-                        f"Заклад: {item['rest_name']}
-"
+                        f"⏰ <b>Нагадування про переоблік!</b>\n"
+                        f"Заклад: {item['rest_name']}\n"
                         f"Графік: <b>{item['title']}</b> ({item['day_label']})",
                     )
                 except Exception:
