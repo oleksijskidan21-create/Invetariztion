@@ -18,6 +18,7 @@
       --red: #ef4444;
       --red-bg: rgba(239, 68, 68, 0.18);
       --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.18);
     }
 
     * {
@@ -129,7 +130,14 @@
       margin-bottom: 8px;
     }
 
-    input {
+    .add-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    input, select {
       width: 100%;
       background: var(--card-inner);
       border: 1px solid var(--border);
@@ -282,6 +290,183 @@
       flex-shrink: 0;
     }
 
+    /* Інвентаризація / Переоблік */
+    .inv-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .sum-box {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .sum-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .sum-val {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .zone-filter-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+
+    .inv-item-card {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+
+    .inv-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .inv-zone-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.16);
+      color: #cbd5e1;
+      margin-left: 6px;
+    }
+
+    .inv-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .inv-field-wrap label {
+      display: block;
+      font-size: 10px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .inv-field-wrap input {
+      padding: 6px 8px;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .diff-badge {
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+
+    .diff-ok {
+      background: var(--green-bg);
+      color: #86efac;
+      border-color: rgba(34, 197, 94, 0.4);
+    }
+
+    .diff-short {
+      background: var(--red-bg);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    .diff-over {
+      background: var(--amber-bg);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    /* Окремий калькулятор */
+    .calc-display-box {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      text-align: right;
+    }
+
+    .calc-expr {
+      font-size: 12px;
+      color: var(--muted);
+      min-height: 16px;
+      word-break: break-all;
+    }
+
+    .calc-main {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 2px;
+      word-break: break-all;
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .calc-btn {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 13px 6px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .calc-btn.op {
+      color: #86efac;
+      background: rgba(34, 197, 94, 0.12);
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+
+    .calc-btn.warn {
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .calc-btn.eq {
+      background: var(--green);
+      color: #052e16;
+      border: none;
+    }
+
+    .calc-actions-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Календар і шаблони */
     .templates-bar {
       display: flex;
       gap: 6px;
@@ -374,6 +559,7 @@
       justify-content: center;
       cursor: pointer;
       user-select: none;
+      position: relative;
       padding: 2px;
     }
 
@@ -515,6 +701,9 @@
       border-radius: 999px;
       padding: 5px 10px;
       font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .bottom-nav {
@@ -526,7 +715,7 @@
       background: var(--card);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       z-index: 20;
     }
 
@@ -534,9 +723,10 @@
       background: none;
       border: none;
       color: var(--muted);
-      font-size: 12px;
-      font-weight: 600;
+      font-size: 11px;
+      font-weight: 700;
       cursor: pointer;
+      padding: 4px 2px;
     }
 
     .bottom-nav button.active {
@@ -559,8 +749,8 @@
         color: #000000 !important;
         padding: 0 !important;
       }
-      .bottom-nav, .add-grid, .btn-primary, .btn-secondary, .btn-del,
-      .cal-nav-btn, .templates-bar, .note-box, .pro-badge, .status-banner {
+      .bottom-nav, .add-grid, .add-grid-3, .btn-primary, .btn-secondary, .btn-del,
+      .cal-nav-btn, .templates-bar, .note-box, .pro-badge, .status-banner, .zone-filter-bar {
         display: none !important;
       }
       .print-only-header {
@@ -569,7 +759,7 @@
         color: #334155;
         margin-bottom: 8px;
       }
-      .card, .today-box, .guide-item {
+      .card, .today-box, .guide-item, .inv-item-card, .sum-box {
         background: #ffffff !important;
         color: #000000 !important;
         border: 1px solid #cbd5e1 !important;
@@ -585,23 +775,23 @@
         border: 2px solid #16a34a !important;
         background: #f0fdf4 !important;
       }
-      .emp-name, .cal-month-title, .venue-title, table.matrix th, table.matrix td {
+      .emp-name, .cal-month-title, .venue-title, table.matrix th, table.matrix td, .sum-val {
         color: #000000 !important;
       }
       table.matrix th.sticky-col, table.matrix td.sticky-col {
         background: #f8fafc !important;
         position: static;
       }
-      .day-cell, .m-work, .m-off {
+      .day-cell, .m-work, .m-off, .diff-badge {
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
-      .day-cell.work, .m-work {
+      .day-cell.work, .m-work, .diff-ok {
         background: #dcfce7 !important;
         border-color: #16a34a !important;
         color: #14532d !important;
       }
-      .day-cell.off, .m-off {
+      .day-cell.off, .m-off, .diff-short {
         background: #fee2e2 !important;
         border-color: #dc2626 !important;
         color: #7f1d1d !important;
@@ -616,14 +806,166 @@
   <div class="card header-card">
     <div>
       <h1 class="venue-title">Кавказький двір</h1>
-      <div class="venue-sub">Ревізор Pro / Revizor Kitchen • Графік змін та команда</div>
+      <div class="venue-sub">Ревізор Pro / Revizor Kitchen • Переоблік, Графік та Калькулятор</div>
     </div>
     <span class="pro-badge">Власник • PRO</span>
   </div>
 
   <div id="statusBanner" class="status-banner"></div>
 
-  <!-- ВКЛАДКА 1: ГРАФІК -->
+  <!-- ВКЛАДКА 1: ПЕРЕОБЛІК (ІНВЕНТАРИЗАЦІЯ) -->
+  <div id="tab-inventory" class="hidden">
+    <div class="card">
+      <div class="section-head">
+        <div class="section-title">📋 Переоблік та ревізія залишків</div>
+        <div class="action-btns">
+          <button type="button" id="btnInvCopy" class="btn-secondary">📋 Копіювати акт</button>
+          <button type="button" id="btnInvPrint" class="btn-secondary">🖨 Друк</button>
+          <button type="button" id="btnInvExcel" class="btn-secondary">📊 Excel</button>
+        </div>
+      </div>
+
+      <div class="inv-summary">
+        <div class="sum-box">
+          <div class="sum-label">Позицій</div>
+          <div class="sum-val" id="invTotalCount">0</div>
+        </div>
+        <div class="sum-box">
+          <div class="sum-label">Збігається</div>
+          <div class="sum-val" style="color:#86efac;" id="invOkCount">0</div>
+        </div>
+        <div class="sum-box">
+          <div class="sum-label">Розбіжності</div>
+          <div class="sum-val" style="color:#fca5a5;" id="invDiffCount">0</div>
+        </div>
+      </div>
+
+      <div class="zone-filter-bar" id="invZoneFilters"></div>
+
+      <div class="add-grid">
+        <input id="invItemName" placeholder="Товар / продукт (напр. Баранина)" />
+        <select id="invItemZone"></select>
+      </div>
+      <div class="add-grid-3">
+        <select id="invItemUnit">
+          <option value="кг">кг</option>
+          <option value="л">л</option>
+          <option value="шт">шт</option>
+          <option value="уп">уп</option>
+          <option value="порц">порц</option>
+        </select>
+        <input id="invItemPlan" type="number" step="0.01" placeholder="Облік (план)" />
+        <input id="invItemFact" type="number" step="0.01" placeholder="Факт (на складі)" />
+      </div>
+      <button type="button" id="btnAddInv" class="btn-primary">+ Додати позицію в акт ревізії</button>
+
+      <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+        <button type="button" id="btnInvSaveAct" class="btn-secondary">💾 Зберегти акт в історію</button>
+        <button type="button" id="btnInvResetFacts" class="btn-secondary">🔄 Нова ревізія (обнулити факт)</button>
+      </div>
+
+      <div id="inventoryList"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title" style="margin-bottom:8px;">🗂 Історія збережених актів ревізії</div>
+      <ul id="invHistoryList" class="emp-list"></ul>
+    </div>
+
+    <div class="card">
+      <div class="section-title">📖 Роз'яснення кнопок розділу «Переоблік»</div>
+      <div class="guide-list">
+        <div class="guide-item">
+          <strong>Фільтр зон (Усі зони, Гарячий цех, Мангал, Бар...)</strong><br />
+          <span>Дозволяє проводити інвентаризацію по черзі по кожному цеху або переглядати весь заклад разом.</span>
+        </div>
+        <div class="guide-item">
+          <strong>Облік (план) та Факт (на складі)</strong><br />
+          <span>Введіть очікуваний залишок за обліком і фактично зважену/пораховану кількість — програма автоматично покаже норму, нестачу (-) або надлишок (+).</span>
+        </div>
+        <div class="guide-item">
+          <strong>📋 Копіювати акт / 🖨 Друк / 📊 Excel</strong><br />
+          <span><b>Копіювати акт</b> формує готовий звіт ревізії з усіма нестачами та надлишками для Telegram; <b>Друк</b> готує паперовий бланк; <b>Excel</b> вивантажує таблицю у файл.</span>
+        </div>
+        <div class="guide-item">
+          <strong>💾 Зберегти акт в історію / 🔄 Нова ревізія</strong><br />
+          <span><b>Зберегти акт</b> фіксує поточні підсумки ревізії з датою й часом; <b>Нова ревізія</b> залишає список товарів і зон, але очищає поле «Факт» для наступного переобліку.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА 2: КАЛЬКУЛЯТОР -->
+  <div id="tab-calc" class="hidden">
+    <div class="card">
+      <div class="section-head">
+        <div class="section-title">🧮 Калькулятор для ревізії та кухні</div>
+        <button type="button" id="btnCalcClearHist" class="btn-secondary">Очистити історію</button>
+      </div>
+
+      <div class="calc-display-box">
+        <div class="calc-expr" id="calcExpr">0</div>
+        <div class="calc-main" id="calcMain">0</div>
+      </div>
+
+      <div class="calc-grid" id="calcGrid">
+        <button type="button" class="calc-btn warn" data-act="clear">C</button>
+        <button type="button" class="calc-btn warn" data-act="back">⌫</button>
+        <button type="button" class="calc-btn op" data-val="%">%</button>
+        <button type="button" class="calc-btn op" data-val="/">÷</button>
+
+        <button type="button" class="calc-btn" data-val="7">7</button>
+        <button type="button" class="calc-btn" data-val="8">8</button>
+        <button type="button" class="calc-btn" data-val="9">9</button>
+        <button type="button" class="calc-btn op" data-val="*">×</button>
+
+        <button type="button" class="calc-btn" data-val="4">4</button>
+        <button type="button" class="calc-btn" data-val="5">5</button>
+        <button type="button" class="calc-btn" data-val="6">6</button>
+        <button type="button" class="calc-btn op" data-val="-">−</button>
+
+        <button type="button" class="calc-btn" data-val="1">1</button>
+        <button type="button" class="calc-btn" data-val="2">2</button>
+        <button type="button" class="calc-btn" data-val="3">3</button>
+        <button type="button" class="calc-btn op" data-val="+">+</button>
+
+        <button type="button" class="calc-btn" data-val="00">00</button>
+        <button type="button" class="calc-btn" data-val="0">0</button>
+        <button type="button" class="calc-btn" data-val=".">.</button>
+        <button type="button" class="calc-btn eq" data-act="eval">=</button>
+      </div>
+
+      <div class="calc-actions-row">
+        <button type="button" id="btnCalcCopy" class="btn-secondary">📋 Копіювати результат</button>
+        <button type="button" id="btnCalcToFact" class="btn-secondary">📥 Вставити у «Факт» переобліку</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title" style="margin-bottom:8px;">🧾 Журнал обчислень (натисніть, щоб повернути число)</div>
+      <ul id="calcHistoryList" class="emp-list"></ul>
+    </div>
+
+    <div class="card">
+      <div class="section-title">📖 Роз'яснення кнопок розділу «Калькулятор»</div>
+      <div class="guide-list">
+        <div class="guide-item">
+          <strong>C та ⌫</strong><br />
+          <span><b>C</b> повністю скидає поточний вираз; <b>⌫</b> стирає останній введений символ або цифру.</span>
+        </div>
+        <div class="guide-item">
+          <strong>📥 Вставити у «Факт» переобліку</strong><br />
+          <span>Переносить отримане на калькуляторі число (наприклад, суму кількох ящиків або тар) одразу в поле <b>«Факт (на складі)»</b> на вкладці «Переоблік».</span>
+        </div>
+        <div class="guide-item">
+          <strong>📋 Копіювати результат та Журнал обчислень</strong><br />
+          <span>Копіює підсумок у буфер обміну, а журнал знизу зберігає останні підрахунки — клік по будь-якому рядку повертає результат на екран калькулятора.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА 3: ГРАФІК -->
   <div id="tab-schedule">
     <div class="card">
       <div class="section-head">
@@ -712,7 +1054,7 @@
     </div>
 
     <div class="card">
-      <div class="section-title">📖 Роз'яснення функціоналу кнопок</div>
+      <div class="section-title">📖 Роз'яснення кнопок розділу «Графік»</div>
       <div class="guide-list">
         <div class="guide-item">
           <strong>+ Додати співробітника</strong><br />
@@ -734,26 +1076,7 @@
     </div>
   </div>
 
-  <!-- ВКЛАДКА 2: ПЕРЕОБЛІК -->
-  <div id="tab-inventory" class="hidden">
-    <div class="card">
-      <div class="section-head">
-        <div class="section-title">📋 Переоблік та залишки</div>
-        <button type="button" id="btnBackFromInv" class="btn-secondary">← До графіка</button>
-      </div>
-      <div class="venue-sub" style="margin-bottom: 10px;">
-        Швидка фіксація залишків по зонах закладу під час зміни або ревізії.
-      </div>
-      <div class="add-grid">
-        <input id="invItemName" placeholder="Позиція (напр. Баранина, Лаваш)" />
-        <input id="invItemQty" placeholder="Кількість (напр. 12.5 кг)" />
-      </div>
-      <button type="button" id="btnAddInv" class="btn-primary">+ Додати позицію в переоблік</button>
-      <ul id="inventoryList" class="emp-list"></ul>
-    </div>
-  </div>
-
-  <!-- ВКЛАДКА 3: ЗАКЛАД І ЗОНИ -->
+  <!-- ВКЛАДКА 4: ЗАКЛАД І ЗОНИ -->
   <div id="tab-venue" class="hidden">
     <div class="card">
       <div class="section-head">
@@ -764,20 +1087,35 @@
       <input id="venueNameInput" value="Кавказький двір" style="margin-bottom: 10px;" />
       <button type="button" id="btnSaveVenue" class="btn-primary">Зберегти назву закладу</button>
 
-      <div class="venue-sub" style="margin-bottom: 6px;">Робочі зони закладу:</div>
+      <div class="venue-sub" style="margin-bottom: 6px;">Робочі зони закладу (використовуються у переобліку):</div>
       <div class="zone-tags" id="zonesList"></div>
       <div style="display:flex; gap:8px;">
-        <input id="newZoneInput" placeholder="Нова зона (напр. Мангал, Холодний цех)" />
+        <input id="newZoneInput" placeholder="Нова зона (напр. Кондитерський цех)" />
         <button type="button" id="btnAddZone" class="btn-secondary">Додати</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">📖 Роз'яснення кнопок розділу «Заклад і зони»</div>
+      <div class="guide-list">
+        <div class="guide-item">
+          <strong>Зберегти назву закладу</strong><br />
+          <span>Оновлює назву закладу в шапці додатка, у текстових звітах для Telegram та у друкованих актах ревізії й графіка.</span>
+        </div>
+        <div class="guide-item">
+          <strong>Додати зону / Видалити зону (✕)</strong><br />
+          <span>Керує списком цехів та складських зон закладу, які одразу з'являються у випадаючому списку та фільтрах на вкладці <b>«Переоблік»</b>.</span>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- Нижня навігація -->
+  <!-- Нижня навігація (4 вкладки) -->
   <div class="bottom-nav">
     <button type="button" id="nav-inventory">📋 Переоблік</button>
+    <button type="button" id="nav-calc">🧮 Калькулятор</button>
     <button type="button" id="nav-schedule" class="active">📅 Графік</button>
-    <button type="button" id="nav-venue">⚙️ Заклад і зони</button>
+    <button type="button" id="nav-venue">⚙️ Заклад</button>
   </div>
 
   <script>
@@ -795,11 +1133,12 @@
         "Липень", "Серпень", "Вересень", "Жовтень", "Листопад", "Грудень"
       ];
 
-      const STORAGE_KEY = "revizor_schedule_state_v2";
+      const STORAGE_KEY = "revizor_schedule_state_v3";
 
       let state = {
         venueName: "Кавказький двір",
-        zones: ["Гарячий цех", "Мангал", "Холодний цех", "Бар"],
+        zones: ["Гарячий цех", "Мангал", "Холодний цех", "Бар", "Склад"],
+        activeInvZone: "ALL",
         currentYear: 2026,
         currentMonth: 12,
         viewMode: "single",
@@ -829,13 +1168,19 @@
           1: { "2026-12-25": "Передсвятковий банкет" }
         },
         inventory: [
-          { id: 1, name: "Баранина корейка", qty: "8.4 кг" },
-          { id: 2, name: "Лаваш вірменський", qty: "35 шт" }
-        ]
+          { id: 1, name: "Баранина корейка", zone: "Мангал", unit: "кг", plan: 9.0, fact: 8.4 },
+          { id: 2, name: "Лаваш вірменський", zone: "Гарячий цех", unit: "шт", plan: 35, fact: 35 },
+          { id: 3, name: "Дорадо охолоджена", zone: "Холодний цех", unit: "кг", plan: 4.5, fact: 4.8 }
+        ],
+        invHistory: [],
+        calcHistory: []
       };
 
+      let activeTab = "schedule";
       let activeNoteDate = null;
       let bannerTimer = null;
+      let calcExpr = "";
+      let calcLastResult = "0";
 
       function loadSavedState() {
         try {
@@ -847,8 +1192,10 @@
             if (!Array.isArray(state.employees)) state.employees = [];
             if (!state.shifts || typeof state.shifts !== "object") state.shifts = {};
             if (!state.notes || typeof state.notes !== "object") state.notes = {};
-            if (!Array.isArray(state.zones)) state.zones = ["Гарячий цех", "Мангал"];
+            if (!Array.isArray(state.zones) || !state.zones.length) state.zones = ["Гарячий цех", "Мангал", "Бар", "Склад"];
             if (!Array.isArray(state.inventory)) state.inventory = [];
+            if (!Array.isArray(state.invHistory)) state.invHistory = [];
+            if (!Array.isArray(state.calcHistory)) state.calcHistory = [];
             if (state.employees.length && !state.employees.some(function (e) { return e.id === state.selectedEmpId; })) {
               state.selectedEmpId = state.employees[0].id;
             }
@@ -874,18 +1221,402 @@
       }
 
       function switchTab(tabName) {
-        document.getElementById("tab-schedule").classList.toggle("hidden", tabName !== "schedule");
+        activeTab = tabName;
         document.getElementById("tab-inventory").classList.toggle("hidden", tabName !== "inventory");
+        document.getElementById("tab-calc").classList.toggle("hidden", tabName !== "calc");
+        document.getElementById("tab-schedule").classList.toggle("hidden", tabName !== "schedule");
         document.getElementById("tab-venue").classList.toggle("hidden", tabName !== "venue");
 
-        document.getElementById("nav-schedule").classList.toggle("active", tabName === "schedule");
         document.getElementById("nav-inventory").classList.toggle("active", tabName === "inventory");
+        document.getElementById("nav-calc").classList.toggle("active", tabName === "calc");
+        document.getElementById("nav-schedule").classList.toggle("active", tabName === "schedule");
         document.getElementById("nav-venue").classList.toggle("active", tabName === "venue");
 
         if (tabName === "inventory") renderInventory();
+        if (tabName === "calc") renderCalcHistory();
         if (tabName === "venue") renderVenueTab();
       }
 
+      /* ================= ПЕРЕОБЛІК (ІНВЕНТАРИЗАЦІЯ) ================= */
+      function formatNum(n) {
+        if (n === null || n === undefined || isNaN(n)) return "0";
+        return Number(Math.round(n * 100) / 100).toString();
+      }
+
+      function getFilteredInventory() {
+        if (state.activeInvZone === "ALL") return state.inventory;
+        return state.inventory.filter(function (item) { return item.zone === state.activeInvZone; });
+      }
+
+      function renderInventoryZoneControls() {
+        const filterBar = document.getElementById("invZoneFilters");
+        filterBar.innerHTML = "";
+
+        const allBtn = document.createElement("button");
+        allBtn.type = "button";
+        allBtn.className = "btn-secondary" + (state.activeInvZone === "ALL" ? " active-pill" : "");
+        allBtn.textContent = "Усі зони (" + state.inventory.length + ")";
+        allBtn.addEventListener("click", function () {
+          state.activeInvZone = "ALL";
+          renderInventory();
+        });
+        filterBar.appendChild(allBtn);
+
+        state.zones.forEach(function (z) {
+          const cnt = state.inventory.filter(function (it) { return it.zone === z; }).length;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn-secondary" + (state.activeInvZone === z ? " active-pill" : "");
+          btn.textContent = z + " (" + cnt + ")";
+          btn.addEventListener("click", function () {
+            state.activeInvZone = z;
+            renderInventory();
+          });
+          filterBar.appendChild(btn);
+        });
+
+        const sel = document.getElementById("invItemZone");
+        const prevVal = sel.value;
+        sel.innerHTML = "";
+        state.zones.forEach(function (z) {
+          const opt = document.createElement("option");
+          opt.value = z;
+          opt.textContent = z;
+          sel.appendChild(opt);
+        });
+        if (prevVal && state.zones.indexOf(prevVal) !== -1) {
+          sel.value = prevVal;
+        } else if (state.activeInvZone !== "ALL" && state.zones.indexOf(state.activeInvZone) !== -1) {
+          sel.value = state.activeInvZone;
+        }
+      }
+
+      function renderInventory() {
+        renderInventoryZoneControls();
+        const items = getFilteredInventory();
+
+        let okCnt = 0;
+        let diffCnt = 0;
+        items.forEach(function (it) {
+          const diff = Math.round(((parseFloat(it.fact) || 0) - (parseFloat(it.plan) || 0)) * 100) / 100;
+          if (diff === 0) okCnt++;
+          else diffCnt++;
+        });
+
+        document.getElementById("invTotalCount").textContent = String(items.length);
+        document.getElementById("invOkCount").textContent = String(okCnt);
+        document.getElementById("invDiffCount").textContent = String(diffCnt);
+
+        const listEl = document.getElementById("inventoryList");
+        listEl.innerHTML = "";
+
+        if (!items.length) {
+          listEl.innerHTML = '<div class="emp-row"><span class="emp-role">У цій зоні ще немає позицій. Додайте товар вище.</span></div>';
+        } else {
+          items.forEach(function (item, idx) {
+            const plan = parseFloat(item.plan) || 0;
+            const fact = parseFloat(item.fact) || 0;
+            const diff = Math.round((fact - plan) * 100) / 100;
+
+            const card = document.createElement("div");
+            card.className = "inv-item-card";
+
+            const top = document.createElement("div");
+            top.className = "inv-item-top";
+
+            const titleWrap = document.createElement("div");
+            titleWrap.innerHTML = '<strong>' + (idx + 1) + ". " + item.name + '</strong><span class="inv-zone-tag">' + (item.zone || "Без зони") + " (" + (item.unit || "кг") + ")</span>";
+
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "btn-del";
+            delBtn.textContent = "✕";
+            delBtn.addEventListener("click", function () {
+              state.inventory = state.inventory.filter(function (x) { return x.id !== item.id; });
+              persistState();
+              renderInventory();
+            });
+
+            top.appendChild(titleWrap);
+            top.appendChild(delBtn);
+
+            const fields = document.createElement("div");
+            fields.className = "inv-fields";
+
+            const planWrap = document.createElement("div");
+            planWrap.className = "inv-field-wrap";
+            planWrap.innerHTML = "<label>Облік (" + (item.unit || "кг") + ")</label>";
+            const planInput = document.createElement("input");
+            planInput.type = "number";
+            planInput.step = "0.01";
+            planInput.value = formatNum(plan);
+            planInput.addEventListener("change", function () {
+              item.plan = parseFloat(planInput.value) || 0;
+              persistState();
+              renderInventory();
+            });
+            planWrap.appendChild(planInput);
+
+            const factWrap = document.createElement("div");
+            factWrap.className = "inv-field-wrap";
+            factWrap.innerHTML = "<label>Факт (" + (item.unit || "кг") + ")</label>";
+            const factInput = document.createElement("input");
+            factInput.type = "number";
+            factInput.step = "0.01";
+            factInput.value = formatNum(fact);
+            factInput.addEventListener("change", function () {
+              item.fact = parseFloat(factInput.value) || 0;
+              persistState();
+              renderInventory();
+            });
+            factWrap.appendChild(factInput);
+
+            const diffWrap = document.createElement("div");
+            diffWrap.className = "inv-field-wrap";
+            diffWrap.innerHTML = "<label>Різниця</label>";
+            const diffBadge = document.createElement("div");
+            if (diff === 0) {
+              diffBadge.className = "diff-badge diff-ok";
+              diffBadge.textContent = "0 (Норма)";
+            } else if (diff < 0) {
+              diffBadge.className = "diff-badge diff-short";
+              diffBadge.textContent = formatNum(diff) + " " + (item.unit || "");
+            } else {
+              diffBadge.className = "diff-badge diff-over";
+              diffBadge.textContent = "+" + formatNum(diff) + " " + (item.unit || "");
+            }
+            diffWrap.appendChild(diffBadge);
+
+            fields.appendChild(planWrap);
+            fields.appendChild(factWrap);
+            fields.appendChild(diffWrap);
+
+            card.appendChild(top);
+            card.appendChild(fields);
+            listEl.appendChild(card);
+          });
+        }
+
+        renderInvHistory();
+      }
+
+      function addInventoryItem() {
+        const nameEl = document.getElementById("invItemName");
+        const zoneEl = document.getElementById("invItemZone");
+        const unitEl = document.getElementById("invItemUnit");
+        const planEl = document.getElementById("invItemPlan");
+        const factEl = document.getElementById("invItemFact");
+
+        const name = (nameEl.value || "").trim();
+        if (!name) {
+          showBanner("Введіть назву товару або продукту.");
+          nameEl.focus();
+          return;
+        }
+
+        const zone = zoneEl.value || state.zones[0] || "Загальна";
+        const unit = unitEl.value || "кг";
+        const plan = parseFloat(planEl.value) || 0;
+        const fact = parseFloat(factEl.value) || 0;
+
+        state.inventory.push({
+          id: Date.now(),
+          name: name,
+          zone: zone,
+          unit: unit,
+          plan: plan,
+          fact: fact
+        });
+
+        nameEl.value = "";
+        planEl.value = "";
+        factEl.value = "";
+        persistState();
+        renderInventory();
+        showBanner("Додано в ревізію: " + name + " (" + zone + ").");
+      }
+
+      function copyInventoryAct() {
+        const items = getFilteredInventory();
+        const now = new Date();
+        const dateStr = now.toLocaleDateString("uk-UA") + " " + now.toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" });
+        const zoneTitle = state.activeInvZone === "ALL" ? "Усі зони" : state.activeInvZone;
+        const lines = ["📋 Акт переобліку — " + state.venueName + " (" + zoneTitle + ", " + dateStr + ")"];
+
+        items.forEach(function (it, idx) {
+          const plan = parseFloat(it.plan) || 0;
+          const fact = parseFloat(it.fact) || 0;
+          const diff = Math.round((fact - plan) * 100) / 100;
+          const diffStr = diff === 0 ? "норма" : ((diff > 0 ? "+" : "") + formatNum(diff) + " " + it.unit);
+          lines.push((idx + 1) + ". " + it.name + " [" + it.zone + "]: облік " + formatNum(plan) + " / факт " + formatNum(fact) + " " + it.unit + " (" + diffStr + ")");
+        });
+
+        const text = lines.join(String.fromCharCode(10));
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showBanner("Акт переобліку скопійовано для Telegram!");
+          }).catch(function () {
+            showBanner("Акт сформовано.");
+          });
+        } else {
+          showBanner("Акт сформовано.");
+        }
+      }
+
+      function downloadInventoryExcel() {
+        const items = getFilteredInventory();
+        const rows = [["Зона", "Позиція", "Од. вим.", "Облік (план)", "Факт", "Різниця"]];
+        items.forEach(function (it) {
+          const plan = parseFloat(it.plan) || 0;
+          const fact = parseFloat(it.fact) || 0;
+          const diff = Math.round((fact - plan) * 100) / 100;
+          rows.push([it.zone, it.name, it.unit, formatNum(plan), formatNum(fact), formatNum(diff)]);
+        });
+        const nl = String.fromCharCode(10);
+        const csv = rows.map(function (r) {
+          return r.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(";");
+        }).join(nl);
+        const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "pereoblik_" + new Date().toISOString().slice(0, 10) + ".csv";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showBanner("Файл акту переобліку (Excel/CSV) завантажено!");
+      }
+
+      function saveInventoryActToHistory() {
+        const items = getFilteredInventory();
+        if (!items.length) {
+          showBanner("Немає позицій для збереження в історію.");
+          return;
+        }
+        let shortCnt = 0;
+        let overCnt = 0;
+        items.forEach(function (it) {
+          const diff = Math.round(((parseFloat(it.fact) || 0) - (parseFloat(it.plan) || 0)) * 100) / 100;
+          if (diff < 0) shortCnt++;
+          if (diff > 0) overCnt++;
+        });
+        const now = new Date();
+        const stamp = now.toLocaleDateString("uk-UA") + " " + now.toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" });
+        const zoneTitle = state.activeInvZone === "ALL" ? "Усі зони" : state.activeInvZone;
+
+        state.invHistory.unshift({
+          id: Date.now(),
+          date: stamp,
+          zone: zoneTitle,
+          total: items.length,
+          shortCnt: shortCnt,
+          overCnt: overCnt
+        });
+        if (state.invHistory.length > 15) state.invHistory.pop();
+        persistState();
+        renderInvHistory();
+        showBanner("Акт ревізії збережено в історію!");
+      }
+
+      function renderInvHistory() {
+        const ul = document.getElementById("invHistoryList");
+        ul.innerHTML = "";
+        if (!state.invHistory.length) {
+          ul.innerHTML = '<li class="emp-row"><span class="emp-role">Ще немає збережених актів ревізії.</span></li>';
+          return;
+        }
+        state.invHistory.forEach(function (act, i) {
+          const li = document.createElement("li");
+          li.className = "emp-row";
+          li.innerHTML = '<div class="emp-info"><div class="emp-num">' + (i + 1) + '</div><div><div class="emp-name">' + act.date + " • " + act.zone + '</div><div class="emp-role">Позицій: ' + act.total + " | Нестач: " + act.shortCnt + " | Надлишків: " + act.overCnt + "</div></div></div>";
+          ul.appendChild(li);
+        });
+      }
+
+      function resetInventoryFacts() {
+        state.inventory.forEach(function (it) {
+          if (state.activeInvZone === "ALL" || it.zone === state.activeInvZone) {
+            it.fact = 0;
+          }
+        });
+        persistState();
+        renderInventory();
+        showBanner("Фактичні залишки обнулено для нової ревізії.");
+      }
+
+      /* ================= ОКРЕМИЙ КАЛЬКУЛЯТОР ================= */
+      function updateCalcDisplay() {
+        document.getElementById("calcExpr").textContent = calcExpr || "0";
+        document.getElementById("calcMain").textContent = calcLastResult || "0";
+      }
+
+      function safeEvalExpression(expr) {
+        const cleaned = expr.replace(/%/g, "/100").replace(/[^0-9+\-*/.()]/g, "");
+        if (!cleaned) return 0;
+        const fn = new Function("return (" + cleaned + ");");
+        const res = fn();
+        if (typeof res !== "number" || !isFinite(res)) return 0;
+        return Math.round(res * 10000) / 10000;
+      }
+
+      function handleCalcInput(val, act) {
+        if (act === "clear") {
+          calcExpr = "";
+          calcLastResult = "0";
+          updateCalcDisplay();
+          return;
+        }
+        if (act === "back") {
+          calcExpr = calcExpr.slice(0, -1);
+          updateCalcDisplay();
+          return;
+        }
+        if (act === "eval") {
+          if (!calcExpr) return;
+          try {
+            const res = safeEvalExpression(calcExpr);
+            const resStr = String(res);
+            state.calcHistory.unshift({ expr: calcExpr, result: resStr });
+            if (state.calcHistory.length > 15) state.calcHistory.pop();
+            calcLastResult = resStr;
+            calcExpr = resStr;
+            persistState();
+            updateCalcDisplay();
+            renderCalcHistory();
+          } catch (e) {
+            showBanner("Перевірте коректність виразу в калькуляторі.");
+          }
+          return;
+        }
+        if (val) {
+          calcExpr += val;
+          updateCalcDisplay();
+        }
+      }
+
+      function renderCalcHistory() {
+        const ul = document.getElementById("calcHistoryList");
+        ul.innerHTML = "";
+        if (!state.calcHistory.length) {
+          ul.innerHTML = '<li class="emp-row"><span class="emp-role">Історія обчислень порожня.</span></li>';
+          return;
+        }
+        state.calcHistory.forEach(function (item, idx) {
+          const li = document.createElement("li");
+          li.className = "emp-row";
+          li.innerHTML = '<div class="emp-info"><div class="emp-num">' + (idx + 1) + '</div><div><div class="emp-name">= ' + item.result + '</div><div class="emp-role">' + item.expr + "</div></div></div>";
+          li.addEventListener("click", function () {
+            calcExpr = item.result;
+            calcLastResult = item.result;
+            updateCalcDisplay();
+            showBanner("Число " + item.result + " повернуто на екран калькулятора.");
+          });
+          ul.appendChild(li);
+        });
+      }
+
+      /* ================= ГРАФІК ЗМІН ================= */
       function getHoursPerShift() {
         const inputEl = document.getElementById("hoursPerShift");
         const val = parseFloat(inputEl ? inputEl.value : state.hoursPerShift);
@@ -1123,14 +1854,6 @@
         persistState();
         renderAll();
         showBanner("Додано: " + name + " (" + role + ").");
-
-        try {
-          fetch("/api/employees", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ name: name, role: role })
-          }).catch(function () {});
-        } catch (e) {}
       }
 
       function removeEmployee(id) {
@@ -1144,10 +1867,6 @@
         persistState();
         renderAll();
         showBanner(removed ? ("Видалено: " + removed.name + ".") : "Співробітника видалено.");
-
-        try {
-          fetch("/api/employees/" + id, { method: "DELETE" }).catch(function () {});
-        } catch (e) {}
       }
 
       function toggleDayStatus(dateStr) {
@@ -1161,14 +1880,6 @@
         state.shifts[state.selectedEmpId][dateStr] = next;
         persistState();
         renderAll();
-
-        try {
-          fetch("/api/shifts", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ employee_id: state.selectedEmpId, shift_date: dateStr, status: next })
-          }).catch(function () {});
-        } catch (e) {}
       }
 
       function saveDayNote() {
@@ -1307,12 +2018,18 @@
         }
       }
 
-      function printSchedule() {
-        const emp = state.employees.find(function (e) { return e.id === state.selectedEmpId; });
+      function triggerPrint(mode) {
         const nowStr = new Date().toLocaleDateString("uk-UA");
-        document.getElementById("printMeta").textContent =
-          state.venueName + " • " + MONTHS_UK[state.currentMonth - 1] + " " + state.currentYear + " • Друк: " + nowStr +
-          (state.viewMode === "matrix" ? " • Зведена таблиця команди" : (emp ? (" • " + emp.name + " (" + emp.role + ")") : ""));
+        if (mode === "inventory") {
+          const zoneTitle = state.activeInvZone === "ALL" ? "Усі зони" : state.activeInvZone;
+          document.getElementById("printMeta").textContent =
+            state.venueName + " • Акт переобліку (" + zoneTitle + ") • Дата друку: " + nowStr;
+        } else {
+          const emp = state.employees.find(function (e) { return e.id === state.selectedEmpId; });
+          document.getElementById("printMeta").textContent =
+            state.venueName + " • " + MONTHS_UK[state.currentMonth - 1] + " " + state.currentYear + " • Друк: " + nowStr +
+            (state.viewMode === "matrix" ? " • Зведена таблиця команди" : (emp ? (" • " + emp.name + " (" + emp.role + ")") : ""));
+        }
         try {
           window.print();
         } catch (e) {
@@ -1343,50 +2060,7 @@
         showBanner("Файл графіка (Excel/CSV) завантажено!");
       }
 
-      function renderInventory() {
-        const ul = document.getElementById("inventoryList");
-        ul.innerHTML = "";
-        state.inventory.forEach(function (item, i) {
-          const li = document.createElement("li");
-          li.className = "emp-row";
-
-          const infoDiv = document.createElement("div");
-          infoDiv.className = "emp-info";
-          infoDiv.innerHTML = '<div class="emp-num">' + (i + 1) + '</div><div><div class="emp-name">' + item.name + '</div><div class="emp-role">Залишок: ' + item.qty + "</div></div>";
-
-          const delBtn = document.createElement("button");
-          delBtn.type = "button";
-          delBtn.className = "btn-del";
-          delBtn.textContent = "✕";
-          delBtn.addEventListener("click", function () {
-            state.inventory = state.inventory.filter(function (x) { return x.id !== item.id; });
-            persistState();
-            renderInventory();
-          });
-
-          li.appendChild(infoDiv);
-          li.appendChild(delBtn);
-          ul.appendChild(li);
-        });
-      }
-
-      function addInventoryItem() {
-        const nameEl = document.getElementById("invItemName");
-        const qtyEl = document.getElementById("invItemQty");
-        const name = (nameEl.value || "").trim();
-        const qty = (qtyEl.value || "").trim() || "—";
-        if (!name) {
-          showBanner("Введіть назву позиції для переобліку.");
-          return;
-        }
-        state.inventory.push({ id: Date.now(), name: name, qty: qty });
-        nameEl.value = "";
-        qtyEl.value = "";
-        persistState();
-        renderInventory();
-        showBanner("Додано позицію: " + name + ".");
-      }
-
+      /* ================= ЗАКЛАД І ЗОНИ ================= */
       function renderVenueTab() {
         document.getElementById("venueNameInput").value = state.venueName;
         const box = document.getElementById("zonesList");
@@ -1394,7 +2068,24 @@
         state.zones.forEach(function (z) {
           const span = document.createElement("span");
           span.className = "zone-pill";
-          span.textContent = z;
+          span.textContent = z + " ";
+
+          const rm = document.createElement("button");
+          rm.type = "button";
+          rm.style.cssText = "background:none;border:none;color:#fca5a5;font-weight:700;cursor:pointer;padding:0 2px;";
+          rm.textContent = "✕";
+          rm.addEventListener("click", function () {
+            if (state.zones.length <= 1) {
+              showBanner("Має залишатися хоча б одна зона.");
+              return;
+            }
+            state.zones = state.zones.filter(function (item) { return item !== z; });
+            if (state.activeInvZone === z) state.activeInvZone = "ALL";
+            persistState();
+            renderVenueTab();
+          });
+
+          span.appendChild(rm);
           box.appendChild(span);
         });
       }
@@ -1429,13 +2120,62 @@
         if (state.viewMode === "matrix") renderMatrix();
       }
 
-      // Прив'язка всіх кнопок через addEventListener
+      /* ================= ПРИВ'ЯЗКА ПОДІЙ ================= */
+      document.getElementById("nav-inventory").addEventListener("click", function () { switchTab("inventory"); });
+      document.getElementById("nav-calc").addEventListener("click", function () { switchTab("calc"); });
+      document.getElementById("nav-schedule").addEventListener("click", function () { switchTab("schedule"); });
+      document.getElementById("nav-venue").addEventListener("click", function () { switchTab("venue"); });
+
+      document.getElementById("btnAddInv").addEventListener("click", addInventoryItem);
+      document.getElementById("invItemName").addEventListener("keydown", function (e) { if (e.key === "Enter") addInventoryItem(); });
+      document.getElementById("btnInvCopy").addEventListener("click", copyInventoryAct);
+      document.getElementById("btnInvPrint").addEventListener("click", function () { triggerPrint("inventory"); });
+      document.getElementById("btnInvExcel").addEventListener("click", downloadInventoryExcel);
+      document.getElementById("btnInvSaveAct").addEventListener("click", saveInventoryActToHistory);
+      document.getElementById("btnInvResetFacts").addEventListener("click", resetInventoryFacts);
+
+      document.getElementById("calcGrid").addEventListener("click", function (e) {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        handleCalcInput(btn.getAttribute("data-val"), btn.getAttribute("data-act"));
+      });
+      document.getElementById("btnCalcClearHist").addEventListener("click", function () {
+        state.calcHistory = [];
+        persistState();
+        renderCalcHistory();
+        showBanner("Історію обчислень очищено.");
+      });
+      document.getElementById("btnCalcCopy").addEventListener("click", function () {
+        const val = document.getElementById("calcMain").textContent || "0";
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(val).then(function () {
+            showBanner("Скопійовано число: " + val);
+          }).catch(function () {
+            showBanner("Результат: " + val);
+          });
+        } else {
+          showBanner("Результат: " + val);
+        }
+      });
+      document.getElementById("btnCalcToFact").addEventListener("click", function () {
+        const val = parseFloat(document.getElementById("calcMain").textContent);
+        if (isNaN(val)) {
+          showBanner("Немає числового результату для вставки.");
+          return;
+        }
+        switchTab("inventory");
+        const factInput = document.getElementById("invItemFact");
+        factInput.value = String(val);
+        factInput.focus();
+        showBanner("Число " + val + " вставлено у поле «Факт (на складі)».");
+      });
+
       document.getElementById("btnAddEmp").addEventListener("click", addEmployee);
       document.getElementById("empNameInput").addEventListener("keydown", function (e) { if (e.key === "Enter") addEmployee(); });
       document.getElementById("empRoleInput").addEventListener("keydown", function (e) { if (e.key === "Enter") addEmployee(); });
 
       document.getElementById("btnCopy").addEventListener("click", copyScheduleText);
-      document.getElementById("btnPrint").addEventListener("click", printSchedule);
+      document.getElementById("btnPrint").addEventListener("click", function () { triggerPrint("schedule"); });
       document.getElementById("btnExcel").addEventListener("click", downloadExcel);
 
       document.getElementById("btnViewSingle").addEventListener("click", function () { setViewMode("single"); });
@@ -1452,13 +2192,7 @@
       document.getElementById("btnNextMonth").addEventListener("click", function () { changeMonth(1); });
       document.getElementById("btnSaveNote").addEventListener("click", saveDayNote);
 
-      document.getElementById("nav-inventory").addEventListener("click", function () { switchTab("inventory"); });
-      document.getElementById("nav-schedule").addEventListener("click", function () { switchTab("schedule"); });
-      document.getElementById("nav-venue").addEventListener("click", function () { switchTab("venue"); });
-
-      document.getElementById("btnBackFromInv").addEventListener("click", function () { switchTab("schedule"); });
       document.getElementById("btnBackFromVenue").addEventListener("click", function () { switchTab("schedule"); });
-      document.getElementById("btnAddInv").addEventListener("click", addInventoryItem);
       document.getElementById("btnSaveVenue").addEventListener("click", saveVenueName);
       document.getElementById("btnAddZone").addEventListener("click", addZone);
 
