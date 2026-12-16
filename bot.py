@@ -1,129 +1,161 @@
-import asyncio
-import logging
 import os
+from io import BytesIO
 from aiogram import Bot, Dispatcher, F, types
-from aiogram.filters import Command
-from aiogram.fsm.context import FSMContext
-from aiogram.fsm.state import State, StatesGroup
-from aiogram.fsm.storage.memory import MemoryStorage
-from aiogram.utils.keyboard import InlineKeyboardBuilder
-from dotenv import load_dotenv
-import yt_dlp
+from aiogram.client.default import DefaultBotProperties
+from aiogram.enums import ParseMode
+from aiogram.filters import CommandStart
+from aiogram.filters.command import CommandObject
+from aiogram.types import (
+    BufferedInputFile,
+    InlineKeyboardButton,
+    InlineKeyboardMarkup,
+    KeyboardButton,
+    ReplyKeyboardMarkup,
+    WebAppInfo,
+)
 
-load_dotenv()
-TOKEN = os.getenv("BOT_TOKEN")
+from database import (
+    get_inventory_report,
+    get_user_venue,
+    get_venue_items,
+    join_venue_by_code,
+    upsert_items_bulk,
+)
+from excel_export import build_inventory_excel, parse_inventory_excel
 
-logging.basicConfig(level=logging.INFO)
-bot = Bot(token=TOKEN)
-dp = Dispatcher(storage=MemoryStorage())
+BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
+WEBAPP_URL = os.getenv("WEBAPP_URL", "https://invetariztion-production.up.railway.app").strip()
 
-
-class DownloadStates(StatesGroup):
-    waiting_for_format = State()
-
-
-def download_video(url: str) -> str:
-    ydl_opts = {
-        "format": "best[filesize<50M]/best",
-        "outtmpl": "downloads/%(id)s.%(ext)s",
-        "cookiefile": "cookies.txt" if os.path.exists("cookies.txt") else None,
-        "noplaylist": True,
-    }
-    with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-        info = ydl.extract_info(url, download=True)
-        return ydl.prepare_filename(info)
+bot = Bot(token=BOT_TOKEN, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
+dp = Dispatcher()
 
 
-def download_audio(url: str) -> str:
-    ydl_opts = {
-        "format": "bestaudio/best",
-        "outtmpl": "downloads/%(id)s.%(ext)s",
-        "postprocessors": [
-            {
-                "key": "FFmpegExtractAudio",
-                "preferredcodec": "mp3",
-                "preferredquality": "192",
-            }
+def main_kb(venue_code: str) -> ReplyKeyboardMarkup:
+    app_url = f"{WEBAPP_URL}?code={venue_code}"
+    return ReplyKeyboardMarkup(
+        keyboard=[
+            [KeyboardButton(text="📋 Відкрити інвентаризацію", web_app=WebAppInfo(url=app_url))],
+            [
+                KeyboardButton(text="📊 Звіт за поточний переоблік"),
+                KeyboardButton(text="📥 Завантажити Excel"),
+            ],
+            [
+                KeyboardButton(text="📤 Імпорт каталогу (Excel)"),
+                KeyboardButton(text="👥 Код для персоналу"),
+            ],
         ],
-        "cookiefile": "cookies.txt" if os.path.exists("cookies.txt") else None,
-        "noplaylist": True,
-    }
-    with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-        info = ydl.extract_info(url, download=True)
-        filename = ydl.prepare_filename(info)
-        base, _ = os.path.splitext(filename)
-        return base + ".mp3"
-
-
-@dp.message(Command("start"))
-async def start_handler(message: types.Message, state: FSMContext):
-    await state.clear()
-    await message.answer(
-        "Привіт! Надішли посилання на відео з будь-якого сайту, і я запропоную завантажити відео або відокремити аудіо (MP3)."
+        resize_keyboard=True,
     )
 
 
-@dp.message()
-async def handle_url(message: types.Message, state: FSMContext):
-    url = (message.text or "").strip()
-    if not url.startswith("http"):
-        await message.answer("Надішли коректне посилання, що починається з http:// або https://.")
-        return
-
-    await state.update_data(video_url=url)
-    await state.set_state(DownloadStates.waiting_for_format)
-
-    builder = InlineKeyboardBuilder()
-    builder.button(text="Завантажити відео", callback_data="dl_video")
-    builder.button(text="Відокремити аудіо (MP3)", callback_data="dl_audio")
-    builder.adjust(1)
-
-    await message.answer(
-        "Посилання збережено. Обери дію:",
-        reply_markup=builder.as_markup(),
-    )
-
-
-@dp.callback_query(DownloadStates.waiting_for_format, F.data.in_(["dl_video", "dl_audio"]))
-async def process_download(callback: types.CallbackQuery, state: FSMContext):
-    data = await state.get_data()
-    url = data.get("video_url")
-
-    if not url:
-        await callback.message.edit_text("Посилання не знайдено. Надішли його ще раз.")
-        await state.clear()
-        return
-
-    is_audio = callback.data == "dl_audio"
-    await callback.message.edit_text(
-        "Конвертую та завантажую аудіо..." if is_audio else "Завантажую відео..."
-    )
-
-    try:
-        os.makedirs("downloads", exist_ok=True)
-        if is_audio:
-            filename = await asyncio.to_thread(download_audio, url)
-            await callback.message.answer_audio(types.FSInputFile(filename))
-        else:
-            filename = await asyncio.to_thread(download_video, url)
-            await callback.message.answer_video(types.FSInputFile(filename))
-
-        if os.path.exists(filename):
-            os.remove(filename)
-
-        await callback.message.delete()
-    except Exception as e:
-        logging.error(f"Помилка завантаження: {e}")
-        await callback.message.edit_text(
-            "Не вдалося скачати файл. Перевір посилання або спробуй інше."
+@dp.message(CommandStart())
+async def cmd_start(message: types.Message, command: CommandObject) -> None:
+    payload = (command.args or "").strip()
+    if payload.startswith("REST-"):
+        venue = await join_venue_by_code(
+            message.from_user.id,
+            message.from_user.full_name or "Співробітник",
+            payload,
         )
-    finally:
-        await state.clear()
+        if venue:
+            await message.answer(
+                f"✅ Ви підключені до закладу <b>{venue['title']}</b> у режимі сліпого переобліку.\n"
+                "Натисніть <b>«📋 Відкрити інвентаризацію»</b>, щоб вносити фактичні залишки.",
+                reply_markup=main_kb(venue["venue_code"]),
+            )
+            return
+
+    venue = await get_user_venue(message.from_user.id)
+    await message.answer(
+        f"👋 Вітаємо у <b>Ревізор Pro / Revizor Kitchen</b>!\n"
+        f"Заклад: <b>{venue['title']}</b>\n\n"
+        "Оберіть дію в меню нижче або відкрийте Mini App для переобліку:",
+        reply_markup=main_kb(venue["venue_code"]),
+    )
 
 
-async def main():
-    await dp.start_polling(bot)
+@dp.message(F.text == "📊 Звіт за поточний переоблік")
+async def msg_report(message: types.Message) -> None:
+    venue = await get_user_venue(message.from_user.id)
+    rep = await get_inventory_report(venue["id"])
+
+    lines = [
+        f"🍽 <b>{venue['title']}</b>",
+        "📌 Сесія: Поточний переоблік",
+        f"📦 Пораховано позицій: <b>{rep['counted_count']} з {rep['total_count']}</b>",
+        f"💰 Загальний баланс різниці: <b>{rep['total_diff_money']:.2f} грн</b>",
+    ]
+    if rep["shortages"]:
+        lines.append("\n🔴 <b>Найбільші нестачі:</b>")
+        for s in rep["shortages"][:5]:
+            lines.append(f"• {s['name']}: {s['diff_qty']} {s['unit']} ({s['diff_money']:.0f} грн)")
+
+    kb = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(
+                    text="📱 Відкрити в Mini App",
+                    web_app=WebAppInfo(url=f"{WEBAPP_URL}?code={venue['venue_code']}"),
+                )
+            ]
+        ]
+    )
+    await message.answer("\n".join(lines), reply_markup=kb)
 
 
-if __name__ == "__main__":
-    asyncio.run(main())
+@dp.message(F.text == "👥 Код для персоналу")
+async def msg_staff_code(message: types.Message) -> None:
+    venue = await get_user_venue(message.from_user.id)
+    me = await bot.get_me()
+    link = f"https://t.me/{me.username}?start={venue['venue_code']}"
+    await message.answer(
+        f"🔑 <b>Код закладу: {venue['venue_code']}</b>\n\n"
+        "Надішліть це посилання кухарю або бармену, щоб вони підключилися до вашого складу "
+        "в режимі сліпого переобліку:\n"
+        f"{link}"
+    )
+
+
+@dp.message(F.text == "📥 Завантажити Excel")
+async def msg_export_excel(message: types.Message) -> None:
+    venue = await get_user_venue(message.from_user.id)
+    items = await get_venue_items(venue["id"])
+    xlsx_bytes = build_inventory_excel(venue["title"], items)
+    doc = BufferedInputFile(xlsx_bytes, filename="inventory_report.xlsx")
+    await message.answer_document(doc, caption=f"📊 Звіт переобліку — {venue['title']}")
+
+
+@dp.message(F.text == "📤 Імпорт каталогу (Excel)")
+async def msg_import_hint(message: types.Message) -> None:
+    venue = await get_user_venue(message.from_user.id)
+    items = await get_venue_items(venue["id"])
+    template_bytes = build_inventory_excel(venue["title"], items)
+    doc = BufferedInputFile(template_bytes, filename="catalog_template.xlsx")
+    await message.answer_document(
+        doc,
+        caption=(
+            "📥 <b>Масовий імпорт товарів та залишків</b>\n\n"
+            "1. Завантажте цей шаблон або вивантажте список залишків із вашої POS-системи (Poster / iiko / 1C).\n"
+            "2. Надішліть файл <code>.xlsx</code> прямо сюди в чат.\n\n"
+            "Система автоматично оновить ціни й облікові норми для наявних позицій і додасть нові!"
+        ),
+    )
+
+
+@dp.message(F.document)
+async def handle_excel_upload(message: types.Message) -> None:
+    doc = message.document
+    if not doc or not (doc.file_name or "").lower().endswith(".xlsx"):
+        await message.answer("⚠️ Надішліть файл у форматі <code>.xlsx</code>.")
+        return
+
+    buf = BytesIO()
+    await bot.download(doc, destination=buf)
+    parsed = parse_inventory_excel(buf.getvalue())
+    if not parsed:
+        await message.answer("⚠️ Не вдалося знайти рядки товарів у таблиці.")
+        return
+
+    venue = await get_user_venue(message.from_user.id)
+    updated = await upsert_items_bulk(venue["id"], parsed)
+    await message.answer(f"✅ Імпорт завершено! Оновлено/додано позицій: <b>{updated}</b>.")
