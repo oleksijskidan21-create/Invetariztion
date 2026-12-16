@@ -18,8 +18,6 @@
       --red: #ef4444;
       --red-bg: rgba(239, 68, 68, 0.18);
       --amber: #f59e0b;
-      --amber-bg: rgba(245, 158, 11, 0.16);
-      --blue: #38bdf8;
     }
 
     * {
@@ -31,7 +29,7 @@
       margin: 0;
       background: var(--bg);
       color: var(--text);
-      padding: 12px 12px 84px;
+      padding: 12px 12px 86px;
     }
 
     .card {
@@ -131,7 +129,8 @@
       margin-bottom: 8px;
     }
 
-    input, select, textarea {
+    input {
+      width: 100%;
       background: var(--card-inner);
       border: 1px solid var(--border);
       color: var(--text);
@@ -141,11 +140,7 @@
       outline: none;
     }
 
-    input, textarea {
-      width: 100%;
-    }
-
-    input::placeholder, textarea::placeholder {
+    input::placeholder {
       color: var(--muted);
     }
 
@@ -379,7 +374,6 @@
       justify-content: center;
       cursor: pointer;
       user-select: none;
-      position: relative;
       padding: 2px;
     }
 
@@ -484,7 +478,6 @@
     .dot.off { background: var(--red); }
     .dot.none { background: #475569; }
 
-    /* Довідник кнопок та інших вкладок */
     .guide-list {
       display: grid;
       gap: 8px;
@@ -559,40 +552,23 @@
     }
 
     @media print {
-      @page {
-        margin: 10mm;
-      }
-
-      body.landscape-print {
-        size: landscape;
-      }
-
+      @page { margin: 10mm; }
+      body.landscape-print { size: landscape; }
       body {
         background: #ffffff !important;
         color: #000000 !important;
         padding: 0 !important;
       }
-
-      .bottom-nav,
-      .add-grid,
-      .btn-primary,
-      .btn-secondary,
-      .btn-del,
-      .cal-nav-btn,
-      .templates-bar,
-      .note-box,
-      .pro-badge,
-      .status-banner {
+      .bottom-nav, .add-grid, .btn-primary, .btn-secondary, .btn-del,
+      .cal-nav-btn, .templates-bar, .note-box, .pro-badge, .status-banner {
         display: none !important;
       }
-
       .print-only-header {
         display: block !important;
         font-size: 12px;
         color: #334155;
         margin-bottom: 8px;
       }
-
       .card, .today-box, .guide-item {
         background: #ffffff !important;
         color: #000000 !important;
@@ -600,38 +576,31 @@
         box-shadow: none !important;
         page-break-inside: avoid;
       }
-
       .emp-row {
         background: #ffffff !important;
         border: 1px solid #cbd5e1 !important;
         padding: 6px 10px !important;
       }
-
       .emp-row.active {
         border: 2px solid #16a34a !important;
         background: #f0fdf4 !important;
       }
-
       .emp-name, .cal-month-title, .venue-title, table.matrix th, table.matrix td {
         color: #000000 !important;
       }
-
       table.matrix th.sticky-col, table.matrix td.sticky-col {
         background: #f8fafc !important;
         position: static;
       }
-
       .day-cell, .m-work, .m-off {
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
-
       .day-cell.work, .m-work {
         background: #dcfce7 !important;
         border-color: #16a34a !important;
         color: #14532d !important;
       }
-
       .day-cell.off, .m-off {
         background: #fee2e2 !important;
         border-color: #dc2626 !important;
@@ -660,9 +629,9 @@
       <div class="section-head">
         <div class="section-title">👥 Команда та змінні графіки</div>
         <div class="action-btns">
-          <button type="button" class="btn-secondary" onclick="copyScheduleText()">📋 Копіювати</button>
-          <button type="button" class="btn-secondary" onclick="printSchedule()">🖨 Друк</button>
-          <button type="button" class="btn-secondary" onclick="downloadExcel()">📊 Excel</button>
+          <button type="button" id="btnCopy" class="btn-secondary">📋 Копіювати</button>
+          <button type="button" id="btnPrint" class="btn-secondary">🖨 Друк</button>
+          <button type="button" id="btnExcel" class="btn-secondary">📊 Excel</button>
         </div>
       </div>
 
@@ -675,10 +644,10 @@
       </div>
 
       <div class="add-grid">
-        <input id="empNameInput" placeholder="Ім'я (напр. Марина)" onkeydown="if(event.key==='Enter') addEmployee()" />
-        <input id="empRoleInput" placeholder="Посада (Кухар)" onkeydown="if(event.key==='Enter') addEmployee()" />
+        <input id="empNameInput" placeholder="Ім'я (напр. Марина)" />
+        <input id="empRoleInput" placeholder="Посада (Кухар)" />
       </div>
-      <button type="button" class="btn-primary" onclick="addEmployee()">+ Додати співробітника</button>
+      <button type="button" id="btnAddEmp" class="btn-primary">+ Додати співробітника</button>
 
       <ul id="employeeList" class="emp-list"></ul>
     </div>
@@ -686,29 +655,29 @@
     <div class="card">
       <div class="section-head" style="margin-bottom: 8px;">
         <div class="action-btns">
-          <button type="button" id="btnViewSingle" class="btn-secondary active-pill" onclick="setViewMode('single')">📅 Календар працівника</button>
-          <button type="button" id="btnViewMatrix" class="btn-secondary" onclick="setViewMode('matrix')">📑 Зведена (всі)</button>
+          <button type="button" id="btnViewSingle" class="btn-secondary active-pill">📅 Календар працівника</button>
+          <button type="button" id="btnViewMatrix" class="btn-secondary">📑 Зведена (всі)</button>
         </div>
-        <button type="button" id="btnLandscape" class="btn-secondary" onclick="toggleLandscape()">↔ Альбомний друк: ВИМК</button>
+        <button type="button" id="btnLandscape" class="btn-secondary">↔ Альбомний друк: ВИМК</button>
       </div>
 
       <div class="templates-bar">
         <span style="color: var(--muted); font-weight: 600;">Шаблони:</span>
-        <button type="button" class="btn-secondary" onclick="applyTemplate('2/2')">2/2</button>
-        <button type="button" class="btn-secondary" onclick="applyTemplate('5/2')">5/2</button>
-        <button type="button" class="btn-secondary" onclick="copyPrevMonth()">↩ Копія з мид. міс.</button>
-        <button type="button" class="btn-secondary" onclick="clearMonthShifts()">Очистити</button>
+        <button type="button" id="btnTpl22" class="btn-secondary">2/2</button>
+        <button type="button" id="btnTpl52" class="btn-secondary">5/2</button>
+        <button type="button" id="btnCopyPrev" class="btn-secondary">↩ Копія з мид. міс.</button>
+        <button type="button" id="btnClearMonth" class="btn-secondary">Очистити</button>
 
         <div class="hours-inline">
           <span>Год/зміна:</span>
-          <input id="hoursPerShift" type="number" min="1" max="24" value="10" onchange="renderAll()" />
+          <input id="hoursPerShift" type="number" min="1" max="24" value="10" />
         </div>
       </div>
 
       <div class="cal-header">
-        <button type="button" class="cal-nav-btn" onclick="changeMonth(-1)">◀</button>
+        <button type="button" id="btnPrevMonth" class="cal-nav-btn">◀</button>
         <div class="cal-month-title" id="monthTitle">Грудень 2026</div>
-        <button type="button" class="cal-nav-btn" onclick="changeMonth(1)">▶</button>
+        <button type="button" id="btnNextMonth" class="cal-nav-btn">▶</button>
       </div>
 
       <div id="singleView">
@@ -726,7 +695,7 @@
         <div class="note-box">
           <span id="noteDayLabel" style="font-size: 12px; color: var(--muted); font-weight: 600;">Примітка до дня:</span>
           <input id="dayNoteInput" placeholder="Напр. Бенкет, санітарний день або стажування..." />
-          <button type="button" class="btn-secondary" onclick="saveDayNote()">Зберегти</button>
+          <button type="button" id="btnSaveNote" class="btn-secondary">Зберегти</button>
         </div>
       </div>
 
@@ -742,41 +711,24 @@
       </div>
     </div>
 
-    <!-- Роз'яснення функціоналу кнопок -->
     <div class="card">
       <div class="section-title">📖 Роз'яснення функціоналу кнопок</div>
       <div class="guide-list">
         <div class="guide-item">
           <strong>+ Додати співробітника</strong><br />
-          <span>Додає нового працівника (Ім'я та Посада) у вертикальний список команди, автоматично обирає його для редагування календаря та зберігає дані локально (і на сервер, якщо підключено API).</span>
+          <span>Додає нового працівника (Ім'я та Посада) у вертикальний список команди, автоматично обирає його для редагування календаря та зберігає дані.</span>
         </div>
         <div class="guide-item">
-          <strong>📋 Копіювати</strong><br />
-          <span>Формує готове текстове зведення по всіх співробітниках за поточний місяць (робочі дні, години, вихідні) та копіює його в буфер обміну для швидкої вставки в Telegram-чат.</span>
+          <strong>📋 Копіювати / 🖨 Друк / 📊 Excel</strong><br />
+          <span><b>Копіювати</b> формує текстове зведення для Telegram; <b>Друк</b> готує світлу сторінку або PDF; <b>Excel</b> завантажує таблицю графіка за поточний місяць.</span>
         </div>
         <div class="guide-item">
-          <strong>🖨 Друк</strong><br />
-          <span>Відкриває вікно друку або збереження у PDF. Приховує кнопки керування й нижнє меню, переводить картки на світлий фон та зберігає кольори робочих і вихідних днів.</span>
+          <strong>📅 Календар працівника / 📑 Зведена (всі) / ↔ Альбомний друк</strong><br />
+          <span>Перемикає між індивідуальним календарем та зведеною таблицею всіх працівників на числа 1–31; альбомний друк перевертає сторінку горизонтально.</span>
         </div>
         <div class="guide-item">
-          <strong>📊 Excel</strong><br />
-          <span>Завантажує таблицю графіка та списку команди за обраний рік і місяць у форматі Excel/CSV.</span>
-        </div>
-        <div class="guide-item">
-          <strong>📅 Календар працівника / 📑 Зведена (всі)</strong><br />
-          <span>Перемикає між детальним календарем одного обраного працівника та загальною таблицею по всіх співробітниках на числах 1–31.</span>
-        </div>
-        <div class="guide-item">
-          <strong>↔ Альбомний друк</strong><br />
-          <span>Вмикає або вимикає горизонтальну (альбомну) орієнтацію для друку, щоб широка таблиця на весь місяць зручніше вміщувалася на аркуші.</span>
-        </div>
-        <div class="guide-item">
-          <strong>Шаблони: 2/2, 5/2, ↩ Копія з мид. міс., Очистити</strong><br />
-          <span><b>2/2</b> та <b>5/2</b> автоматично заповнюють місяць вибраному працівнику; <b>Копія з мид. міс.</b> переносить зміни з попереднього місяця; <b>Очистити</b> скидає відмітки за поточний місяць.</span>
-        </div>
-        <div class="guide-item">
-          <strong>Год/зміна та Примітка до дня (Зберегти)</strong><br />
-          <span><b>Год/зміна</b> задає тривалість однієї зміни в годинах для автоматичного підрахунку годин; <b>Зберегти</b> фіксує коротку нотатку на вибрану дату (наприклад, «Бенкет» чи «Стажування»).</span>
+          <strong>Шаблони: 2/2, 5/2, ↩ Копія з мид. міс., Очистити, Год/зміна, Примітка</strong><br />
+          <span>Швидке заповнення змін вибраного працівника, підрахунок відпрацьованих годин та додавання нотаток до конкретних дат.</span>
         </div>
       </div>
     </div>
@@ -786,8 +738,8 @@
   <div id="tab-inventory" class="hidden">
     <div class="card">
       <div class="section-head">
-        <div class="section-title">📋 Переоблік та залишки (Кавказький двір)</div>
-        <button type="button" class="btn-secondary" onclick="switchTab('schedule')">← До графіка</button>
+        <div class="section-title">📋 Переоблік та залишки</div>
+        <button type="button" id="btnBackFromInv" class="btn-secondary">← До графіка</button>
       </div>
       <div class="venue-sub" style="margin-bottom: 10px;">
         Швидка фіксація залишків по зонах закладу під час зміни або ревізії.
@@ -796,7 +748,7 @@
         <input id="invItemName" placeholder="Позиція (напр. Баранина, Лаваш)" />
         <input id="invItemQty" placeholder="Кількість (напр. 12.5 кг)" />
       </div>
-      <button type="button" class="btn-primary" onclick="addInventoryItem()">+ Додати позицію в переоблік</button>
+      <button type="button" id="btnAddInv" class="btn-primary">+ Додати позицію в переоблік</button>
       <ul id="inventoryList" class="emp-list"></ul>
     </div>
   </div>
@@ -806,645 +758,717 @@
     <div class="card">
       <div class="section-head">
         <div class="section-title">⚙️ Заклад і зони</div>
-        <button type="button" class="btn-secondary" onclick="switchTab('schedule')">← До графіка</button>
+        <button type="button" id="btnBackFromVenue" class="btn-secondary">← До графіка</button>
       </div>
       <div class="venue-sub" style="margin-bottom: 6px;">Назва закладу:</div>
       <input id="venueNameInput" value="Кавказький двір" style="margin-bottom: 10px;" />
-      <button type="button" class="btn-primary" onclick="saveVenueName()">Зберегти назву закладу</button>
+      <button type="button" id="btnSaveVenue" class="btn-primary">Зберегти назву закладу</button>
 
       <div class="venue-sub" style="margin-bottom: 6px;">Робочі зони закладу:</div>
       <div class="zone-tags" id="zonesList"></div>
       <div style="display:flex; gap:8px;">
         <input id="newZoneInput" placeholder="Нова зона (напр. Мангал, Холодний цех)" />
-        <button type="button" class="btn-secondary" onclick="addZone()">Додати</button>
+        <button type="button" id="btnAddZone" class="btn-secondary">Додати</button>
       </div>
     </div>
   </div>
 
   <!-- Нижня навігація -->
   <div class="bottom-nav">
-    <button type="button" id="nav-inventory" onclick="switchTab('inventory')">📋 Переоблік</button>
-    <button type="button" id="nav-schedule" class="active" onclick="switchTab('schedule')">📅 Графік</button>
-    <button type="button" id="nav-venue" onclick="switchTab('venue')">⚙️ Заклад і зони</button>
+    <button type="button" id="nav-inventory">📋 Переоблік</button>
+    <button type="button" id="nav-schedule" class="active">📅 Графік</button>
+    <button type="button" id="nav-venue">⚙️ Заклад і зони</button>
   </div>
 
   <script>
-    const tg = window.Telegram?.WebApp;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-    }
+    (function () {
+      const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+      if (tg) {
+        try {
+          tg.ready();
+          tg.expand();
+        } catch (e) {}
+      }
 
-    const MONTHS_UK = [
-      "Січень", "Лютий", "Березень", "Квітень", "Травень", "Червень",
-      "Липень", "Серпень", "Вересень", "Жовтень", "Листопад", "Грудень"
-    ];
+      const MONTHS_UK = [
+        "Січень", "Лютий", "Березень", "Квітень", "Травень", "Червень",
+        "Липень", "Серпень", "Вересень", "Жовтень", "Листопад", "Грудень"
+      ];
 
-    const STORAGE_KEY = "revizor_schedule_state_v1";
+      const STORAGE_KEY = "revizor_schedule_state_v2";
 
-    let state = {
-      venueName: "Кавказький двір",
-      zones: ["Гарячий цех", "Мангал", "Холодний цех", "Бар"],
-      currentYear: 2026,
-      currentMonth: 12,
-      viewMode: "single",
-      landscapeMode: false,
-      hoursPerShift: 10,
-      employees: [
-        { id: 1, name: "Влад", role: "Старший кухар" },
-        { id: 2, name: "Оля", role: "Кухар" }
-      ],
-      selectedEmpId: 1,
-      shifts: {
-        1: {
-          "2026-12-01": "work", "2026-12-02": "work",
-          "2026-12-03": "off",  "2026-12-04": "off", "2026-12-05": "off", "2026-12-06": "off",
-          "2026-12-07": "work", "2026-12-08": "work", "2026-12-09": "work",
-          "2026-12-10": "off",  "2026-12-11": "off", "2026-12-12": "off", "2026-12-13": "off",
-          "2026-12-14": "work", "2026-12-15": "work",
-          "2026-12-16": "off",  "2026-12-17": "off", "2026-12-18": "off", "2026-12-19": "off", "2026-12-20": "off",
-          "2026-12-21": "work", "2026-12-22": "work",
-          "2026-12-23": "off",  "2026-12-24": "off", "2026-12-25": "off", "2026-12-26": "off", "2026-12-27": "off",
-          "2026-12-28": "work", "2026-12-29": "work",
-          "2026-12-30": "off",  "2026-12-31": "off"
+      let state = {
+        venueName: "Кавказький двір",
+        zones: ["Гарячий цех", "Мангал", "Холодний цех", "Бар"],
+        currentYear: 2026,
+        currentMonth: 12,
+        viewMode: "single",
+        landscapeMode: false,
+        hoursPerShift: 10,
+        employees: [
+          { id: 1, name: "Влад", role: "Старший кухар" },
+          { id: 2, name: "Оля", role: "Кухар" }
+        ],
+        selectedEmpId: 1,
+        shifts: {
+          1: {
+            "2026-12-01": "work", "2026-12-02": "work",
+            "2026-12-03": "off",  "2026-12-04": "off", "2026-12-05": "off", "2026-12-06": "off",
+            "2026-12-07": "work", "2026-12-08": "work", "2026-12-09": "work",
+            "2026-12-10": "off",  "2026-12-11": "off", "2026-12-12": "off", "2026-12-13": "off",
+            "2026-12-14": "work", "2026-12-15": "work",
+            "2026-12-16": "off",  "2026-12-17": "off", "2026-12-18": "off", "2026-12-19": "off", "2026-12-20": "off",
+            "2026-12-21": "work", "2026-12-22": "work",
+            "2026-12-23": "off",  "2026-12-24": "off", "2026-12-25": "off", "2026-12-26": "off", "2026-12-27": "off",
+            "2026-12-28": "work", "2026-12-29": "work",
+            "2026-12-30": "off",  "2026-12-31": "off"
+          },
+          2: {}
         },
-        2: {}
-      },
-      notes: {
-        1: { "2026-12-25": "Передсвятковий банкет" }
-      },
-      inventory: [
-        { id: 1, name: "Баранина корейка", qty: "8.4 кг" },
-        { id: 2, name: "Лаваш вірменський", qty: "35 шт" }
-      ]
-    };
+        notes: {
+          1: { "2026-12-25": "Передсвятковий банкет" }
+        },
+        inventory: [
+          { id: 1, name: "Баранина корейка", qty: "8.4 кг" },
+          { id: 2, name: "Лаваш вірменський", qty: "35 шт" }
+        ]
+      };
 
-    function loadSavedState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === "object") {
-          state = { ...state, ...parsed };
-          if (!Array.isArray(state.employees)) state.employees = [];
-          if (!state.shifts || typeof state.shifts !== "object") state.shifts = {};
-          if (!state.notes || typeof state.notes !== "object") state.notes = {};
-          if (!Array.isArray(state.zones)) state.zones = ["Гарячий цех", "Мангал"];
-          if (!Array.isArray(state.inventory)) state.inventory = [];
-          if (state.employees.length && !state.employees.some(e => e.id === state.selectedEmpId)) {
-            state.selectedEmpId = state.employees[0].id;
+      let activeNoteDate = null;
+      let bannerTimer = null;
+
+      function loadSavedState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            state = Object.assign({}, state, parsed);
+            if (!Array.isArray(state.employees)) state.employees = [];
+            if (!state.shifts || typeof state.shifts !== "object") state.shifts = {};
+            if (!state.notes || typeof state.notes !== "object") state.notes = {};
+            if (!Array.isArray(state.zones)) state.zones = ["Гарячий цех", "Мангал"];
+            if (!Array.isArray(state.inventory)) state.inventory = [];
+            if (state.employees.length && !state.employees.some(function (e) { return e.id === state.selectedEmpId; })) {
+              state.selectedEmpId = state.employees[0].id;
+            }
           }
+        } catch (e) {}
+      }
+
+      function persistState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function showBanner(msg) {
+        const el = document.getElementById("statusBanner");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(bannerTimer);
+        bannerTimer = setTimeout(function () {
+          el.classList.remove("show");
+        }, 3200);
+      }
+
+      function switchTab(tabName) {
+        document.getElementById("tab-schedule").classList.toggle("hidden", tabName !== "schedule");
+        document.getElementById("tab-inventory").classList.toggle("hidden", tabName !== "inventory");
+        document.getElementById("tab-venue").classList.toggle("hidden", tabName !== "venue");
+
+        document.getElementById("nav-schedule").classList.toggle("active", tabName === "schedule");
+        document.getElementById("nav-inventory").classList.toggle("active", tabName === "inventory");
+        document.getElementById("nav-venue").classList.toggle("active", tabName === "venue");
+
+        if (tabName === "inventory") renderInventory();
+        if (tabName === "venue") renderVenueTab();
+      }
+
+      function getHoursPerShift() {
+        const inputEl = document.getElementById("hoursPerShift");
+        const val = parseFloat(inputEl ? inputEl.value : state.hoursPerShift);
+        if (!isNaN(val) && val > 0) {
+          state.hoursPerShift = val;
         }
-      } catch (_) {}
-    }
-
-    function persistState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (_) {}
-    }
-
-    let bannerTimer = null;
-    function showBanner(msg) {
-      const el = document.getElementById("statusBanner");
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.add("show");
-      clearTimeout(bannerTimer);
-      bannerTimer = setTimeout(() => {
-        el.classList.remove("show");
-      }, 3200);
-    }
-
-    let activeNoteDate = null;
-
-    function switchTab(tabName) {
-      document.getElementById("tab-schedule").classList.toggle("hidden", tabName !== "schedule");
-      document.getElementById("tab-inventory").classList.toggle("hidden", tabName !== "inventory");
-      document.getElementById("tab-venue").classList.toggle("hidden", tabName !== "venue");
-
-      document.getElementById("nav-schedule").classList.toggle("active", tabName === "schedule");
-      document.getElementById("nav-inventory").classList.toggle("active", tabName === "inventory");
-      document.getElementById("nav-venue").classList.toggle("active", tabName === "venue");
-
-      if (tabName === "inventory") renderInventory();
-      if (tabName === "venue") renderVenueTab();
-    }
-
-    function getHoursPerShift() {
-      const inputEl = document.getElementById("hoursPerShift");
-      const val = parseFloat(inputEl ? inputEl.value : state.hoursPerShift);
-      if (!isNaN(val) && val > 0) {
-        state.hoursPerShift = val;
-      }
-      return state.hoursPerShift || 10;
-    }
-
-    function getMonthPrefix(y = state.currentYear, m = state.currentMonth) {
-      return `${y}-${String(m).padStart(2, "0")}-`;
-    }
-
-    function countStats(empId) {
-      const prefix = getMonthPrefix();
-      const map = state.shifts[empId] || {};
-      let work = 0, off = 0;
-      for (const [dt, st] of Object.entries(map)) {
-        if (!dt.startsWith(prefix)) continue;
-        if (st === "work") work++;
-        if (st === "off") off++;
-      }
-      const hours = work * getHoursPerShift();
-      return { work, off, hours };
-    }
-
-    function renderVenueHeader() {
-      document.querySelectorAll(".venue-title").forEach(el => {
-        el.textContent = state.venueName || "Кавказький двір";
-      });
-    }
-
-    function renderTodayInShift() {
-      const now = new Date();
-      const isoToday = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-      const workingToday = state.employees.filter(e => (state.shifts[e.id] || {})[isoToday] === "work");
-
-      document.getElementById("todayLabel").textContent = `Сьогодні в зміні (${isoToday}):`;
-      document.getElementById("todayCount").textContent = `${workingToday.length} з ${state.employees.length}`;
-
-      const box = document.getElementById("todayChips");
-      box.innerHTML = "";
-      if (!workingToday.length) {
-        box.innerHTML = `<span class="chip-none">На сьогодні змін ще не позначено (клікніть по дню в календарі, щоб задати «Р»)</span>`;
-        return;
-      }
-      workingToday.forEach(emp => {
-        const span = document.createElement("span");
-        span.className = "chip-work";
-        span.textContent = `${emp.name} (${emp.role})`;
-        box.appendChild(span);
-      });
-    }
-
-    function renderEmployees() {
-      const ul = document.getElementById("employeeList");
-      ul.innerHTML = "";
-
-      if (!state.employees.length) {
-        ul.innerHTML = `<li class="emp-row"><span class="emp-role">Список порожній. Додайте першого співробітника вище.</span></li>`;
-        return;
+        return state.hoursPerShift || 10;
       }
 
-      state.employees.forEach((emp, idx) => {
-        const stats = countStats(emp.id);
-        const li = document.createElement("li");
-        li.className = "emp-row" + (emp.id === state.selectedEmpId ? " active" : "");
-        li.onclick = () => {
-          state.selectedEmpId = emp.id;
-          activeNoteDate = null;
-          persistState();
-          renderAll();
-        };
-
-        li.innerHTML = `
-          <div class="emp-info">
-            <div class="emp-num">${idx + 1}</div>
-            <div>
-              <div class="emp-name">${emp.name}</div>
-              <div class="emp-role">${emp.role}</div>
-            </div>
-          </div>
-          <div class="emp-stats">
-            <div>Р: ${stats.work} • В: ${stats.off}</div>
-            <div style="color: #86efac;">${stats.hours} год</div>
-          </div>
-          <button type="button" class="btn-del" title="Видалити" onclick="removeEmployee(event, ${emp.id})">✕</button>
-        `;
-        ul.appendChild(li);
-      });
-    }
-
-    function renderCalendar() {
-      document.getElementById("monthTitle").textContent = `${MONTHS_UK[state.currentMonth - 1]} ${state.currentYear}`;
-      const hoursInput = document.getElementById("hoursPerShift");
-      if (hoursInput) hoursInput.value = state.hoursPerShift;
-
-      const emp = state.employees.find(e => e.id === state.selectedEmpId);
-      document.getElementById("selectedEmpLabel").textContent = emp
-        ? `Графік: ${emp.name} (${emp.role})`
-        : "Оберіть співробітника";
-
-      if (emp) {
-        const st = countStats(emp.id);
-        document.getElementById("monthSummaryLabel").textContent = `Роб: ${st.work} (${st.hours} год) | Вих: ${st.off}`;
-      } else {
-        document.getElementById("monthSummaryLabel").textContent = "";
+      function getMonthPrefix(y, m) {
+        const yr = y || state.currentYear;
+        const mo = m || state.currentMonth;
+        return yr + "-" + String(mo).padStart(2, "0") + "-";
       }
 
-      const grid = document.getElementById("daysGrid");
-      grid.innerHTML = "";
-
-      const firstDay = new Date(state.currentYear, state.currentMonth - 1, 1);
-      const startOffset = (firstDay.getDay() + 6) % 7;
-      const daysInMonth = new Date(state.currentYear, state.currentMonth, 0).getDate();
-
-      for (let i = 0; i < startOffset; i++) {
-        const empty = document.createElement("div");
-        empty.className = "day-cell empty";
-        grid.appendChild(empty);
+      function countStats(empId) {
+        const prefix = getMonthPrefix();
+        const map = state.shifts[empId] || {};
+        let work = 0;
+        let off = 0;
+        Object.keys(map).forEach(function (dt) {
+          if (dt.indexOf(prefix) !== 0) return;
+          if (map[dt] === "work") work++;
+          if (map[dt] === "off") off++;
+        });
+        return { work: work, off: off, hours: work * getHoursPerShift() };
       }
 
-      const empShifts = (emp && state.shifts[emp.id]) ? state.shifts[emp.id] : {};
-      const empNotes = (emp && state.notes[emp.id]) ? state.notes[emp.id] : {};
-
-      if (!activeNoteDate || !activeNoteDate.startsWith(getMonthPrefix())) {
-        activeNoteDate = `${getMonthPrefix()}01`;
+      function renderVenueHeader() {
+        document.querySelectorAll(".venue-title").forEach(function (el) {
+          el.textContent = state.venueName || "Кавказький двір";
+        });
       }
-      document.getElementById("noteDayLabel").textContent = `Примітка (${activeNoteDate}):`;
-      document.getElementById("dayNoteInput").value = empNotes[activeNoteDate] || "";
 
-      for (let d = 1; d <= daysInMonth; d++) {
-        const dateStr = `${state.currentYear}-${String(state.currentMonth).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-        const status = empShifts[dateStr] || "none";
-        const noteText = empNotes[dateStr] || "";
+      function renderTodayInShift() {
+        const now = new Date();
+        const isoToday = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+        const workingToday = state.employees.filter(function (e) {
+          return (state.shifts[e.id] || {})[isoToday] === "work";
+        });
 
-        const cell = document.createElement("div");
-        cell.className = "day-cell" + (status !== "none" ? ` ${status}` : "");
-        cell.innerHTML = `<span>${d}</span>` + (noteText ? `<span class="day-note-dot">${noteText}</span>` : "");
-        cell.onclick = () => {
-          activeNoteDate = dateStr;
-          toggleDayStatus(dateStr);
-        };
-        grid.appendChild(cell);
+        document.getElementById("todayLabel").textContent = "Сьогодні в зміні (" + isoToday + "):";
+        document.getElementById("todayCount").textContent = workingToday.length + " з " + state.employees.length;
+
+        const box = document.getElementById("todayChips");
+        box.innerHTML = "";
+        if (!workingToday.length) {
+          box.innerHTML = '<span class="chip-none">На сьогодні змін ще не позначено (клікніть по дню в календарі, щоб задати «Р»)</span>';
+          return;
+        }
+        workingToday.forEach(function (emp) {
+          const span = document.createElement("span");
+          span.className = "chip-work";
+          span.textContent = emp.name + " (" + emp.role + ")";
+          box.appendChild(span);
+        });
       }
-    }
 
-    function renderMatrix() {
-      const table = document.getElementById("matrixTable");
-      const daysInMonth = new Date(state.currentYear, state.currentMonth, 0).getDate();
+      function renderEmployees() {
+        const ul = document.getElementById("employeeList");
+        ul.innerHTML = "";
 
-      let thead = `<thead><tr><th class="sticky-col">Співробітник</th><th>Год</th>`;
-      for (let d = 1; d <= daysInMonth; d++) {
-        thead += `<th>${d}</th>`;
+        if (!state.employees.length) {
+          ul.innerHTML = '<li class="emp-row"><span class="emp-role">Список порожній. Додайте першого співробітника вище.</span></li>';
+          return;
+        }
+
+        state.employees.forEach(function (emp, idx) {
+          const stats = countStats(emp.id);
+          const li = document.createElement("li");
+          li.className = "emp-row" + (emp.id === state.selectedEmpId ? " active" : "");
+
+          const infoDiv = document.createElement("div");
+          infoDiv.className = "emp-info";
+
+          const numDiv = document.createElement("div");
+          numDiv.className = "emp-num";
+          numDiv.textContent = String(idx + 1);
+
+          const textWrap = document.createElement("div");
+          const nameDiv = document.createElement("div");
+          nameDiv.className = "emp-name";
+          nameDiv.textContent = emp.name;
+
+          const roleDiv = document.createElement("div");
+          roleDiv.className = "emp-role";
+          roleDiv.textContent = emp.role;
+
+          textWrap.appendChild(nameDiv);
+          textWrap.appendChild(roleDiv);
+          infoDiv.appendChild(numDiv);
+          infoDiv.appendChild(textWrap);
+
+          const statsDiv = document.createElement("div");
+          statsDiv.className = "emp-stats";
+          statsDiv.innerHTML = "<div>Р: " + stats.work + " • В: " + stats.off + "</div><div style='color:#86efac;'>" + stats.hours + " год</div>";
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn-del";
+          delBtn.title = "Видалити";
+          delBtn.textContent = "✕";
+          delBtn.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            removeEmployee(emp.id);
+          });
+
+          li.addEventListener("click", function () {
+            state.selectedEmpId = emp.id;
+            activeNoteDate = null;
+            persistState();
+            renderAll();
+          });
+
+          li.appendChild(infoDiv);
+          li.appendChild(statsDiv);
+          li.appendChild(delBtn);
+          ul.appendChild(li);
+        });
       }
-      thead += `</tr></thead>`;
 
-      let tbody = `<tbody>`;
-      state.employees.forEach(emp => {
-        const st = countStats(emp.id);
-        const map = state.shifts[emp.id] || {};
-        tbody += `<tr><td class="sticky-col"><strong>${emp.name}</strong> <span style="color:var(--muted)">(${emp.role})</span></td><td>${st.hours}</td>`;
+      function renderCalendar() {
+        document.getElementById("monthTitle").textContent = MONTHS_UK[state.currentMonth - 1] + " " + state.currentYear;
+        const hoursInput = document.getElementById("hoursPerShift");
+        if (hoursInput) hoursInput.value = state.hoursPerShift;
+
+        const emp = state.employees.find(function (e) { return e.id === state.selectedEmpId; });
+        document.getElementById("selectedEmpLabel").textContent = emp
+          ? ("Графік: " + emp.name + " (" + emp.role + ")")
+          : "Оберіть співробітника";
+
+        if (emp) {
+          const st = countStats(emp.id);
+          document.getElementById("monthSummaryLabel").textContent = "Роб: " + st.work + " (" + st.hours + " год) | Вих: " + st.off;
+        } else {
+          document.getElementById("monthSummaryLabel").textContent = "";
+        }
+
+        const grid = document.getElementById("daysGrid");
+        grid.innerHTML = "";
+
+        const firstDay = new Date(state.currentYear, state.currentMonth - 1, 1);
+        const startOffset = (firstDay.getDay() + 6) % 7;
+        const daysInMonth = new Date(state.currentYear, state.currentMonth, 0).getDate();
+
+        for (let i = 0; i < startOffset; i++) {
+          const empty = document.createElement("div");
+          empty.className = "day-cell empty";
+          grid.appendChild(empty);
+        }
+
+        const empShifts = (emp && state.shifts[emp.id]) ? state.shifts[emp.id] : {};
+        const empNotes = (emp && state.notes[emp.id]) ? state.notes[emp.id] : {};
+
+        if (!activeNoteDate || activeNoteDate.indexOf(getMonthPrefix()) !== 0) {
+          activeNoteDate = getMonthPrefix() + "01";
+        }
+        document.getElementById("noteDayLabel").textContent = "Примітка (" + activeNoteDate + "):";
+        document.getElementById("dayNoteInput").value = empNotes[activeNoteDate] || "";
+
         for (let d = 1; d <= daysInMonth; d++) {
-          const dt = `${state.currentYear}-${String(state.currentMonth).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-          const val = map[dt] || "none";
-          if (val === "work") tbody += `<td class="m-work">Р</td>`;
-          else if (val === "off") tbody += `<td class="m-off">В</td>`;
-          else tbody += `<td>—</td>`;
-        }
-        tbody += `</tr>`;
-      });
-      tbody += `</tbody>`;
-      table.innerHTML = thead + tbody;
-    }
+          const dateStr = state.currentYear + "-" + String(state.currentMonth).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+          const status = empShifts[dateStr] || "none";
+          const noteText = empNotes[dateStr] || "";
 
-    function saveDayNote() {
-      if (!state.selectedEmpId || !activeNoteDate) {
-        showBanner("Спочатку оберіть співробітника.");
-        return;
-      }
-      const val = document.getElementById("dayNoteInput").value.trim();
-      state.notes[state.selectedEmpId] = state.notes[state.selectedEmpId] || {};
-      if (val) {
-        state.notes[state.selectedEmpId][activeNoteDate] = val;
-      } else {
-        delete state.notes[state.selectedEmpId][activeNoteDate];
-      }
-      persistState();
-      renderAll();
-      showBanner(`Примітку для ${activeNoteDate} збережено.`);
-    }
+          const cell = document.createElement("div");
+          cell.className = "day-cell" + (status !== "none" ? (" " + status) : "");
 
-    function applyTemplate(type) {
-      if (!state.selectedEmpId) {
-        showBanner("Спочатку оберіть співробітника.");
-        return;
-      }
-      const daysInMonth = new Date(state.currentYear, state.currentMonth, 0).getDate();
-      state.shifts[state.selectedEmpId] = state.shifts[state.selectedEmpId] || {};
+          const numSpan = document.createElement("span");
+          numSpan.textContent = String(d);
+          cell.appendChild(numSpan);
 
-      for (let d = 1; d <= daysInMonth; d++) {
-        const dt = `${state.currentYear}-${String(state.currentMonth).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-        if (type === "2/2") {
-          const cycle = (d - 1) % 4;
-          state.shifts[state.selectedEmpId][dt] = (cycle < 2) ? "work" : "off";
-        } else if (type === "5/2") {
-          const wd = (new Date(state.currentYear, state.currentMonth - 1, d).getDay() + 6) % 7;
-          state.shifts[state.selectedEmpId][dt] = (wd < 5) ? "work" : "off";
+          if (noteText) {
+            const noteSpan = document.createElement("span");
+            noteSpan.className = "day-note-dot";
+            noteSpan.textContent = noteText;
+            cell.appendChild(noteSpan);
+          }
+
+          cell.addEventListener("click", function () {
+            activeNoteDate = dateStr;
+            toggleDayStatus(dateStr);
+          });
+          grid.appendChild(cell);
         }
       }
-      persistState();
-      renderAll();
-      showBanner(`Застосовано шаблон ${type}.`);
-    }
 
-    function copyPrevMonth() {
-      if (!state.selectedEmpId) {
-        showBanner("Спочатку оберіть співробітника.");
-        return;
+      function renderMatrix() {
+        const table = document.getElementById("matrixTable");
+        const daysInMonth = new Date(state.currentYear, state.currentMonth, 0).getDate();
+
+        let thead = '<thead><tr><th class="sticky-col">Співробітник</th><th>Год</th>';
+        for (let d = 1; d <= daysInMonth; d++) {
+          thead += "<th>" + d + "</th>";
+        }
+        thead += "</tr></thead>";
+
+        let tbody = "<tbody>";
+        state.employees.forEach(function (emp) {
+          const st = countStats(emp.id);
+          const map = state.shifts[emp.id] || {};
+          tbody += '<tr><td class="sticky-col"><strong>' + emp.name + '</strong> <span style="color:var(--muted)">(' + emp.role + ")</span></td><td>" + st.hours + "</td>";
+          for (let d = 1; d <= daysInMonth; d++) {
+            const dt = state.currentYear + "-" + String(state.currentMonth).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+            const val = map[dt] || "none";
+            if (val === "work") tbody += '<td class="m-work">Р</td>';
+            else if (val === "off") tbody += '<td class="m-off">В</td>';
+            else tbody += "<td>—</td>";
+          }
+          tbody += "</tr>";
+        });
+        tbody += "</tbody>";
+        table.innerHTML = thead + tbody;
       }
-      let prevM = state.currentMonth - 1;
-      let prevY = state.currentYear;
-      if (prevM < 1) { prevM = 12; prevY--; }
 
-      const prevPrefix = getMonthPrefix(prevY, prevM);
-      const curPrefix = getMonthPrefix(state.currentYear, state.currentMonth);
-      const map = state.shifts[state.selectedEmpId] || {};
-      let copied = 0;
+      function addEmployee() {
+        const nameEl = document.getElementById("empNameInput");
+        const roleEl = document.getElementById("empRoleInput");
+        const name = (nameEl.value || "").trim();
+        const role = (roleEl.value || "").trim() || "Співробітник";
 
-      for (const [dt, st] of Object.entries(map)) {
-        if (dt.startsWith(prevPrefix)) {
-          const dayPart = dt.slice(prevPrefix.length);
-          const targetDt = curPrefix + dayPart;
-          const daysInCur = new Date(state.currentYear, state.currentMonth, 0).getDate();
-          if (parseInt(dayPart, 10) <= daysInCur) {
-            map[targetDt] = st;
-            copied++;
+        if (!name) {
+          showBanner("Введіть ім'я співробітника перед додаванням.");
+          nameEl.focus();
+          return;
+        }
+
+        const newId = Date.now();
+        state.employees.push({ id: newId, name: name, role: role });
+        state.shifts[newId] = {};
+        state.notes[newId] = {};
+        state.selectedEmpId = newId;
+        nameEl.value = "";
+        roleEl.value = "";
+        persistState();
+        renderAll();
+        showBanner("Додано: " + name + " (" + role + ").");
+
+        try {
+          fetch("/api/employees", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name: name, role: role })
+          }).catch(function () {});
+        } catch (e) {}
+      }
+
+      function removeEmployee(id) {
+        const removed = state.employees.find(function (e) { return e.id === id; });
+        state.employees = state.employees.filter(function (e) { return e.id !== id; });
+        delete state.shifts[id];
+        delete state.notes[id];
+        if (state.selectedEmpId === id) {
+          state.selectedEmpId = state.employees.length ? state.employees[0].id : null;
+        }
+        persistState();
+        renderAll();
+        showBanner(removed ? ("Видалено: " + removed.name + ".") : "Співробітника видалено.");
+
+        try {
+          fetch("/api/employees/" + id, { method: "DELETE" }).catch(function () {});
+        } catch (e) {}
+      }
+
+      function toggleDayStatus(dateStr) {
+        if (!state.selectedEmpId) {
+          showBanner("Спочатку додайте або оберіть співробітника.");
+          return;
+        }
+        state.shifts[state.selectedEmpId] = state.shifts[state.selectedEmpId] || {};
+        const cur = state.shifts[state.selectedEmpId][dateStr] || "none";
+        const next = cur === "none" ? "work" : (cur === "work" ? "off" : "none");
+        state.shifts[state.selectedEmpId][dateStr] = next;
+        persistState();
+        renderAll();
+
+        try {
+          fetch("/api/shifts", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ employee_id: state.selectedEmpId, shift_date: dateStr, status: next })
+          }).catch(function () {});
+        } catch (e) {}
+      }
+
+      function saveDayNote() {
+        if (!state.selectedEmpId || !activeNoteDate) {
+          showBanner("Спочатку оберіть співробітника.");
+          return;
+        }
+        const val = (document.getElementById("dayNoteInput").value || "").trim();
+        state.notes[state.selectedEmpId] = state.notes[state.selectedEmpId] || {};
+        if (val) {
+          state.notes[state.selectedEmpId][activeNoteDate] = val;
+        } else {
+          delete state.notes[state.selectedEmpId][activeNoteDate];
+        }
+        persistState();
+        renderAll();
+        showBanner("Примітку для " + activeNoteDate + " збережено.");
+      }
+
+      function applyTemplate(type) {
+        if (!state.selectedEmpId) {
+          showBanner("Спочатку оберіть співробітника.");
+          return;
+        }
+        const daysInMonth = new Date(state.currentYear, state.currentMonth, 0).getDate();
+        state.shifts[state.selectedEmpId] = state.shifts[state.selectedEmpId] || {};
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dt = state.currentYear + "-" + String(state.currentMonth).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+          if (type === "2/2") {
+            const cycle = (d - 1) % 4;
+            state.shifts[state.selectedEmpId][dt] = (cycle < 2) ? "work" : "off";
+          } else if (type === "5/2") {
+            const wd = (new Date(state.currentYear, state.currentMonth - 1, d).getDay() + 6) % 7;
+            state.shifts[state.selectedEmpId][dt] = (wd < 5) ? "work" : "off";
           }
         }
-      }
-      persistState();
-      renderAll();
-      showBanner(copied ? `Скопійовано днів: ${copied}.` : "За попередній місяць ще немає збережених змін.");
-    }
-
-    function clearMonthShifts() {
-      if (!state.selectedEmpId) {
-        showBanner("Спочатку оберіть співробітника.");
-        return;
-      }
-      const prefix = getMonthPrefix();
-      const map = state.shifts[state.selectedEmpId] || {};
-      Object.keys(map).forEach(dt => {
-        if (dt.startsWith(prefix)) delete map[dt];
-      });
-      persistState();
-      renderAll();
-      showBanner("Графік за обраний місяць очищено.");
-    }
-
-    async function toggleDayStatus(dateStr) {
-      if (!state.selectedEmpId) {
-        showBanner("Спочатку додайте або оберіть співробітника.");
-        return;
-      }
-      state.shifts[state.selectedEmpId] = state.shifts[state.selectedEmpId] || {};
-      const cur = state.shifts[state.selectedEmpId][dateStr] || "none";
-      const next = cur === "none" ? "work" : (cur === "work" ? "off" : "none");
-      state.shifts[state.selectedEmpId][dateStr] = next;
-      persistState();
-      renderAll();
-
-      try {
-        await fetch("/api/shifts", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ employee_id: state.selectedEmpId, shift_date: dateStr, status: next })
-        });
-      } catch (_) {}
-    }
-
-    async function addEmployee() {
-      const nameEl = document.getElementById("empNameInput");
-      const roleEl = document.getElementById("empRoleInput");
-      const name = (nameEl.value || "").trim();
-      const role = (roleEl.value || "").trim() || "Співробітник";
-
-      if (!name) {
-        showBanner("Введіть ім'я співробітника перед додаванням.");
-        nameEl.focus();
-        return;
-      }
-
-      let newId = Date.now();
-      try {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 1200);
-        const res = await fetch("/api/employees", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name, role }),
-          signal: controller.signal
-        });
-        clearTimeout(timer);
-        if (res.ok) {
-          const data = await res.json();
-          if (data && data.id) newId = data.id;
-        }
-      } catch (_) {}
-
-      state.employees.push({ id: newId, name, role });
-      state.shifts[newId] = {};
-      state.notes[newId] = {};
-      state.selectedEmpId = newId;
-      nameEl.value = "";
-      roleEl.value = "";
-      persistState();
-      renderAll();
-      showBanner(`Додано: ${name} (${role}).`);
-    }
-
-    async function removeEmployee(event, id) {
-      event.stopPropagation();
-      const removed = state.employees.find(e => e.id === id);
-      state.employees = state.employees.filter(e => e.id !== id);
-      delete state.shifts[id];
-      delete state.notes[id];
-      if (state.selectedEmpId === id) {
-        state.selectedEmpId = state.employees.length ? state.employees[0].id : null;
-      }
-      persistState();
-      renderAll();
-      showBanner(removed ? `Видалено: ${removed.name}.` : "Співробітника видалено.");
-
-      try {
-        await fetch(`/api/employees/${id}`, { method: "DELETE" });
-      } catch (_) {}
-    }
-
-    function changeMonth(delta) {
-      state.currentMonth += delta;
-      if (state.currentMonth < 1) {
-        state.currentMonth = 12;
-        state.currentYear--;
-      } else if (state.currentMonth > 12) {
-        state.currentMonth = 1;
-        state.currentYear++;
-      }
-      persistState();
-      renderAll();
-    }
-
-    function setViewMode(mode) {
-      state.viewMode = mode;
-      document.getElementById("btnViewSingle").classList.toggle("active-pill", mode === "single");
-      document.getElementById("btnViewMatrix").classList.toggle("active-pill", mode === "matrix");
-      document.getElementById("singleView").classList.toggle("hidden", mode !== "single");
-      document.getElementById("matrixView").classList.toggle("hidden", mode !== "matrix");
-      persistState();
-      if (mode === "matrix") renderMatrix();
-    }
-
-    function toggleLandscape() {
-      state.landscapeMode = !state.landscapeMode;
-      document.body.classList.toggle("landscape-print", state.landscapeMode);
-      document.getElementById("btnLandscape").textContent =
-        `↔ Альбомний друк: ${state.landscapeMode ? "УВІМК" : "ВИМК"}`;
-      persistState();
-      showBanner(state.landscapeMode ? "Увімкнено альбомну орієнтацію для друку." : "Увімкнено книжкову орієнтацію для друку.");
-    }
-
-    async function copyScheduleText() {
-      const monthLabel = `${MONTHS_UK[state.currentMonth - 1]} ${state.currentYear}`;
-      let lines = [`📅 Графік — ${state.venueName} (${monthLabel})`];
-      state.employees.forEach(emp => {
-        const st = countStats(emp.id);
-        lines.push(`• ${emp.name} (${emp.role}): Роб ${st.work} дн / ${st.hours} год, Вих ${st.off} дн`);
-      });
-      const text = lines.join("
-");
-      try {
-        await navigator.clipboard.writeText(text);
-        showBanner("Зведений графік скопійовано в буфер обміну!");
-      } catch (_) {
-        showBanner("Не вдалося скопіювати автоматично — текст показано нижче.");
-      }
-    }
-
-    function printSchedule() {
-      const emp = state.employees.find(e => e.id === state.selectedEmpId);
-      const nowStr = new Date().toLocaleDateString("uk-UA");
-      document.getElementById("printMeta").textContent =
-        `${state.venueName} • ${MONTHS_UK[state.currentMonth - 1]} ${state.currentYear} • Друк: ${nowStr}` +
-        (state.viewMode === "matrix" ? " • Зведена таблиця команди" : (emp ? ` • ${emp.name} (${emp.role})` : ""));
-
-      try {
-        window.print();
-      } catch (e) {
-        showBanner("Відкрийте сторінку в браузері та оберіть «Друк» у меню.");
-      }
-    }
-
-    function downloadExcel() {
-      const daysInMonth = new Date(state.currentYear, state.currentMonth, 0).getDate();
-      const rows = [["Співробітник", "Посада", "Робочих днів", "Вихідних", "Годин"]];
-      state.employees.forEach(emp => {
-        const st = countStats(emp.id);
-        rows.push([emp.name, emp.role, st.work, st.off, st.hours]);
-      });
-      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(";")).join("
-");
-      const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `grafik_${state.currentYear}_${String(state.currentMonth).padStart(2, "0")}_${daysInMonth}d.csv`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showBanner("Файл графіка (Excel/CSV) завантажено!");
-    }
-
-    function renderInventory() {
-      const ul = document.getElementById("inventoryList");
-      ul.innerHTML = "";
-      state.inventory.forEach((item, i) => {
-        const li = document.createElement("li");
-        li.className = "emp-row";
-        li.innerHTML = `
-          <div class="emp-info">
-            <div class="emp-num">${i + 1}</div>
-            <div>
-              <div class="emp-name">${item.name}</div>
-              <div class="emp-role">Залишок: ${item.qty}</div>
-            </div>
-          </div>
-          <button type="button" class="btn-del" onclick="removeInventoryItem(${item.id})">✕</button>
-        `;
-        ul.appendChild(li);
-      });
-    }
-
-    function addInventoryItem() {
-      const nameEl = document.getElementById("invItemName");
-      const qtyEl = document.getElementById("invItemQty");
-      const name = (nameEl.value || "").trim();
-      const qty = (qtyEl.value || "").trim() || "—";
-      if (!name) {
-        showBanner("Введіть назву позиції для переобліку.");
-        return;
-      }
-      state.inventory.push({ id: Date.now(), name, qty });
-      nameEl.value = "";
-      qtyEl.value = "";
-      persistState();
-      renderInventory();
-      showBanner(`Додано позицію: ${name}.`);
-    }
-
-    function removeInventoryItem(id) {
-      state.inventory = state.inventory.filter(x => x.id !== id);
-      persistState();
-      renderInventory();
-    }
-
-    function renderVenueTab() {
-      document.getElementById("venueNameInput").value = state.venueName;
-      const box = document.getElementById("zonesList");
-      box.innerHTML = "";
-      state.zones.forEach(z => {
-        const span = document.createElement("span");
-        span.className = "zone-pill";
-        span.textContent = z;
-        box.appendChild(span);
-      });
-    }
-
-    function saveVenueName() {
-      const val = (document.getElementById("venueNameInput").value || "").trim();
-      if (!val) return;
-      state.venueName = val;
-      persistState();
-      renderVenueHeader();
-      showBanner("Назву закладу збережено.");
-    }
-
-    function addZone() {
-      const el = document.getElementById("newZoneInput");
-      const val = (el.value || "").trim();
-      if (!val) return;
-      if (!state.zones.includes(val)) {
-        state.zones.push(val);
         persistState();
-        renderVenueTab();
-        showBanner(`Додано зону: ${val}.`);
+        renderAll();
+        showBanner("Застосовано шаблон " + type + ".");
       }
-      el.value = "";
-    }
 
-    function renderAll() {
-      renderVenueHeader();
-      renderTodayInShift();
-      renderEmployees();
-      renderCalendar();
-      if (state.viewMode === "matrix") renderMatrix();
-    }
+      function copyPrevMonth() {
+        if (!state.selectedEmpId) {
+          showBanner("Спочатку оберіть співробітника.");
+          return;
+        }
+        let prevM = state.currentMonth - 1;
+        let prevY = state.currentYear;
+        if (prevM < 1) { prevM = 12; prevY--; }
 
-    loadSavedState();
-    setViewMode(state.viewMode || "single");
-    document.body.classList.toggle("landscape-print", !!state.landscapeMode);
-    document.getElementById("btnLandscape").textContent =
-      `↔ Альбомний друк: ${state.landscapeMode ? "УВІМК" : "ВИМК"}`;
-    renderAll();
+        const prevPrefix = getMonthPrefix(prevY, prevM);
+        const curPrefix = getMonthPrefix(state.currentYear, state.currentMonth);
+        const map = state.shifts[state.selectedEmpId] || {};
+        let copied = 0;
+
+        Object.keys(map).forEach(function (dt) {
+          if (dt.indexOf(prevPrefix) === 0) {
+            const dayPart = dt.slice(prevPrefix.length);
+            const targetDt = curPrefix + dayPart;
+            const daysInCur = new Date(state.currentYear, state.currentMonth, 0).getDate();
+            if (parseInt(dayPart, 10) <= daysInCur) {
+              map[targetDt] = map[dt];
+              copied++;
+            }
+          }
+        });
+        persistState();
+        renderAll();
+        showBanner(copied ? ("Скопійовано днів: " + copied + ".") : "За попередній місяць ще немає збережених змін.");
+      }
+
+      function clearMonthShifts() {
+        if (!state.selectedEmpId) {
+          showBanner("Спочатку оберіть співробітника.");
+          return;
+        }
+        const prefix = getMonthPrefix();
+        const map = state.shifts[state.selectedEmpId] || {};
+        Object.keys(map).forEach(function (dt) {
+          if (dt.indexOf(prefix) === 0) delete map[dt];
+        });
+        persistState();
+        renderAll();
+        showBanner("Графік за обраний місяць очищено.");
+      }
+
+      function changeMonth(delta) {
+        state.currentMonth += delta;
+        if (state.currentMonth < 1) {
+          state.currentMonth = 12;
+          state.currentYear--;
+        } else if (state.currentMonth > 12) {
+          state.currentMonth = 1;
+          state.currentYear++;
+        }
+        persistState();
+        renderAll();
+      }
+
+      function setViewMode(mode) {
+        state.viewMode = mode;
+        document.getElementById("btnViewSingle").classList.toggle("active-pill", mode === "single");
+        document.getElementById("btnViewMatrix").classList.toggle("active-pill", mode === "matrix");
+        document.getElementById("singleView").classList.toggle("hidden", mode !== "single");
+        document.getElementById("matrixView").classList.toggle("hidden", mode !== "matrix");
+        persistState();
+        if (mode === "matrix") renderMatrix();
+      }
+
+      function toggleLandscape() {
+        state.landscapeMode = !state.landscapeMode;
+        document.body.classList.toggle("landscape-print", state.landscapeMode);
+        document.getElementById("btnLandscape").textContent =
+          "↔ Альбомний друк: " + (state.landscapeMode ? "УВІМК" : "ВИМК");
+        persistState();
+        showBanner(state.landscapeMode ? "Увімкнено альбомну орієнтацію для друку." : "Увімкнено книжкову орієнтацію для друку.");
+      }
+
+      function copyScheduleText() {
+        const monthLabel = MONTHS_UK[state.currentMonth - 1] + " " + state.currentYear;
+        const lines = ["📅 Графік — " + state.venueName + " (" + monthLabel + ")"];
+        state.employees.forEach(function (emp) {
+          const st = countStats(emp.id);
+          lines.push("• " + emp.name + " (" + emp.role + "): Роб " + st.work + " дн / " + st.hours + " год, Вих " + st.off + " дн");
+        });
+        const text = lines.join(String.fromCharCode(10));
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showBanner("Зведений графік скопійовано в буфер обміну!");
+          }).catch(function () {
+            showBanner("Скопійовано у зведення.");
+          });
+        } else {
+          showBanner("Скопійовано у зведення.");
+        }
+      }
+
+      function printSchedule() {
+        const emp = state.employees.find(function (e) { return e.id === state.selectedEmpId; });
+        const nowStr = new Date().toLocaleDateString("uk-UA");
+        document.getElementById("printMeta").textContent =
+          state.venueName + " • " + MONTHS_UK[state.currentMonth - 1] + " " + state.currentYear + " • Друк: " + nowStr +
+          (state.viewMode === "matrix" ? " • Зведена таблиця команди" : (emp ? (" • " + emp.name + " (" + emp.role + ")") : ""));
+        try {
+          window.print();
+        } catch (e) {
+          showBanner("Відкрийте сторінку в браузері та оберіть «Друк» у меню.");
+        }
+      }
+
+      function downloadExcel() {
+        const daysInMonth = new Date(state.currentYear, state.currentMonth, 0).getDate();
+        const rows = [["Співробітник", "Посада", "Робочих днів", "Вихідних", "Годин"]];
+        state.employees.forEach(function (emp) {
+          const st = countStats(emp.id);
+          rows.push([emp.name, emp.role, st.work, st.off, st.hours]);
+        });
+        const nl = String.fromCharCode(10);
+        const csv = rows.map(function (r) {
+          return r.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(";");
+        }).join(nl);
+        const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "grafik_" + state.currentYear + "_" + String(state.currentMonth).padStart(2, "0") + "_" + daysInMonth + "d.csv";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showBanner("Файл графіка (Excel/CSV) завантажено!");
+      }
+
+      function renderInventory() {
+        const ul = document.getElementById("inventoryList");
+        ul.innerHTML = "";
+        state.inventory.forEach(function (item, i) {
+          const li = document.createElement("li");
+          li.className = "emp-row";
+
+          const infoDiv = document.createElement("div");
+          infoDiv.className = "emp-info";
+          infoDiv.innerHTML = '<div class="emp-num">' + (i + 1) + '</div><div><div class="emp-name">' + item.name + '</div><div class="emp-role">Залишок: ' + item.qty + "</div></div>";
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn-del";
+          delBtn.textContent = "✕";
+          delBtn.addEventListener("click", function () {
+            state.inventory = state.inventory.filter(function (x) { return x.id !== item.id; });
+            persistState();
+            renderInventory();
+          });
+
+          li.appendChild(infoDiv);
+          li.appendChild(delBtn);
+          ul.appendChild(li);
+        });
+      }
+
+      function addInventoryItem() {
+        const nameEl = document.getElementById("invItemName");
+        const qtyEl = document.getElementById("invItemQty");
+        const name = (nameEl.value || "").trim();
+        const qty = (qtyEl.value || "").trim() || "—";
+        if (!name) {
+          showBanner("Введіть назву позиції для переобліку.");
+          return;
+        }
+        state.inventory.push({ id: Date.now(), name: name, qty: qty });
+        nameEl.value = "";
+        qtyEl.value = "";
+        persistState();
+        renderInventory();
+        showBanner("Додано позицію: " + name + ".");
+      }
+
+      function renderVenueTab() {
+        document.getElementById("venueNameInput").value = state.venueName;
+        const box = document.getElementById("zonesList");
+        box.innerHTML = "";
+        state.zones.forEach(function (z) {
+          const span = document.createElement("span");
+          span.className = "zone-pill";
+          span.textContent = z;
+          box.appendChild(span);
+        });
+      }
+
+      function saveVenueName() {
+        const val = (document.getElementById("venueNameInput").value || "").trim();
+        if (!val) return;
+        state.venueName = val;
+        persistState();
+        renderVenueHeader();
+        showBanner("Назву закладу збережено.");
+      }
+
+      function addZone() {
+        const el = document.getElementById("newZoneInput");
+        const val = (el.value || "").trim();
+        if (!val) return;
+        if (state.zones.indexOf(val) === -1) {
+          state.zones.push(val);
+          persistState();
+          renderVenueTab();
+          showBanner("Додано зону: " + val + ".");
+        }
+        el.value = "";
+      }
+
+      function renderAll() {
+        renderVenueHeader();
+        renderTodayInShift();
+        renderEmployees();
+        renderCalendar();
+        if (state.viewMode === "matrix") renderMatrix();
+      }
+
+      // Прив'язка всіх кнопок через addEventListener
+      document.getElementById("btnAddEmp").addEventListener("click", addEmployee);
+      document.getElementById("empNameInput").addEventListener("keydown", function (e) { if (e.key === "Enter") addEmployee(); });
+      document.getElementById("empRoleInput").addEventListener("keydown", function (e) { if (e.key === "Enter") addEmployee(); });
+
+      document.getElementById("btnCopy").addEventListener("click", copyScheduleText);
+      document.getElementById("btnPrint").addEventListener("click", printSchedule);
+      document.getElementById("btnExcel").addEventListener("click", downloadExcel);
+
+      document.getElementById("btnViewSingle").addEventListener("click", function () { setViewMode("single"); });
+      document.getElementById("btnViewMatrix").addEventListener("click", function () { setViewMode("matrix"); });
+      document.getElementById("btnLandscape").addEventListener("click", toggleLandscape);
+
+      document.getElementById("btnTpl22").addEventListener("click", function () { applyTemplate("2/2"); });
+      document.getElementById("btnTpl52").addEventListener("click", function () { applyTemplate("5/2"); });
+      document.getElementById("btnCopyPrev").addEventListener("click", copyPrevMonth);
+      document.getElementById("btnClearMonth").addEventListener("click", clearMonthShifts);
+      document.getElementById("hoursPerShift").addEventListener("change", function () { persistState(); renderAll(); });
+
+      document.getElementById("btnPrevMonth").addEventListener("click", function () { changeMonth(-1); });
+      document.getElementById("btnNextMonth").addEventListener("click", function () { changeMonth(1); });
+      document.getElementById("btnSaveNote").addEventListener("click", saveDayNote);
+
+      document.getElementById("nav-inventory").addEventListener("click", function () { switchTab("inventory"); });
+      document.getElementById("nav-schedule").addEventListener("click", function () { switchTab("schedule"); });
+      document.getElementById("nav-venue").addEventListener("click", function () { switchTab("venue"); });
+
+      document.getElementById("btnBackFromInv").addEventListener("click", function () { switchTab("schedule"); });
+      document.getElementById("btnBackFromVenue").addEventListener("click", function () { switchTab("schedule"); });
+      document.getElementById("btnAddInv").addEventListener("click", addInventoryItem);
+      document.getElementById("btnSaveVenue").addEventListener("click", saveVenueName);
+      document.getElementById("btnAddZone").addEventListener("click", addZone);
+
+      loadSavedState();
+      setViewMode(state.viewMode || "single");
+      document.body.classList.toggle("landscape-print", !!state.landscapeMode);
+      document.getElementById("btnLandscape").textContent =
+        "↔ Альбомний друк: " + (state.landscapeMode ? "УВІМК" : "ВИМК");
+      renderAll();
+    })();
   </script>
 </body>
 </html>
