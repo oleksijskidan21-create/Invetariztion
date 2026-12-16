@@ -318,7 +318,7 @@ async def handle_voice_inventory(message: types.Message) -> None:
     buf = BytesIO()
     await bot.download(file_obj, destination=buf)
 
-        transcript, recognized = await analyze_voice_inventory(buf.getvalue())
+    transcript, recognized = await analyze_voice_inventory(buf.getvalue())
     if not recognized:
         await status_msg.edit_text(
             "⚠️ Не вдалося розпізнати товари та цифри. Перевірте ключі <code>GROQ_API_KEY</code> / <code>GEMINI_API_KEY</code> "
