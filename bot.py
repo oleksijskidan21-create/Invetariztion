@@ -1,150 +1,129 @@
+import asyncio
+import logging
 import os
-from io import BytesIO
 from aiogram import Bot, Dispatcher, F, types
-from aiogram.client.default import DefaultBotProperties
-from aiogram.enums import ParseMode
-from aiogram.filters import Command, CommandObject
-from aiogram.types import (
-    BufferedInputFile,
-    InlineKeyboardButton,
-    InlineKeyboardMarkup,
-    KeyboardButton,
-    ReplyKeyboardMarkup,
-    WebAppInfo,
-)
+from aiogram.filters import Command
+from aiogram.fsm.context import FSMContext
+from aiogram.fsm.state import State, StatesGroup
+from aiogram.fsm.storage.memory import MemoryStorage
+from aiogram.utils.keyboard import InlineKeyboardBuilder
+from dotenv import load_dotenv
+import yt_dlp
 
-from database import bulk_upsert_products, get_workspace_state, join_restaurant_by_code, seed_demo_restaurant
-from excel_export import build_import_template_xlsx, build_inventory_xlsx, parse_uploaded_catalog
+load_dotenv()
+TOKEN = os.getenv("BOT_TOKEN")
 
-BOT_TOKEN = os.getenv("BOT_TOKEN", "")
-WEBAPP_URL = os.getenv("WEBAPP_URL", "https://example.com")
-
-bot = Bot(token=BOT_TOKEN, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
-dp = Dispatcher()
+logging.basicConfig(level=logging.INFO)
+bot = Bot(token=TOKEN)
+dp = Dispatcher(storage=MemoryStorage())
 
 
-def main_kb() -> ReplyKeyboardMarkup:
-    return ReplyKeyboardMarkup(
-        keyboard=[
-            [KeyboardButton(text="📋 Відкрити інвентаризацію", web_app=WebAppInfo(url=WEBAPP_URL))],
-            [KeyboardButton(text="📊 Звіт за поточний переоблік"), KeyboardButton(text="📥 Завантажити Excel")],
-            [KeyboardButton(text="📤 Імпорт каталогу (Excel)"), KeyboardButton(text="👥 Код для персоналу")],
+class DownloadStates(StatesGroup):
+    waiting_for_format = State()
+
+
+def download_video(url: str) -> str:
+    ydl_opts = {
+        "format": "best[filesize<50M]/best",
+        "outtmpl": "downloads/%(id)s.%(ext)s",
+        "cookiefile": "cookies.txt" if os.path.exists("cookies.txt") else None,
+        "noplaylist": True,
+    }
+    with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+        info = ydl.extract_info(url, download=True)
+        return ydl.prepare_filename(info)
+
+
+def download_audio(url: str) -> str:
+    ydl_opts = {
+        "format": "bestaudio/best",
+        "outtmpl": "downloads/%(id)s.%(ext)s",
+        "postprocessors": [
+            {
+                "key": "FFmpegExtractAudio",
+                "preferredcodec": "mp3",
+                "preferredquality": "192",
+            }
         ],
-        resize_keyboard=True,
-    )
+        "cookiefile": "cookies.txt" if os.path.exists("cookies.txt") else None,
+        "noplaylist": True,
+    }
+    with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+        info = ydl.extract_info(url, download=True)
+        filename = ydl.prepare_filename(info)
+        base, _ = os.path.splitext(filename)
+        return base + ".mp3"
 
 
 @dp.message(Command("start"))
-async def cmd_start(message: types.Message, command: CommandObject):
-    user_id = message.from_user.id
-    full_name = message.from_user.full_name
-
-    if command.args:
-        rest = await join_restaurant_by_code(user_id, full_name, command.args)
-        if rest:
-            await message.answer(
-                f"✅ Ви приєдналися до закладу <b>{rest['name']}</b> як працівник!\n"
-                "Натискайте кнопку нижче, щоб почати переоблік.",
-                reply_markup=main_kb(),
-            )
-            return
-
-    await seed_demo_restaurant(user_id, full_name)
+async def start_handler(message: types.Message, state: FSMContext):
+    await state.clear()
     await message.answer(
-        "👋 <b>Вітаю у системі ресторанної інвентаризації!</b>\n\n"
-        "• Проводьте сліпий переоблік по зонах (Кухня, Бар, Склад)\n"
-        "• Налаштовуйте щоденні, тижневі та місячні графіки\n"
-        "• Імпортуйте прайси та вивантажуйте Excel-акт в 1 клік\n\n"
-        "Натисніть <b>«📋 Відкрити інвентаризацію»</b>, щоб відкрити Mini App:",
-        reply_markup=main_kb(),
+        "Привіт! Надішли посилання на відео з будь-якого сайту, і я запропоную завантажити відео або відокремити аудіо (MP3)."
     )
 
 
-@dp.message(F.text == "📤 Імпорт каталогу (Excel)")
-async def msg_import_guide(message: types.Message):
-    buf = build_import_template_xlsx()
-    doc = BufferedInputFile(buf.read(), filename="Shablon_Katalog_RestoStock.xlsx")
-    await message.answer_document(
-        doc,
-        caption=(
-            "📤 <b>Масовий імпорт товарів та залишків</b>\n\n"
-            "1. Завантажте цей шаблон або вивантажте список залишків із вашої POS-системи (Poster / iiko / 1C).\n"
-            "2. Надішліть файл <b>.xlsx</b> або <b>.csv</b> прямо сюди в чат (або завантажте у вкладці <i>«Каталог»</i> всередині Mini App).\n\n"
-            "Система автоматично оновить ціни й облікові норми для наявних позицій і додасть нові!"
-        ),
-    )
-
-
-@dp.message(F.document)
-async def handle_excel_upload(message: types.Message):
-    doc = message.document
-    fname = doc.file_name or ""
-    if not (fname.lower().endswith(".xlsx") or fname.lower().endswith(".csv")):
-        await message.answer("⚠️ Будь ласка, надішліть файл у форматі <b>.xlsx</b> або <b>.csv</b>.")
+@dp.message()
+async def handle_url(message: types.Message, state: FSMContext):
+    url = (message.text or "").strip()
+    if not url.startswith("http"):
+        await message.answer("Надішли коректне посилання, що починається з http:// або https://.")
         return
 
-    wait_msg = await message.answer("⏳ Обробляю файл каталогу...")
-    buf = BytesIO()
-    await bot.download(doc, destination=buf)
-    rows = parse_uploaded_catalog(fname, buf.getvalue())
+    await state.update_data(video_url=url)
+    await state.set_state(DownloadStates.waiting_for_format)
 
-    if not rows:
-        await wait_msg.edit_text("❌ Не вдалося знайти позиції у файлі. Перевірте, чи є колонка з назвою товару.")
+    builder = InlineKeyboardBuilder()
+    builder.button(text="Завантажити відео", callback_data="dl_video")
+    builder.button(text="Відокремити аудіо (MP3)", callback_data="dl_audio")
+    builder.adjust(1)
+
+    await message.answer(
+        "Посилання збережено. Обери дію:",
+        reply_markup=builder.as_markup(),
+    )
+
+
+@dp.callback_query(DownloadStates.waiting_for_format, F.data.in_(["dl_video", "dl_audio"]))
+async def process_download(callback: types.CallbackQuery, state: FSMContext):
+    data = await state.get_data()
+    url = data.get("video_url")
+
+    if not url:
+        await callback.message.edit_text("Посилання не знайдено. Надішли його ще раз.")
+        await state.clear()
         return
 
-    res = await bulk_upsert_products(message.from_user.id, message.from_user.full_name, rows, replace_mode=False)
-    kb = InlineKeyboardMarkup(
-        inline_keyboard=[[InlineKeyboardButton(text="📱 Перевірити в Mini App", web_app=WebAppInfo(url=WEBAPP_URL))]]
-    )
-    await wait_msg.edit_text(
-        f"✅ <b>Імпорт завершено!</b>\n\n"
-        f"🆕 Додано нових позицій: <b>{res['added']}</b>\n"
-        f"🔄 Оновлено існуючих: <b>{res['updated']}</b>",
-        reply_markup=kb,
+    is_audio = callback.data == "dl_audio"
+    await callback.message.edit_text(
+        "Конвертую та завантажую аудіо..." if is_audio else "Завантажую відео..."
     )
 
+    try:
+        os.makedirs("downloads", exist_ok=True)
+        if is_audio:
+            filename = await asyncio.to_thread(download_audio, url)
+            await callback.message.answer_audio(types.FSInputFile(filename))
+        else:
+            filename = await asyncio.to_thread(download_video, url)
+            await callback.message.answer_video(types.FSInputFile(filename))
 
-@dp.message(F.text == "📊 Звіт за поточний переоблік")
-async def msg_report(message: types.Message):
-    state = await get_workspace_state(message.from_user.id, message.from_user.full_name)
-    counted = [x for x in state["items"] if x["actual_qty"] is not None]
-    shortages = [x for x in counted if x["diff_qty"] < -0.001]
+        if os.path.exists(filename):
+            os.remove(filename)
 
-    lines = [
-        f"🏪 <b>{state['restaurant']['name']}</b>",
-        f"📌 Сесія: <b>{state['session']['title']}</b>",
-        f"📦 Пораховано позицій: <b>{len(counted)} з {len(state['items'])}</b>",
-        f"💰 Загальний баланс різниці: <b>{state['total_diff_uah']:+.2f} грн</b>\n",
-    ]
-    if shortages:
-        lines.append("🔴 <b>Найбільші нестачі:</b>")
-        for s in shortages[:5]:
-            lines.append(f"• {s['name']}: {s['diff_qty']:+.2f} {s['unit']} ({s['diff_uah']:+.0f} грн)")
-    else:
-        lines.append("✅ Нестач серед порахованих позицій не виявлено.")
-
-    kb = InlineKeyboardMarkup(
-        inline_keyboard=[[InlineKeyboardButton(text="📱 Відкрити в Mini App", web_app=WebAppInfo(url=WEBAPP_URL))]]
-    )
-    await message.answer("\n".join(lines), reply_markup=kb)
+        await callback.message.delete()
+    except Exception as e:
+        logging.error(f"Помилка завантаження: {e}")
+        await callback.message.edit_text(
+            "Не вдалося скачати файл. Перевір посилання або спробуй інше."
+        )
+    finally:
+        await state.clear()
 
 
-@dp.message(F.text == "📥 Завантажити Excel")
-async def msg_excel(message: types.Message):
-    state = await get_workspace_state(message.from_user.id, message.from_user.full_name)
-    buf = build_inventory_xlsx(state)
-    doc = BufferedInputFile(buf.read(), filename="Inventory_Report.xlsx")
-    await message.answer_document(doc, caption="📄 Готовий акт інвентаризації з формулами звірки.")
+async def main():
+    await dp.start_polling(bot)
 
 
-@dp.message(F.text == "👥 Код для персоналу")
-async def msg_invite(message: types.Message):
-    state = await get_workspace_state(message.from_user.id, message.from_user.full_name)
-    code = state["restaurant"]["invite_code"]
-    me = await bot.get_me()
-    link = f"https://t.me/{me.username}?start={code}"
-    await message.answer(
-        f"🔑 <b>Код закладу:</b> <code>{code}</code>\n\n"
-        f"Надішліть це посилання кухарю або бармену, щоб вони підключилися до вашого складу в режимі сліпого переобліку:\n"
-        f"{link}"
-    )
+if __name__ == "__main__":
+    asyncio.run(main())
