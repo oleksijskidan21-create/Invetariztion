@@ -934,7 +934,10 @@
    </div>
 
    <div class="auth-box" id="savedVenuesBox">
-    <div class="section-title" style="margin-bottom:8px;">🗂 Збережені заклади на цьому пристрої</div>
+    <div class="section-head" style="margin-bottom:8px;">
+     <div class="section-title">🗂 Збережені заклади на цьому пристрої</div>
+     <button type="button" id="btnWipeAllVenuesAuth" class="btn-secondary" style="padding:5px 8px; font-size:11px; color:#fca5a5; border-color:rgba(239,68,68,0.4);">Очистити всі</button>
+    </div>
     <ul id="savedVenuesList" class="emp-list"></ul>
    </div>
   </div>
@@ -1235,6 +1238,7 @@
 
     <button type="button" id="btnLeaveVenue" class="btn-secondary" style="width:100%; padding:10px; margin-top:10px;">🚪 Вийти із закладу / Змінити акаунт</button>
     <button type="button" id="btnDeleteVenue" class="btn-danger">🗑 Видалити цей заклад</button>
+    <button type="button" id="btnWipeAllVenues" class="btn-danger" style="margin-top:8px;">🧹 Видалити всі заклади та почати спочатку</button>
    </div>
   </div>
 
@@ -1539,11 +1543,8 @@
 
    if (!invoiceRes || !invoiceRes.invoice_link) {
     resetProSubscriptionLocally();
-    if (state && state.proSource !== "server_verified" && state.proSource !== "admin_code" && !isAdminUser()) {
-    resetProSubscriptionLocally();
-   }
-   renderSubscriptionBadges();
-    showBanner("Оплата недоступна: підключіть бекенд Telegram Stars (/api/payments/create-invoice) або активуйте PRO через адмін-код/базу.");
+    renderSubscriptionBadges();
+    showBanner("Для оплати через Telegram Stars підключіть серверний роут /api/payments/create-invoice у вашому бекенді (наприклад, на Railway/Node/Python) з BOT_TOKEN та currency XTR.");
     return;
    }
 
@@ -1704,6 +1705,36 @@
     renderSavedVenues();
    }
    showBanner("Заклад видалено.");
+  }
+
+  function resetAllVenuesAndStartFresh() {
+   const reg = getVenueRegistry();
+   Object.keys(reg).forEach(function (code) {
+    const vid = reg[code];
+    if (vid) {
+     try { localStorage.removeItem(venueStorageKey(vid)); } catch (e) {}
+    }
+   });
+   const keysToRemove = [];
+   for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && (k.indexOf("revizor_venue_data_") === 0 || k === VENUE_REGISTRY_KEY || k === USER_LINK_KEY)) {
+     keysToRemove.push(k);
+    }
+   }
+   keysToRemove.forEach(function (k) {
+    try { localStorage.removeItem(k); } catch (e) {}
+   });
+   apiPost("/api/venue/reset-all", { user_id: CURRENT_USER_ID });
+   currentVenueId = null;
+   state = null;
+   activeTab = "schedule";
+   activeNoteDate = null;
+   selectedActId = null;
+   document.getElementById("createVenueName").value = "";
+   document.getElementById("joinInviteCode").value = "";
+   showAuthScreen();
+   showBanner("Усі створені заклади очищено. Можна почати з чистого аркуша.");
   }
 
   function renderSavedVenues() {
@@ -2371,6 +2402,8 @@
    if (!state || !currentVenueId) return;
    deleteVenueById(currentVenueId, state.inviteCode);
   });
+  document.getElementById("btnWipeAllVenues").addEventListener("click", resetAllVenuesAndStartFresh);
+  document.getElementById("btnWipeAllVenuesAuth").addEventListener("click", resetAllVenuesAndStartFresh);
 
   document.getElementById("headerSubBadge").addEventListener("click", function () { document.getElementById("proModal").classList.remove("hidden"); });
   document.getElementById("btnClosePro").addEventListener("click", function () { document.getElementById("proModal").classList.add("hidden"); });
