@@ -970,6 +970,7 @@
      <div class="action-btns">
       <button type="button" id="btnInvScan" class="btn-pro-action">📷 Штрих-код PRO</button>
       <button type="button" id="btnInvVoice" class="btn-pro-action">🎤 Голос PRO</button>
+      <button type="button" id="btnInvPhoto" class="btn-pro-action">📸 Накладна PRO</button>
             <button type="button" id="btnInvCopy" class="btn-secondary">📋 Копіювати</button>
       <button type="button" id="btnInvPrint" class="btn-pro-action">🖨 Друк PRO</button>
       <button type="button" id="btnInvExcel" class="btn-pro-action">📊 Excel PRO</button>
@@ -1479,7 +1480,7 @@
   }
 
   function closeAllModals() {
-   ["scannerModal", "voiceModal", "proModal"].forEach(function (id) {
+   ["scannerModal", "voiceModal", "proModal", "invoicePhotoModal", "exportCsvModal"].forEach(function (id) {
     const el = document.getElementById(id);
     if (el) el.classList.add("hidden");
    });
@@ -2391,6 +2392,32 @@
    if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { showBanner("Акт скопійовано!"); });
   }
 
+  let lastExportCsv = "";
+  let lastExportFilename = "pereoblik.csv";
+
+  function openExportModal(title, filename, csvText) {
+   lastExportCsv = csvText;
+   lastExportFilename = filename;
+   const titleEl = document.getElementById("exportCsvTitle");
+   const textEl = document.getElementById("exportCsvText");
+   const modal = document.getElementById("exportCsvModal");
+   if (titleEl) titleEl.textContent = title;
+   if (textEl) textEl.value = csvText;
+   if (modal) modal.classList.remove("hidden");
+
+   try {
+    const blob = new Blob(["\uFEFF" + csvText], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+   } catch (e) {}
+  }
+
   function downloadInventoryExcel() {
    if (!requirePro("Експорт у Excel/CSV")) return;
    const rows = [["Зона", "Позиція", "Од. вим.", "Ціна (грн)", "Облік (план)", "Факт", "Різниця", "Сума різниці (грн)"]];
@@ -2402,8 +2429,8 @@
    const csv = rows.map(function (r) {
     return r.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(";");
    }).join("\n");
-   const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
-   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "pereoblik.csv"; a.click();
+   openExportModal("📊 Експорт переобліку (CSV / Excel)", "pereoblik.csv", csv);
+   showBanner("Файл підготовлено. Якщо не скачався автоматично — натисніть «Поділитися» або «Копіювати CSV».");
   }
 
   function saveInventoryActToHistory() {
@@ -2809,8 +2836,9 @@
    if (!requirePro("Експорт графіку в Excel/CSV")) return;
    const rows = [["Співробітник", "Посада", "Робочих", "Вихідних", "Годин"]];
    state.employees.forEach(function (e) { const st = countStats(e.id); rows.push([e.name, e.role, st.work, st.off, st.hours]); });
-   const csv = rows.map(function (r) { return r.join(";"); }).join("\n");
-   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" })); a.download = "grafik.csv"; a.click();
+   const csv = rows.map(function (r) { return r.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(";"); }).join("\n");
+   openExportModal("📊 Експорт графіку (CSV / Excel)", "grafik.csv", csv);
+   showBanner("Файл підготовлено. Якщо не скачався — натисніть «Поділитися» або «Копіювати CSV».");
   });
 
   document.getElementById("btnViewSingle").addEventListener("click", function () { setViewMode("single"); persistState(); });
@@ -2868,8 +2896,218 @@
    applyAdminProCode(inp ? inp.value : "");
   });
 
+
+  document.getElementById("btnCloseExportCsv").addEventListener("click", function () {
+   document.getElementById("exportCsvModal").classList.add("hidden");
+  });
+  document.getElementById("btnExportCopy").addEventListener("click", function () {
+   if (navigator.clipboard && lastExportCsv) {
+    navigator.clipboard.writeText(lastExportCsv).then(function () { showBanner("CSV скопійовано! Можна вставити в Excel / Google Таблиці."); });
+   } else {
+    const el = document.getElementById("exportCsvText");
+    if (el) { el.select(); document.execCommand("copy"); showBanner("CSV скопійовано!"); }
+   }
+  });
+  document.getElementById("btnExportShare").addEventListener("click", async function () {
+   if (!lastExportCsv) return;
+   try {
+    const file = new File(["\uFEFF" + lastExportCsv], lastExportFilename, { type: "text/csv;charset=utf-8;" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+     await navigator.share({ files: [file], title: lastExportFilename });
+     return;
+    }
+   } catch (e) {}
+   try {
+    const blob = new Blob(["\uFEFF" + lastExportCsv], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = lastExportFilename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    showBanner("Спробували зберегти файл " + lastExportFilename);
+   } catch (e) {
+    showBanner("Натисніть «Копіювати CSV» та вставте в Google Таблиці.");
+   }
+  });
+
+  let parsedInvoiceItems = [];
+  let invoiceImageBase64 = "";
+
+  function renderParsedInvoiceList() {
+   const box = document.getElementById("invoiceParsedBox");
+   const list = document.getElementById("invoiceParsedList");
+   if (!box || !list) return;
+   if (!parsedInvoiceItems.length) { box.classList.add("hidden"); list.innerHTML = ""; return; }
+   box.classList.remove("hidden");
+   list.innerHTML = "";
+   parsedInvoiceItems.forEach(function (it, idx) {
+    const row = document.createElement("div");
+    row.className = "act-detail-row";
+    row.innerHTML = "<div><strong>" + (idx + 1) + ". " + it.name + "</strong><br><span class='venue-sub'>" + formatNum(it.qty) + " " + it.unit + " • " + formatNum(it.price) + " грн/од.</span></div>";
+    const rm = document.createElement("button");
+    rm.type = "button";
+    rm.className = "btn-del";
+    rm.textContent = "✕";
+    rm.addEventListener("click", function () {
+     parsedInvoiceItems.splice(idx, 1);
+     renderParsedInvoiceList();
+    });
+    row.appendChild(rm);
+    list.appendChild(row);
+   });
+  }
+
+  document.getElementById("btnInvPhoto").addEventListener("click", function () {
+   if (!requirePro("Сканування накладної по фото")) return;
+   document.getElementById("invoicePhotoStatus").textContent = "";
+   document.getElementById("invoicePhotoModal").classList.remove("hidden");
+  });
+  document.getElementById("btnCloseInvoicePhoto").addEventListener("click", function () {
+   document.getElementById("invoicePhotoModal").classList.add("hidden");
+  });
+  document.getElementById("invoicePhotoInput").addEventListener("change", function (e) {
+   const file = e.target.files && e.target.files[0];
+   if (!file) return;
+   const reader = new FileReader();
+   reader.onload = function (ev) {
+    invoiceImageBase64 = String(ev.target.result || "");
+    const img = document.getElementById("invoicePhotoPreview");
+    if (img) { img.src = invoiceImageBase64; img.classList.remove("hidden"); }
+    document.getElementById("invoicePhotoStatus").textContent = "Фото завантажено. Натисніть «Розпізнати накладну».";
+   };
+   reader.readAsDataURL(file);
+  });
+  document.getElementById("btnRecognizeInvoice").addEventListener("click", async function () {
+   const statusEl = document.getElementById("invoicePhotoStatus");
+   if (!invoiceImageBase64) { statusEl.textContent = "Спочатку виберіть або зробіть фото накладної."; return; }
+   statusEl.textContent = "⏳ Надсилаю фото на сервер для розпізнавання AI...";
+   const res = await apiPost("/api/invoice/parse-photo", {
+    user_id: CURRENT_USER_ID,
+    venue_id: currentVenueId,
+    image_base64: invoiceImageBase64
+   });
+   if (res && res.ok && Array.isArray(res.items) && res.items.length) {
+    parsedInvoiceItems = res.items.map(function (x) {
+     return {
+      name: String(x.name || "Товар").trim(),
+      qty: parseFloat(x.qty) || 0,
+      unit: String(x.unit || "кг").trim(),
+      price: parseFloat(x.price) || 0
+     };
+    });
+    if (res.supplier) document.getElementById("invoiceSupplierInput").value = res.supplier;
+    renderParsedInvoiceList();
+    statusEl.textContent = "✅ Розпізнано позицій: " + parsedInvoiceItems.length;
+   } else {
+    statusEl.textContent = "Сервер ще не підключив AI-розпізнавання (/api/invoice/parse-photo). Ви можете вставити рядки вручну нижче.";
+   }
+  });
+  document.getElementById("btnParseManualInvoice").addEventListener("click", function () {
+   const raw = (document.getElementById("invoiceManualText").value || "").trim();
+   if (!raw) { showBanner("Вставте хоча б один рядок."); return; }
+   const out = [];
+   raw.split(/\n+/).forEach(function (line) {
+    const parts = line.split(/[;|\t]+/).map(function (s) { return s.trim(); });
+    if (!parts[0]) return;
+    out.push({
+     name: parts[0],
+     qty: parseFloat(String(parts[1] || "0").replace(",", ".")) || 0,
+     unit: parts[2] || "кг",
+     price: parseFloat(String(parts[3] || "0").replace(",", ".")) || 0
+    });
+   });
+   parsedInvoiceItems = out;
+   renderParsedInvoiceList();
+   document.getElementById("invoicePhotoStatus").textContent = "✅ Розібрано позицій: " + out.length;
+  });
+  document.getElementById("btnApplyInvoiceItems").addEventListener("click", function () {
+   if (!parsedInvoiceItems.length) return;
+   const targetZone = state.activeInvZone === "ALL" ? state.zones[0] : state.activeInvZone;
+   const supplier = (document.getElementById("invoiceSupplierInput").value || "").trim();
+   let addedCnt = 0;
+   parsedInvoiceItems.forEach(function (it) {
+    if (!it.name || it.qty <= 0) return;
+    const existing = state.inventory.find(function (x) {
+     return x.name.toLowerCase() === it.name.toLowerCase() && (x.unit || "кг") === it.unit;
+    });
+    if (existing) {
+     existing.plan = Math.round(((parseFloat(existing.plan) || 0) + it.qty) * 100) / 100;
+     if (it.price > 0) existing.price = it.price;
+    } else {
+     state.inventory.push({
+      id: Date.now() + Math.floor(Math.random() * 10000),
+      name: it.name,
+      zone: targetZone,
+      unit: it.unit || "кг",
+      plan: it.qty,
+      fact: 0,
+      price: it.price || 0
+     });
+    }
+    logMovement("Прихід", it.name, existing ? existing.zone : targetZone, "+" + formatNum(it.qty), it.unit || "кг", supplier ? "Накладна: " + supplier : "Із фото накладної");
+    addedCnt++;
+   });
+   parsedInvoiceItems = [];
+   invoiceImageBase64 = "";
+   document.getElementById("invoicePhotoPreview").classList.add("hidden");
+   document.getElementById("invoiceManualText").value = "";
+   document.getElementById("invoicePhotoModal").classList.add("hidden");
+   persistState();
+   renderInventory();
+   showBanner("✅ Оприбутковано позицій: " + addedCnt);
+  });
+
   bootstrap();
  })();
  </script>
+ <!-- МОДАЛЬНЕ ВІКНО: СКАНУВАННЯ НАКЛАДНОЇ ПО ФОТО (PRO) -->
+ <div id="invoicePhotoModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+   <div class="section-head">
+    <div class="section-title">📸 Сканування накладної (PRO)</div>
+    <button type="button" id="btnCloseInvoicePhoto" class="btn-secondary">✕</button>
+   </div>
+   <div class="venue-sub" style="margin-bottom:8px;">
+    Зробіть фото накладної / чека постачальника або виберіть із галереї. AI розпізнає товари, кількість і ціну та підготує прихід.
+   </div>
+   <input id="invoicePhotoInput" type="file" accept="image/*" capture="environment" style="margin-bottom:8px;" />
+   <img id="invoicePhotoPreview" alt="Прев'ю накладної" class="hidden" style="width:100%; max-height:220px; object-fit:contain; border-radius:10px; border:1px solid var(--border); margin-bottom:8px;" />
+   <div style="display:flex; gap:8px; margin-bottom:10px;">
+    <button type="button" id="btnRecognizeInvoice" class="btn-primary" style="margin-bottom:0;">⚡ Розпізнати накладну</button>
+   </div>
+   <div id="invoicePhotoStatus" class="venue-sub" style="margin-bottom:8px;"></div>
+   <div id="invoiceManualBox" class="auth-box" style="margin-top:0; margin-bottom:10px;">
+    <div class="venue-sub" style="margin-bottom:6px;">Або вставте текст з накладної (кожен рядок: <em>Назва; к-сть; од; ціна</em>):</div>
+    <textarea id="invoiceManualText" rows="3" style="width:100%; background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px; font-size:12px;" placeholder="Курина грудка; 15; кг; 185&#10;Сметана 20%; 5; шт; 62"></textarea>
+    <button type="button" id="btnParseManualInvoice" class="btn-secondary" style="width:100%; margin-top:6px;">Розібрати рядки</button>
+   </div>
+   <div id="invoiceParsedBox" class="hidden">
+    <div class="section-title" style="margin-bottom:6px;">Розпізнані позиції:</div>
+    <div id="invoiceParsedList" style="margin-bottom:10px;"></div>
+    <input id="invoiceSupplierInput" placeholder="Постачальник або № накладної (необов'язково)" style="margin-bottom:8px;" />
+    <button type="button" id="btnApplyInvoiceItems" class="btn-primary" style="margin-bottom:0;">✅ Оприбуткувати всі позиції</button>
+   </div>
+  </div>
+ </div>
+
+ <!-- МОДАЛЬНЕ ВІКНО: ЕКСПОРТ EXCEL/CSV (ДЛЯ TELEGRAM WEBAPP) -->
+ <div id="exportCsvModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+   <div class="section-head">
+    <div class="section-title" id="exportCsvTitle">📊 Експорт CSV / Excel</div>
+    <button type="button" id="btnCloseExportCsv" class="btn-secondary">✕</button>
+   </div>
+   <div class="venue-sub" style="margin-bottom:8px;">
+    У Telegram WebApp пряме завантаження інколи блокується. Ви можете поділитися файлом, скопіювати таблицю або спробувати зберегти.
+   </div>
+   <textarea id="exportCsvText" rows="7" readonly style="width:100%; background:var(--card-inner); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px; font-size:11px; margin-bottom:10px;"></textarea>
+   <div style="display:flex; gap:8px; flex-wrap:wrap;">
+    <button type="button" id="btnExportShare" class="btn-primary" style="margin-bottom:0; flex:1;">📤 Поділитися / Зберегти</button>
+    <button type="button" id="btnExportCopy" class="btn-secondary" style="flex:1;">📋 Копіювати CSV</button>
+   </div>
+  </div>
+ </div>
+
 </body>
 </html>
