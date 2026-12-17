@@ -1190,8 +1190,16 @@
      </div>
     </div>
 
-    <div class="venue-sub">
+    <div class="venue-sub" style="margin-bottom:10px;">
      У PRO входить: сканер штрих-кодів, голосовий ввід продуктів, безліміт працівників/позицій/актів, експорт Excel/CSV та друк.
+    </div>
+
+    <div class="auth-box" style="margin-top:10px;">
+     <div class="section-title" style="margin-bottom:6px;">🔐 Активація PRO за кодом (для адмінів / відновлення)</div>
+     <div style="display:flex; gap:8px;">
+      <input id="adminProCodeInput" placeholder="Введіть код активації PRO" />
+      <button type="button" id="btnApplyAdminProCode" class="btn-secondary">Активувати</button>
+     </div>
     </div>
    </div>
 
@@ -1440,6 +1448,7 @@
     ownerId: ownerId,
     proUntil: null,
     proPlan: null,
+    proSource: null,
     zones: ["Гарячий цех", "Мангал", "Холодний цех", "Бар", "Склад"],
     activeInvZone: "ALL",
     currentYear: now.getFullYear(),
@@ -1505,7 +1514,21 @@
    });
   }
 
-  /* ================= ОПЛАТА TELEGRAM STARS ================= */
+  /* ================= ОПЛАТА TELEGRAM STARS (СТРОГО ПІСЛЯ ПІДТВЕРДЖЕННЯ БЄКЕНДУ) ================= */
+  const ADMIN_IDS = [];
+
+  function isAdminUser() {
+   return ADMIN_IDS.indexOf(String(CURRENT_USER_ID)) !== -1;
+  }
+
+  function resetProSubscriptionLocally() {
+   if (!state) return;
+   state.proUntil = null;
+   state.proPlan = null;
+   state.proSource = null;
+   try { localStorage.setItem(venueStorageKey(currentVenueId), JSON.stringify(state)); } catch (e) {}
+  }
+
   async function purchaseProPlan(planKey) {
    if (!state || !currentVenueId) return;
    const invoiceRes = await apiPost("/api/payments/create-invoice", {
@@ -1514,13 +1537,35 @@
     plan: planKey
    });
 
-   if (invoiceRes && invoiceRes.invoice_link && tg && typeof tg.openInvoice === "function") {
+   if (!invoiceRes || !invoiceRes.invoice_link) {
+    resetProSubscriptionLocally();
+    if (state && state.proSource !== "server_verified" && state.proSource !== "admin_code" && !isAdminUser()) {
+    resetProSubscriptionLocally();
+   }
+   renderSubscriptionBadges();
+    showBanner("Оплата недоступна: підключіть бекенд Telegram Stars (/api/payments/create-invoice) або активуйте PRO через адмін-код/базу.");
+    return;
+   }
+
+   if (tg && typeof tg.openInvoice === "function") {
     tg.openInvoice(invoiceRes.invoice_link, async function (status) {
      if (status === "paid") {
+      const verifyRes = await apiPost("/api/payments/verify", {
+       user_id: CURRENT_USER_ID,
+       venue_id: currentVenueId,
+       plan: planKey,
+       invoice_payload: invoiceRes.payload || ""
+      });
       await syncVenueFromServer();
-      document.getElementById("proModal").classList.add("hidden");
-      renderSubscriptionBadges();
-      showBanner("🎉 Оплата успішна! Тариф PRO активовано для закладу.");
+      if (verifyRes && verifyRes.ok && isProActive()) {
+       document.getElementById("proModal").classList.add("hidden");
+       renderSubscriptionBadges();
+       showBanner("🎉 Оплата підтверджена! Тариф PRO активовано.");
+      } else {
+       resetProSubscriptionLocally();
+       renderSubscriptionBadges();
+       showBanner("Платіж не підтверджено сервером. PRO не активовано.");
+      }
      } else {
       showBanner("Оплату скасовано або не завершено.");
      }
@@ -1528,14 +1573,33 @@
     return;
    }
 
-   const days = planKey === "year" ? 365 : 30;
-   const expDate = new Date(Date.now() + days * 86400000).toISOString();
-   state.proUntil = expDate;
-   state.proPlan = planKey;
-   persistState();
-   document.getElementById("proModal").classList.add("hidden");
+   showBanner("Відкрийте інвойс у Telegram WebApp для оплати зірками.");
+  }
+
+  async function applyAdminProCode(rawCode) {
+   if (!state || !currentVenueId) return;
+   const code = (rawCode || "").trim();
+   if (!code) { showBanner("Введіть адмін-код активації PRO."); return; }
+
+   const res = await apiPost("/api/admin/activate-pro", {
+    user_id: CURRENT_USER_ID,
+    venue_id: currentVenueId,
+    code: code
+   });
+
+   if (res && res.ok && res.proUntil) {
+    state.proUntil = res.proUntil;
+    state.proPlan = res.proPlan || "admin_code";
+    state.proSource = "admin_code";
+    persistState();
+    renderSubscriptionBadges();
+    showBanner("✅ PRO активовано за кодом та збережено в базі.");
+    return;
+   }
+
+   resetProSubscriptionLocally();
    renderSubscriptionBadges();
-   showBanner("PRO активовано (" + (planKey === "year" ? "1800 ⭐ / рік" : "500 ⭐ / міс") + ").");
+   showBanner("Код недійсний або не підтверджено сервером.");
   }
 
   async function syncVenueFromServer() {
@@ -1930,12 +1994,34 @@
      const card = document.createElement("div"); card.className = "inv-item-card";
      const top = document.createElement("div"); top.className = "inv-item-top";
      top.innerHTML = '<div><strong>' + (idx + 1) + ". " + item.name + '</strong><span class="inv-zone-tag">' + (item.zone || "") + " (" + (item.unit || "кг") + ")</span></div>";
+     const topRightBtns = document.createElement("div");
+     topRightBtns.style.cssText = "display:flex; gap:6px; align-items:center;";
+
+     const incomeBtn = document.createElement("button");
+     incomeBtn.type = "button";
+     incomeBtn.className = "btn-secondary";
+     incomeBtn.style.cssText = "padding:4px 8px; font-size:11px; color:#86efac; border-color:rgba(34,197,94,0.4);";
+     incomeBtn.textContent = "+ Прихід";
+     incomeBtn.addEventListener("click", function () {
+      const rawQty = prompt("Скільки прийшло (" + (item.unit || "кг") + ") для «" + item.name + "»?", "0");
+      if (rawQty === null) return;
+      const qty = parseFloat(String(rawQty).replace(",", "."));
+      if (isNaN(qty) || qty <= 0) { showBanner("Введіть коректну кількість приходу більше 0."); return; }
+      item.plan = Math.round(((parseFloat(item.plan) || 0) + qty) * 100) / 100;
+      persistState();
+      renderInventory();
+      showBanner("Прихід +" + formatNum(qty) + " " + (item.unit || "кг") + " додано до обліку «" + item.name + "».");
+     });
+
      const delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.className = "btn-del"; delBtn.textContent = "✕";
      delBtn.addEventListener("click", function () {
       state.inventory = state.inventory.filter(function (x) { return x.id !== item.id; });
       persistState(); renderInventory();
      });
-     top.appendChild(delBtn);
+
+     topRightBtns.appendChild(incomeBtn);
+     topRightBtns.appendChild(delBtn);
+     top.appendChild(topRightBtns);
 
      const fields = document.createElement("div"); fields.className = "inv-fields";
      const planWrap = document.createElement("div"); planWrap.className = "inv-field-wrap";
@@ -2444,6 +2530,10 @@
   document.getElementById("btnBackFromVenue").addEventListener("click", function () { switchTab("schedule"); });
   document.getElementById("btnSaveVenue").addEventListener("click", function () { const v = (document.getElementById("venueNameInput").value || "").trim(); if (!v) return; state.venueName = v; persistState(); renderVenueHeader(); showBanner("Назву збережено."); });
   document.getElementById("btnAddZone").addEventListener("click", function () { const el = document.getElementById("newZoneInput"), v = (el.value || "").trim(); if (!v) return; if (state.zones.indexOf(v) === -1) { state.zones.push(v); persistState(); renderVenueTab(); } el.value = ""; });
+  document.getElementById("btnApplyAdminProCode").addEventListener("click", function () {
+   const inp = document.getElementById("adminProCodeInput");
+   applyAdminProCode(inp ? inp.value : "");
+  });
 
   bootstrap();
  })();
