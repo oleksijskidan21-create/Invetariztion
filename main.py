@@ -578,9 +578,11 @@ async def api_export_report(venue_id: int, fmt: str = "csv"):
     )
 
 
-# --- СТАТИСТИКА БОТА ТА ПІДКЛЮЧЕНЬ (АДМІН / ТЕСТ) ---
+# --- СТАТИСТИКА БОТА, ПІДКЛЮЧЕНЬ, ПІДТРИМКА ТА ПРЕМІУМ ---
 from collections import defaultdict
+from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
 
+SUPPORT_USERNAME = os.getenv("SUPPORT_USERNAME", "HELP_Suporrt").lstrip("@").strip()
 STATS_ADMIN_IDS = {
     int(x.strip())
     for x in os.getenv("STATS_ADMIN_IDS", os.getenv("ADMIN_IDS", "")).split(",")
@@ -602,10 +604,12 @@ def record_bot_user(user_id: int, username: str = "", full_name: str = "", venue
             "first_seen": now_iso,
             "last_seen": now_iso,
             "venue_id": venue_id,
+            "actions_count": 1,
         }
         _KNOWN_USERS[uid] = entry
     else:
         entry["last_seen"] = now_iso
+        entry["actions_count"] = entry.get("actions_count", 0) + 1
         if username:
             entry["username"] = username
         if full_name:
@@ -633,24 +637,43 @@ def build_bot_stats(days: int = 7) -> dict:
     total_users = len(_KNOWN_USERS)
     new_users_period = 0
     active_24h = 0
+    active_pro = 0
     unique_venues = set()
+    users_list = []
 
     for u in _KNOWN_USERS.values():
-        if u.get("venue_id") is not None:
-            unique_venues.add(u["venue_id"])
+        vid = u.get("venue_id")
+        is_pro = False
+        if vid is not None:
+            unique_venues.add(vid)
+            is_pro = get_venue_pro_status(vid).get("is_pro", False)
+            if is_pro:
+                active_pro += 1
         try:
             first_dt = datetime.fromisoformat(u["first_seen"])
             if first_dt >= cutoff:
                 new_users_period += 1
         except Exception:
             pass
+        last_str = ""
         try:
             last_dt = datetime.fromisoformat(u["last_seen"])
             if last_dt >= cutoff_24h:
                 active_24h += 1
+            last_str = last_dt.strftime("%d.%m %H:%M UTC")
         except Exception:
             pass
+        users_list.append({
+            "user_id": u["user_id"],
+            "username": u.get("username") or "",
+            "full_name": u.get("full_name") or f"User {u['user_id']}",
+            "venue_id": vid,
+            "is_pro": is_pro,
+            "actions_count": u.get("actions_count", 1),
+            "last_seen_fmt": last_str,
+        })
 
+    users_list.sort(key=lambda x: x["actions_count"], reverse=True)
     recent_joins = [ev for ev in _VENUE_JOIN_EVENTS if ev["ts"] >= cutoff]
     joins_by_venue: dict[int, int] = defaultdict(int)
     for ev in recent_joins:
@@ -662,9 +685,11 @@ def build_bot_stats(days: int = 7) -> dict:
         "total_users": total_users,
         "active_24h": active_24h,
         "new_users_period": new_users_period,
+        "active_pro": active_pro,
         "total_venues_seen": len(unique_venues),
         "venue_joins_period": len(recent_joins),
         "joins_by_venue": dict(joins_by_venue),
+        "users": users_list,
         "generated_at": now_dt.isoformat(),
     }
 
@@ -672,17 +697,42 @@ def build_bot_stats(days: int = 7) -> dict:
 def format_bot_stats_text(days: int = 7) -> str:
     st = build_bot_stats(days)
     lines = [
-        f"📊 Статистика бота (за останні {st['period_days']} дн.):",
-        f"• Усього користувачів: {st['total_users']}",
-        f"• Активних за 24 год: {st['active_24h']}",
-        f"• Нових користувачів за {st['period_days']} дн.: {st['new_users_period']}",
-        f"• Підключень до закладів за {st['period_days']} дн.: {st['venue_joins_period']}",
-        f"• Закладів у статистиці: {st['total_venues_seen']}",
+        f"📊 <b>Статистика Ревізор Pro</b> (за {st['period_days']} дн.):",
+        "",
+        f"👥 Усього користувачів: <b>{st['total_users']}</b>",
+        f"🟢 Активні за 24 год: <b>{st['active_24h']}</b>",
+        f"📅 Активні / нові за {st['period_days']} дн.: <b>{st['new_users_period']}</b>",
+        f"💎 Активний Преміум: <b>{st['active_pro']}</b>",
+        f"🔗 Підключень до закладів: <b>{st['venue_joins_period']}</b>",
+        "",
+        f"👤 <b>Підписники ({len(st['users'])}):</b>",
     ]
-    if st["joins_by_venue"]:
-        parts = [f"заклад #{vid}: +{cnt}" for vid, cnt in st["joins_by_venue"].items()]
-        lines.append("• За закладами: " + ", ".join(parts))
+    for i, u in enumerate(st["users"][:30], start=1):
+        badge = "💎" if u["is_pro"] else "🆓"
+        uid = u["user_id"]
+        name = u["full_name"]
+        uname = f"@{u['username']}" if u["username"] else ""
+        # Пряме клікабельне посилання, щоб одразу відкрити чат з користувачем
+        if u["username"]:
+            link = f'<a href="https://t.me/{u["username"]}">{name}</a> ({uname})'
+        else:
+            link = f'<a href="tg://user?id={uid}">{name}</a>'
+        lines.append(
+            f"{i}. {badge} {link} · <code>{uid}</code> · 🔎 {u['actions_count']} · 🕒 {u['last_seen_fmt']}"
+        )
+    if not st["users"]:
+        lines.append("<i>Поки що немає зафіксованих користувачів.</i>")
     return "\n".join(lines)
+
+
+def get_pro_keyboard() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text="💎 Преміум (500 ⭐ / міс)", callback_data="buy_pro_month")],
+            [InlineKeyboardButton(text="🔥 Преміум (1800 ⭐ / рік)", callback_data="buy_pro_year")],
+            [InlineKeyboardButton(text="🆘 Підтримка / Ідеї", url=f"https://t.me/{SUPPORT_USERNAME}")],
+        ]
+    )
 
 
 @app.get("/api/admin/stats")
@@ -705,7 +755,41 @@ async def handle_stats_command(message: Message):
         username=(message.from_user.username or "") if message.from_user else "",
         full_name=(message.from_user.full_name or "") if message.from_user else "",
     )
-    await message.answer(format_bot_stats_text(days))
+    await message.answer(
+        format_bot_stats_text(days),
+        parse_mode="HTML",
+        disable_web_page_preview=True,
+    )
+
+
+@dp.message(F.text.in_({"/support", "🆘 Підтримка", "Підтримка"}))
+async def handle_support_command(message: Message):
+    kb = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text="✍️ Написати в підтримку", url=f"https://t.me/{SUPPORT_USERNAME}")],
+        ]
+    )
+    await message.answer(
+        "🆘 <b>Підтримка Ревізор Pro</b>\n\n"
+        "Маєте ідею, знайшли проблему або потрібна допомога з налаштуванням закладу?\n"
+        "Натисніть кнопку нижче та напишіть нам напряму:",
+        parse_mode="HTML",
+        reply_markup=kb,
+    )
+
+
+@dp.message(F.text.in_({"/premium", "/pro", "💎 Преміум", "Преміум"}))
+async def handle_premium_command(message: Message):
+    await message.answer(
+        "💎 <b>Ревізор PRO — максимум для вашого закладу</b>\n\n"
+        "• Сканер штрих-кодів для швидкого переобліку\n"
+        "• Голосовий ввід продуктів (AI)\n"
+        "• Безліміт позицій, працівників та актів ревізії\n"
+        "• Експорт у Excel (CSV/XLSX) та друк\n\n"
+        "Оберіть тариф нижче:",
+        parse_mode="HTML",
+        reply_markup=get_pro_keyboard(),
+    )
 
 
 if __name__ == "__main__":
