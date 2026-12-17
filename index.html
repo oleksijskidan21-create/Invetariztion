@@ -19,888 +19,133 @@
   --red-bg: rgba(239, 68, 68, 0.18);
   --amber: #f59e0b;
   --amber-bg: rgba(245, 158, 11, 0.18);
- }
-
- * {
-  box-sizing: border-box;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
- }
-
- body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  padding: 12px 12px 86px;
- }
-
- .card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 14px;
-  margin-bottom: 12px;
- }
-
- .header-card {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 10px;
-  flex-wrap: wrap;
- }
-
- .venue-title {
-  font-size: 18px;
-  font-weight: 800;
-  margin: 0 0 4px;
- }
-
- .venue-sub {
-  font-size: 12px;
-  color: var(--muted);
- }
-
- .pro-badge {
-  background: var(--green-bg);
-  color: var(--green);
-  border: 1px solid rgba(34, 197, 94, 0.35);
-  font-size: 11px;
-  font-weight: 700;
-  padding: 4px 10px;
-  border-radius: 999px;
-  white-space: nowrap;
-  cursor: pointer;
- }
-
- .free-badge {
-  background: rgba(148, 163, 184, 0.16);
-  color: #cbd5e1;
-  border: 1px solid var(--border);
-  font-size: 11px;
-  font-weight: 700;
-  padding: 4px 10px;
-  border-radius: 999px;
-  white-space: nowrap;
-  cursor: pointer;
- }
-
- .quick-bar {
-  display: flex;
-  gap: 8px;
-  margin-top: 8px;
-  flex-wrap: wrap;
- }
-
- .btn-premium-top {
-  background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(234, 179, 8, 0.18));
-  color: #fcd34d;
-  border: 1px solid rgba(245, 158, 11, 0.55);
-  border-radius: 10px;
-  padding: 6px 10px;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
- }
-
- .btn-support-top {
-  background: rgba(56, 189, 248, 0.14);
-  color: #7dd3fc;
-  border: 1px solid rgba(56, 189, 248, 0.4);
-  border-radius: 10px;
-  padding: 6px 10px;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
- }
-
- .section-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 12px;
-  flex-wrap: wrap;
- }
-
- .section-title {
-  font-size: 15px;
-  font-weight: 700;
- }
-
- .action-btns {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
- }
-
- .btn-secondary {
-  background: var(--card-inner);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 7px 10px;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
- }
-
- .btn-secondary.active-pill {
-  border-color: var(--green);
-  color: #86efac;
-  background: var(--green-bg);
- }
-
- .btn-pro-action {
-  background: rgba(245, 158, 11, 0.15);
-  color: #fcd34d;
-  border: 1px solid rgba(245, 158, 11, 0.45);
-  border-radius: 10px;
-  padding: 7px 10px;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
- }
-
- .status-banner {
-  display: none;
-  margin-bottom: 10px;
-  padding: 8px 12px;
-  border-radius: 10px;
-  font-size: 12px;
-  font-weight: 600;
-  background: rgba(56, 189, 248, 0.14);
-  border: 1px solid rgba(56, 189, 248, 0.35);
-  color: #bae6fd;
- }
-
- .status-banner.show {
-  display: block;
- }
-
- .add-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-bottom: 8px;
- }
-
- .add-grid-3 {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: 8px;
-  margin-bottom: 8px;
- }
-
- input, select {
-  width: 100%;
-  background: var(--card-inner);
-  border: 1px solid var(--border);
-  color: var(--text);
-  border-radius: 10px;
-  padding: 9px 11px;
-  font-size: 13px;
-  outline: none;
- }
-
- input::placeholder {
-  color: var(--muted);
- }
-
- .btn-primary {
-  width: 100%;
-  background: var(--green);
-  color: #052e16;
-  border: none;
-  border-radius: 10px;
-  padding: 11px;
-  font-size: 14px;
-  font-weight: 800;
-  cursor: pointer;
-  margin-bottom: 12px;
- }
-
- .btn-stars {
-  width: 100%;
-  background: linear-gradient(135deg, #f59e0b, #eab308);
-  color: #1e1b04;
-  border: none;
-  border-radius: 10px;
-  padding: 11px;
-  font-size: 14px;
-  font-weight: 800;
-  cursor: pointer;
- }
-
- .btn-danger {
-  width: 100%;
-  background: var(--red-bg);
-  color: #fca5a5;
-  border: 1px solid rgba(239, 68, 68, 0.4);
-  border-radius: 10px;
-  padding: 10px;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  margin-top: 10px;
- }
-
- .auth-screen {
-  max-width: 440px;
-  margin: 24px auto;
- }
-
- .auth-box {
-  background: var(--card-inner);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 14px;
-  margin-top: 12px;
- }
-
- .invite-box {
-  background: rgba(34, 197, 94, 0.08);
-  border: 1px dashed rgba(34, 197, 94, 0.5);
-  border-radius: 12px;
-  padding: 12px;
-  margin-bottom: 14px;
- }
-
- .invite-code {
-  font-size: 18px;
-  font-weight: 800;
-  color: #86efac;
-  letter-spacing: 1px;
-  margin: 6px 0;
- }
-
- .today-box {
-  background: var(--card-inner);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 10px 12px;
-  margin-bottom: 12px;
-  font-size: 12px;
- }
-
- .today-title {
-  font-weight: 700;
-  margin-bottom: 6px;
-  color: var(--text);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
- }
-
- .today-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
- }
-
- .chip-work {
-  background: var(--green-bg);
-  color: #86efac;
-  border: 1px solid rgba(34, 197, 94, 0.35);
-  padding: 3px 8px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 600;
- }
-
- .chip-none {
-  color: var(--muted);
-  font-size: 11px;
- }
-
- .emp-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
- }
-
- .emp-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  background: var(--card-inner);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 10px 12px;
-  cursor: pointer;
- }
-
- .emp-row.active {
-  border-color: var(--green);
-  background: rgba(34, 197, 94, 0.12);
- }
-
- .emp-info {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex: 1;
-  min-width: 0;
- }
-
- .emp-num {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: rgba(148, 163, 184, 0.15);
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
- }
-
- .emp-row.active .emp-num {
-  background: var(--green);
-  color: #052e16;
- }
-
- .emp-name {
-  font-size: 14px;
-  font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
- }
-
- .emp-role {
-  font-size: 12px;
-  color: var(--muted);
- }
-
- .emp-stats {
-  font-size: 11px;
-  color: var(--muted);
-  text-align: right;
-  white-space: nowrap;
- }
-
- .btn-del {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  border: 1px solid rgba(239, 68, 68, 0.35);
-  background: rgba(239, 68, 68, 0.12);
-  color: #fca5a5;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  flex-shrink: 0;
- }
-
- .inv-summary {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin-bottom: 12px;
- }
-
- .sum-box {
-  background: var(--card-inner);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 8px 10px;
-  text-align: center;
- }
-
- .sum-label {
-  font-size: 11px;
-  color: var(--muted);
-  margin-bottom: 2px;
- }
-
- .sum-val {
-  font-size: 14px;
-  font-weight: 800;
- }
-
- .zone-filter-bar {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  padding-bottom: 6px;
-  margin-bottom: 10px;
- }
-
- .inv-item-card {
-  background: var(--card-inner);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 10px 12px;
-  margin-bottom: 8px;
- }
-
- .inv-item-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 8px;
-  margin-bottom: 8px;
- }
-
- .inv-zone-tag {
-  display: inline-block;
-  font-size: 10px;
-  font-weight: 700;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: rgba(148, 163, 184, 0.16);
-  color: #cbd5e1;
-  margin-left: 6px;
- }
-
- .inv-fields {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: 6px;
-  align-items: center;
- }
-
- .inv-field-wrap label {
-  display: block;
-  font-size: 10px;
-  color: var(--muted);
-  margin-bottom: 2px;
- }
-
- .inv-field-wrap input {
-  padding: 6px 8px;
-  font-size: 12px;
-  text-align: center;
- }
-
- .diff-badge {
-  padding: 6px 8px;
-  border-radius: 8px;
-  font-size: 11px;
-  font-weight: 700;
-  text-align: center;
-  border: 1px solid var(--border);
- }
-
- .diff-ok {
-  background: var(--green-bg);
-  color: #86efac;
-  border-color: rgba(34, 197, 94, 0.4);
- }
-
- .diff-short {
-  background: var(--red-bg);
-  color: #fca5a5;
-  border-color: rgba(239, 68, 68, 0.45);
- }
-
- .diff-over {
-  background: var(--amber-bg);
-  color: #fcd34d;
-  border-color: rgba(245, 158, 11, 0.45);
- }
-
- .act-detail-box {
-  background: var(--card-inner);
-  border: 1px solid var(--green);
-  border-radius: 12px;
-  padding: 12px;
-  margin-top: 10px;
- }
-
- .act-detail-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 0;
-  border-bottom: 1px solid var(--border);
-  font-size: 12px;
- }
-
- .act-detail-row:last-child {
-  border-bottom: none;
- }
-
- .modal-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(2, 6, 23, 0.82);
-  z-index: 50;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 14px;
- }
-
- .modal-card {
-  width: 100%;
-  max-width: 440px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 16px;
-  max-height: 90vh;
-  overflow-y: auto;
- }
-
- .plan-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin: 12px 0;
- }
-
- .plan-box {
-  background: var(--card-inner);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 12px;
-  text-align: center;
- }
-
- .plan-box.featured {
-  border-color: var(--amber);
-  background: rgba(245, 158, 11, 0.1);
- }
-
- .plan-price {
-  font-size: 18px;
-  font-weight: 800;
-  color: #fcd34d;
-  margin: 6px 0;
- }
-
- .calc-display-box {
-  background: var(--card-inner);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 10px 12px;
-  margin-bottom: 10px;
-  text-align: right;
- }
-
- .calc-expr {
-  font-size: 12px;
-  color: var(--muted);
-  min-height: 16px;
-  word-break: break-all;
- }
-
- .calc-main {
-  font-size: 24px;
-  font-weight: 800;
-  color: var(--text);
-  margin-top: 2px;
-  word-break: break-all;
- }
-
- .calc-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
- }
-
- .calc-btn {
-  background: var(--card-inner);
-  border: 1px solid var(--border);
-  color: var(--text);
-  border-radius: 12px;
-  padding: 13px 6px;
-  font-size: 16px;
-  font-weight: 700;
-  cursor: pointer;
- }
-
- .calc-btn.op {
-  color: #86efac;
-  background: rgba(34, 197, 94, 0.12);
-  border-color: rgba(34, 197, 94, 0.35);
- }
-
- .calc-btn.warn {
-  color: #fca5a5;
-  background: rgba(239, 68, 68, 0.12);
-  border-color: rgba(239, 68, 68, 0.35);
- }
-
- .calc-btn.eq {
-  background: var(--green);
-  color: #052e16;
-  border: none;
- }
-
- .calc-actions-row {
-  display: flex;
-  gap: 8px;
-  margin-top: 10px;
-  flex-wrap: wrap;
- }
-
- .templates-bar {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-  align-items: center;
-  margin-bottom: 10px;
-  padding: 8px 10px;
-  background: var(--card-inner);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  font-size: 12px;
- }
-
- .hours-inline {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-left: auto;
-  color: var(--muted);
- }
-
- .hours-inline input {
-  width: 54px;
-  padding: 5px 7px;
-  font-size: 12px;
-  text-align: center;
- }
-
- .cal-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 10px;
- }
-
- .cal-nav-btn {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--card-inner);
-  color: var(--text);
-  font-size: 14px;
-  cursor: pointer;
- }
-
- .cal-month-title {
-  font-size: 16px;
-  font-weight: 800;
- }
-
- .cal-subtitle {
-  font-size: 12px;
-  color: var(--muted);
-  margin-bottom: 10px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
- }
-
- .weekdays {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  text-align: center;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--muted);
-  margin-bottom: 6px;
- }
-
- .days-grid {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 6px;
- }
-
- .day-cell {
-  min-height: 44px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--card-inner);
-  color: var(--text);
-  font-size: 13px;
-  font-weight: 700;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  user-select: none;
-  position: relative;
-  padding: 2px;
- }
-
- .day-cell.empty {
-  background: transparent;
-  border: none;
-  cursor: default;
- }
-
- .day-cell.work {
-  background: var(--green-bg);
-  border-color: rgba(34, 197, 94, 0.55);
-  color: #86efac;
- }
-
- .day-cell.off {
-  background: var(--red-bg);
-  border-color: rgba(239, 68, 68, 0.55);
-  color: #fca5a5;
- }
-
- .day-note-dot {
-  font-size: 9px;
-  color: var(--amber);
-  line-height: 1;
-  margin-top: 2px;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
- }
-
- .note-box {
-  margin-top: 10px;
-  padding: 10px;
-  background: var(--card-inner);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  flex-wrap: wrap;
- }
-
- .note-box input {
-  flex: 1;
-  min-width: 160px;
- }
-
- .matrix-wrap {
-  overflow-x: auto;
-  margin-top: 8px;
- }
-
- table.matrix {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 11px;
- }
-
- table.matrix th, table.matrix td {
-  border: 1px solid var(--border);
-  padding: 5px 4px;
-  text-align: center;
-  white-space: nowrap;
- }
-
- table.matrix th.sticky-col, table.matrix td.sticky-col {
-  text-align: left;
-  padding-left: 8px;
-  position: sticky;
-  left: 0;
-  background: var(--card-inner);
-  z-index: 2;
- }
-
+  --blue: #38bdf8;
+  --blue-bg: rgba(56, 189, 248, 0.16);
+ }
+ * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+ body { margin: 0; background: var(--bg); color: var(--text); padding: 12px 12px 86px; }
+ .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
+ .header-card { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+ .venue-title { font-size: 18px; font-weight: 800; margin: 0 0 4px; }
+ .venue-sub { font-size: 12px; color: var(--muted); }
+ .pro-badge { background: var(--green-bg); color: var(--green); border: 1px solid rgba(34, 197, 94, 0.35); font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap; cursor: pointer; }
+ .free-badge { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; border: 1px solid var(--border); font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap; cursor: pointer; }
+ .quick-bar { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+ .btn-premium-top { background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(234, 179, 8, 0.18)); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.55); border-radius: 10px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+ .btn-support-top { background: var(--blue-bg); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 10px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+ .section-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+ .section-title { font-size: 15px; font-weight: 700; }
+ .action-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+ .btn-secondary { background: var(--card-inner); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 7px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+ .btn-secondary.active-pill { border-color: var(--green); color: #86efac; background: var(--green-bg); }
+ .btn-pro-action { background: rgba(245, 158, 11, 0.15); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45); border-radius: 10px; padding: 7px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+ .status-banner { display: none; margin-bottom: 10px; padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 600; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35); color: #bae6fd; }
+ .status-banner.show { display: block; }
+ .add-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+ .add-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+ input, select, textarea { width: 100%; background: var(--card-inner); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 9px 11px; font-size: 13px; outline: none; }
+ input::placeholder, textarea::placeholder { color: var(--muted); }
+ .btn-primary { width: 100%; background: var(--green); color: #052e16; border: none; border-radius: 10px; padding: 11px; font-size: 14px; font-weight: 800; cursor: pointer; margin-bottom: 12px; }
+ .btn-stars { width: 100%; background: linear-gradient(135deg, #f59e0b, #eab308); color: #1e1b04; border: none; border-radius: 10px; padding: 11px; font-size: 14px; font-weight: 800; cursor: pointer; }
+ .btn-danger { width: 100%; background: var(--red-bg); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 10px; padding: 10px; font-size: 13px; font-weight: 700; cursor: pointer; margin-top: 10px; }
+ .auth-screen { max-width: 440px; margin: 24px auto; }
+ .auth-box { background: var(--card-inner); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-top: 12px; }
+ .invite-box { background: rgba(34, 197, 94, 0.08); border: 1px dashed rgba(34, 197, 94, 0.5); border-radius: 12px; padding: 12px; margin-bottom: 14px; }
+ .invite-code { font-size: 18px; font-weight: 800; color: #86efac; letter-spacing: 1px; margin: 6px 0; }
+ .today-box { background: var(--card-inner); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; font-size: 12px; }
+ .today-title { font-weight: 700; margin-bottom: 6px; color: var(--text); display: flex; justify-content: space-between; align-items: center; }
+ .today-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+ .chip-work { background: var(--green-bg); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.35); padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+ .chip-none { color: var(--muted); font-size: 11px; }
+ .emp-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+ .emp-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--card-inner); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; cursor: pointer; }
+ .emp-row.active { border-color: var(--green); background: rgba(34, 197, 94, 0.12); }
+ .emp-info { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+ .emp-num { width: 24px; height: 24px; border-radius: 50%; background: rgba(148, 163, 184, 0.15); color: var(--muted); font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+ .emp-row.active .emp-num { background: var(--green); color: #052e16; }
+ .emp-name { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+ .emp-role { font-size: 12px; color: var(--muted); }
+ .emp-stats { font-size: 11px; color: var(--muted); text-align: right; white-space: nowrap; }
+ .btn-del { width: 28px; height: 28px; border-radius: 8px; border: 1px solid rgba(239, 68, 68, 0.35); background: rgba(239, 68, 68, 0.12); color: #fca5a5; font-size: 13px; font-weight: 700; cursor: pointer; flex-shrink: 0; }
+ .inv-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+ .sum-box { background: var(--card-inner); border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; text-align: center; }
+ .sum-label { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+ .sum-val { font-size: 14px; font-weight: 800; }
+ .zone-filter-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+ .inv-item-card { background: var(--card-inner); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+ .inv-item-card.low-stock { border-color: rgba(239, 68, 68, 0.65); background: rgba(239, 68, 68, 0.08); }
+ .inv-item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+ .inv-zone-tag { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: rgba(148, 163, 184, 0.16); color: #cbd5e1; margin-left: 6px; }
+ .low-tag { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--red-bg); color: #fca5a5; margin-left: 6px; }
+ .inv-fields { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; align-items: center; }
+ .inv-field-wrap label { display: block; font-size: 10px; color: var(--muted); margin-bottom: 2px; }
+ .inv-field-wrap input { padding: 6px 8px; font-size: 12px; text-align: center; }
+ .diff-badge { padding: 6px 8px; border-radius: 8px; font-size: 11px; font-weight: 700; text-align: center; border: 1px solid var(--border); }
+ .diff-ok { background: var(--green-bg); color: #86efac; border-color: rgba(34, 197, 94, 0.4); }
+ .diff-short { background: var(--red-bg); color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); }
+ .diff-over { background: var(--amber-bg); color: #fcd34d; border-color: rgba(245, 158, 11, 0.45); }
+ .act-detail-box { background: var(--card-inner); border: 1px solid var(--green); border-radius: 12px; padding: 12px; margin-top: 10px; }
+ .act-detail-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
+ .act-detail-row:last-child { border-bottom: none; }
+ .modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.82); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 14px; }
+ .modal-card { width: 100%; max-width: 440px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; max-height: 90vh; overflow-y: auto; }
+ .plan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+ .plan-box { background: var(--card-inner); border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; }
+ .plan-box.featured { border-color: var(--amber); background: rgba(245, 158, 11, 0.1); }
+ .plan-price { font-size: 18px; font-weight: 800; color: #fcd34d; margin: 6px 0; }
+ .calc-display-box { background: var(--card-inner); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; text-align: right; }
+ .calc-expr { font-size: 12px; color: var(--muted); min-height: 16px; word-break: break-all; }
+ .calc-main { font-size: 24px; font-weight: 800; color: var(--text); margin-top: 2px; word-break: break-all; }
+ .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+ .calc-btn { background: var(--card-inner); border: 1px solid var(--border); color: var(--text); border-radius: 12px; padding: 13px 6px; font-size: 16px; font-weight: 700; cursor: pointer; }
+ .calc-btn.op { color: #86efac; background: rgba(34, 197, 94, 0.12); border-color: rgba(34, 197, 94, 0.35); }
+ .calc-btn.warn { color: #fca5a5; background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.35); }
+ .calc-btn.eq { background: var(--green); color: #052e16; border: none; }
+ .calc-actions-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+ .templates-bar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; padding: 8px 10px; background: var(--card-inner); border: 1px solid var(--border); border-radius: 12px; font-size: 12px; }
+ .hours-inline { display: flex; align-items: center; gap: 4px; margin-left: auto; color: var(--muted); }
+ .hours-inline input { width: 54px; padding: 5px 7px; font-size: 12px; text-align: center; }
+ .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+ .cal-nav-btn { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-inner); color: var(--text); font-size: 14px; cursor: pointer; }
+ .cal-month-title { font-size: 16px; font-weight: 800; }
+ .cal-subtitle { font-size: 12px; color: var(--muted); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+ .weekdays { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+ .days-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+ .day-cell { min-height: 44px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-inner); color: var(--text); font-size: 13px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; user-select: none; padding: 2px; }
+ .day-cell.empty { background: transparent; border: none; cursor: default; }
+ .day-cell.work { background: var(--green-bg); border-color: rgba(34, 197, 94, 0.55); color: #86efac; }
+ .day-cell.off { background: var(--red-bg); border-color: rgba(239, 68, 68, 0.55); color: #fca5a5; }
+ .day-note-dot { font-size: 9px; color: var(--amber); line-height: 1; margin-top: 2px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+ .note-box { margin-top: 10px; padding: 10px; background: var(--card-inner); border: 1px solid var(--border); border-radius: 12px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+ .note-box input { flex: 1; min-width: 160px; }
+ .matrix-wrap { overflow-x: auto; margin-top: 8px; }
+ table.matrix { width: 100%; border-collapse: collapse; font-size: 11px; }
+ table.matrix th, table.matrix td { border: 1px solid var(--border); padding: 5px 4px; text-align: center; white-space: nowrap; }
+ table.matrix th.sticky-col, table.matrix td.sticky-col { text-align: left; padding-left: 8px; position: sticky; left: 0; background: var(--card-inner); z-index: 2; }
  .m-work { background: var(--green-bg); color: #86efac; font-weight: 700; }
  .m-off { background: var(--red-bg); color: #fca5a5; font-weight: 700; }
-
- .legend {
-  display: flex;
-  gap: 14px;
-  margin-top: 12px;
-  font-size: 12px;
-  color: var(--muted);
-  flex-wrap: wrap;
- }
-
- .legend-item {
-  display: flex;
-  align-items: center;
-  gap: 6px;
- }
-
- .dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
- }
-
+ .legend { display: flex; gap: 14px; margin-top: 12px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+ .legend-item { display: flex; align-items: center; gap: 6px; }
+ .dot { width: 10px; height: 10px; border-radius: 50%; }
  .dot.work { background: var(--green); }
  .dot.off { background: var(--red); }
  .dot.none { background: #475569; }
-
- .zone-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 8px 0 12px;
- }
-
- .zone-pill {
-  background: var(--card-inner);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 5px 10px;
-  font-size: 12px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
- }
-
- .bottom-nav {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 64px;
-  background: var(--card);
-  border-top: 1px solid var(--border);
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  z-index: 20;
- }
-
- .bottom-nav button {
-  background: none;
-  border: none;
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 700;
-  cursor: pointer;
-  padding: 4px 2px;
- }
-
- .bottom-nav button.active {
-  color: var(--green);
- }
-
- .hidden {
-  display: none !important;
- }
-
+ .zone-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+ .zone-pill { background: var(--card-inner); border: 1px solid var(--border); border-radius: 999px; padding: 5px 10px; font-size: 12px; display: inline-flex; align-items: center; gap: 6px; }
+ .toggle-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+ .toggle-row:last-child { border-bottom: none; }
+ .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 64px; background: var(--card); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); z-index: 20; }
+ .bottom-nav button { background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 700; cursor: pointer; padding: 4px 2px; }
+ .bottom-nav button.active { color: var(--green); }
+ .hidden { display: none !important; }
  @media print {
   @page { margin: 10mm; }
   body.landscape-print { size: landscape; }
   body { background: #ffffff !important; color: #000000 !important; padding: 0 !important; }
   .bottom-nav, .add-grid, .add-grid-3, .btn-primary, .btn-secondary, .btn-pro-action, .btn-del, .btn-danger,
   .cal-nav-btn, .templates-bar, .note-box, .status-banner, .zone-filter-bar, .act-detail-box, .invite-box,
-  .modal-backdrop, .quick-bar {
-   display: none !important;
-  }
-  .card, .today-box, .inv-item-card, .sum-box {
-   background: #ffffff !important; color: #000000 !important; border: 1px solid #cbd5e1 !important;
-  }
+  .modal-backdrop, .quick-bar { display: none !important; }
+  .card, .today-box, .inv-item-card, .sum-box { background: #ffffff !important; color: #000000 !important; border: 1px solid #cbd5e1 !important; }
  }
  </style>
 </head>
@@ -908,7 +153,7 @@
 
  <div id="statusBanner" class="status-banner"></div>
 
- <!-- ЕКРАН ВХОДУ / ОНБОРДИНГУ -->
+ <!-- ЕКРАН ВХОДУ -->
  <div id="authScreen" class="auth-screen hidden">
   <div class="card">
    <div class="section-head" style="margin-bottom:4px;">
@@ -916,23 +161,19 @@
     <span class="pro-badge" id="authUserIdBadge">ID: —</span>
    </div>
    <div class="venue-sub">Індивідуальний вхід. Створіть свій заклад або приєднайтеся за кодом запрошення.</div>
-
    <div class="quick-bar">
     <button type="button" class="btn-support-top js-open-support">🆘 Підтримка (@HELP_Suporrt)</button>
    </div>
-
    <div class="auth-box">
     <div class="section-title" style="margin-bottom:8px;">🏢 Створити свій заклад</div>
     <input id="createVenueName" placeholder="Назва закладу (напр. Мій Ресторан)" style="margin-bottom:8px;" />
     <button type="button" id="btnCreateVenue" class="btn-primary" style="margin-bottom:0;">Створити заклад і отримати код</button>
    </div>
-
    <div class="auth-box">
     <div class="section-title" style="margin-bottom:8px;">🔑 Приєднатися за інвайт-кодом</div>
     <input id="joinInviteCode" placeholder="Введіть код (напр. KAVK-4821)" style="margin-bottom:8px; text-transform:uppercase;" />
     <button type="button" id="btnJoinByCode" class="btn-secondary" style="width:100%; padding:10px; font-weight:700;">Приєднатися до обліку закладу</button>
    </div>
-
    <div class="auth-box" id="savedVenuesBox">
     <div class="section-head" style="margin-bottom:8px;">
      <div class="section-title">🗂 Збережені заклади на цьому пристрої</div>
@@ -952,13 +193,15 @@
      <div class="venue-sub" id="headerUserMeta">Ревізор Pro • Індивідуальний облік</div>
     </div>
     <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
-     <span class="pro-badge" id="headerSubBadge" title="Натисніть для керування підпискою">FREE</span>
+     <span class="pro-badge" id="headerSubBadge">FREE</span>
      <span class="venue-sub" id="headerRoleBadge">Власник</span>
     </div>
    </div>
    <div class="quick-bar">
     <button type="button" id="btnHeaderPremium" class="btn-premium-top">💎 Преміум</button>
-    <button type="button" id="btnHeaderSupport" class="btn-support-top js-open-support">🆘 Підтримка</button>
+    <button type="button" id="btnHeaderOrders" class="btn-secondary">🛒 Замовлення (<span id="lowStockBadgeCount">0</span>)</button>
+    <button type="button" id="btnHeaderAnalytics" class="btn-pro-action">📈 Аналітика PRO</button>
+    <button type="button" class="btn-support-top js-open-support">🆘 Підтримка</button>
    </div>
   </div>
 
@@ -971,6 +214,7 @@
       <button type="button" id="btnInvScan" class="btn-pro-action">📷 Штрих-код PRO</button>
       <button type="button" id="btnInvVoice" class="btn-pro-action">🎤 Голос PRO</button>
       <button type="button" id="btnInvPhoto" class="btn-pro-action">📸 Накладна PRO</button>
+      <button type="button" id="btnInvOrderList" class="btn-secondary">🛒 Закупівля</button>
       <button type="button" id="btnInvCopy" class="btn-secondary">📋 Копіювати</button>
       <button type="button" id="btnInvPrint" class="btn-pro-action">🖨 Друк PRO</button>
       <button type="button" id="btnInvExcel" class="btn-pro-action">📊 Excel PRO</button>
@@ -978,49 +222,38 @@
     </div>
 
     <div class="inv-summary">
-     <div class="sum-box">
-      <div class="sum-label">Позицій</div>
-      <div class="sum-val" id="invTotalCount">0</div>
-     </div>
-     <div class="sum-box">
-      <div class="sum-label">Збігається</div>
-      <div class="sum-val" style="color:#86efac;" id="invOkCount">0</div>
-     </div>
-     <div class="sum-box">
-      <div class="sum-label">Розбіжності</div>
-      <div class="sum-val" style="color:#fca5a5;" id="invDiffCount">0</div>
-     </div>
+     <div class="sum-box"><div class="sum-label">Позицій</div><div class="sum-val" id="invTotalCount">0</div></div>
+     <div class="sum-box"><div class="sum-label">Критично</div><div class="sum-val" style="color:#fca5a5;" id="invLowCount">0</div></div>
+     <div class="sum-box"><div class="sum-label">Розбіжності</div><div class="sum-val" style="color:#fcd34d;" id="invDiffCount">0</div></div>
     </div>
-    <div class="sum-box" style="margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; padding:8px 12px;">
+    <div class="sum-box owner-only" style="margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; padding:8px 12px;">
      <span class="sum-label" style="margin:0;">Підсумок розбіжностей у грошах:</span>
      <span class="sum-val" id="invTotalMoneyDiff" style="color:#cbd5e1;">0 грн</span>
     </div>
 
     <div class="zone-filter-bar" id="invZoneFilters"></div>
 
-    <div class="add-grid">
+    <div class="add-grid owner-only">
      <input id="invItemName" placeholder="Товар / продукт (напр. Баранина)" />
      <select id="invItemZone"></select>
     </div>
-    <div class="add-grid">
+    <div class="add-grid-3 owner-only">
      <select id="invItemUnit">
-      <option value="кг">кг</option>
-      <option value="л">л</option>
-      <option value="шт">шт</option>
-      <option value="уп">уп</option>
-      <option value="порц">порц</option>
+      <option value="кг">кг</option><option value="л">л</option><option value="шт">шт</option><option value="уп">уп</option><option value="порц">порц</option>
      </select>
-     <input id="invItemPrice" type="number" step="0.01" placeholder="Ціна за од. (грн)" />
+     <input id="invItemPrice" type="number" step="0.01" placeholder="Ціна (грн)" />
+     <input id="invItemMinQty" type="number" step="0.01" placeholder="Мін. залишок" />
     </div>
-    <div class="add-grid">
+    <div class="add-grid owner-only">
      <input id="invItemPlan" type="number" step="0.01" placeholder="Облік (план)" />
      <input id="invItemFact" type="number" step="0.01" placeholder="Факт (на складі)" />
     </div>
-    <button type="button" id="btnAddInv" class="btn-primary">+ Додати позицію в акт ревізії</button>
+    <input id="invItemSupplier" class="owner-only" placeholder="Постачальник (для автозамовлень, необов'язково)" style="margin-bottom:8px;" />
+    <button type="button" id="btnAddInv" class="btn-primary owner-only">+ Додати позицію в акт ревізії</button>
 
     <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
      <button type="button" id="btnInvSaveAct" class="btn-secondary">💾 Зберегти акт в історію</button>
-     <button type="button" id="btnInvResetFacts" class="btn-secondary">🔄 Нова ревізія (обнулити факт)</button>
+     <button type="button" id="btnInvResetFacts" class="btn-secondary owner-only">🔄 Нова ревізія (обнулити факт)</button>
     </div>
 
     <div id="inventoryList"></div>
@@ -1038,9 +271,9 @@
    <div class="card">
     <div class="section-head" style="margin-bottom:8px;">
      <div class="section-title">📜 Журнал руху та аудит змін</div>
-     <button type="button" id="btnClearMovementLog" class="btn-secondary" style="padding:5px 8px; font-size:11px;">Очистити журнал</button>
+     <button type="button" id="btnClearMovementLog" class="btn-secondary owner-only" style="padding:5px 8px; font-size:11px;">Очистити журнал</button>
     </div>
-    <div class="venue-sub" style="margin-bottom:8px;">Приходи, списання з причинами, переміщення між зонами та правки залишків (хто, коли і що змінив).</div>
+    <div class="venue-sub" style="margin-bottom:8px;">Приходи, списання з причинами, переміщення між зонами та правки залишків.</div>
     <ul id="movementLogList" class="emp-list"></ul>
    </div>
   </div>
@@ -1052,77 +285,65 @@
      <div class="section-title">🧮 Калькулятор для ревізії та кухні</div>
      <button type="button" id="btnCalcClearHist" class="btn-secondary">Очистити історію</button>
     </div>
-
-    <div class="calc-display-box">
-     <div class="calc-expr" id="calcExpr">0</div>
-     <div class="calc-main" id="calcMain">0</div>
-    </div>
-
+    <div class="calc-display-box"><div class="calc-expr" id="calcExpr">0</div><div class="calc-main" id="calcMain">0</div></div>
     <div class="calc-grid" id="calcGrid">
      <button type="button" class="calc-btn warn" data-act="clear">C</button>
      <button type="button" class="calc-btn warn" data-act="back">⌫</button>
      <button type="button" class="calc-btn op" data-val="%">%</button>
      <button type="button" class="calc-btn op" data-val="/">÷</button>
-
      <button type="button" class="calc-btn" data-val="7">7</button>
      <button type="button" class="calc-btn" data-val="8">8</button>
      <button type="button" class="calc-btn" data-val="9">9</button>
      <button type="button" class="calc-btn op" data-val="*">×</button>
-
      <button type="button" class="calc-btn" data-val="4">4</button>
      <button type="button" class="calc-btn" data-val="5">5</button>
      <button type="button" class="calc-btn" data-val="6">6</button>
      <button type="button" class="calc-btn op" data-val="-">−</button>
-
      <button type="button" class="calc-btn" data-val="1">1</button>
      <button type="button" class="calc-btn" data-val="2">2</button>
      <button type="button" class="calc-btn" data-val="3">3</button>
      <button type="button" class="calc-btn op" data-val="+">+</button>
-
      <button type="button" class="calc-btn" data-val="00">00</button>
      <button type="button" class="calc-btn" data-val="0">0</button>
      <button type="button" class="calc-btn" data-val=".">.</button>
      <button type="button" class="calc-btn eq" data-act="eval">=</button>
     </div>
-
     <div class="calc-actions-row">
      <button type="button" id="btnCalcCopy" class="btn-secondary">📋 Копіювати результат</button>
      <button type="button" id="btnCalcToFact" class="btn-secondary">📥 Вставити у «Факт» переобліку</button>
     </div>
    </div>
-
    <div class="card">
     <div class="section-title" style="margin-bottom:8px;">🧾 Журнал обчислень</div>
     <ul id="calcHistoryList" class="emp-list"></ul>
    </div>
   </div>
 
-  <!-- ВКЛАДКА 3: ГРАФІК -->
+  <!-- ВКЛАДКА 3: ГРАФІК І ЗП -->
   <div id="tab-schedule">
    <div class="card">
     <div class="section-head">
-     <div class="section-title">👥 Команда та змінні графіки</div>
+     <div class="section-title">👥 Команда, змінні графіки та ЗП</div>
      <div class="action-btns">
       <button type="button" id="btnCopy" class="btn-secondary">📋 Копіювати</button>
       <button type="button" id="btnPrint" class="btn-pro-action">🖨 Друк PRO</button>
       <button type="button" id="btnExcel" class="btn-pro-action">📊 Excel PRO</button>
      </div>
     </div>
-
     <div class="today-box">
-     <div class="today-title">
-      <span id="todayLabel">Сьогодні в зміні:</span>
-      <span id="todayCount" style="color: var(--muted); font-weight: 500;"></span>
-     </div>
+     <div class="today-title"><span id="todayLabel">Сьогодні в зміні:</span><span id="todayCount" style="color:var(--muted); font-weight:500;"></span></div>
      <div class="today-chips" id="todayChips"></div>
     </div>
-
-    <div class="add-grid">
-     <input id="empNameInput" placeholder="Ім'я (напр. Марина)" />
-     <input id="empRoleInput" placeholder="Посада (Кухар)" />
+    <div class="sum-box owner-only" style="margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; padding:8px 12px;">
+     <span class="sum-label" style="margin:0;">Зарплатний фонд за місяць (оцінка):</span>
+     <span class="sum-val" id="totalPayrollVal" style="color:#86efac;">0 грн</span>
     </div>
-    <button type="button" id="btnAddEmp" class="btn-primary">+ Додати співробітника</button>
-
+    <div class="add-grid-3 owner-only">
+     <input id="empNameInput" placeholder="Ім'я (Марина)" />
+     <input id="empRoleInput" placeholder="Посада (Кухар)" />
+     <input id="empRateInput" type="number" step="1" placeholder="Ставка (грн/год)" />
+    </div>
+    <button type="button" id="btnAddEmp" class="btn-primary owner-only">+ Додати співробітника</button>
     <ul id="employeeList" class="emp-list"></ul>
    </div>
 
@@ -1134,88 +355,53 @@
      </div>
      <button type="button" id="btnLandscape" class="btn-secondary">↔ Альбомний друк: ВИМК</button>
     </div>
-
     <div class="templates-bar">
-     <span style="color: var(--muted); font-weight: 600;">Шаблони:</span>
+     <span style="color:var(--muted); font-weight:600;">Шаблони:</span>
      <button type="button" id="btnTpl22" class="btn-secondary">2/2</button>
      <button type="button" id="btnTpl52" class="btn-secondary">5/2</button>
-     <button type="button" id="btnCopyPrev" class="btn-secondary">↩ Копія з мин. міс.</button>
+     <button type="button" id="btnCopyPrev" class="btn-secondary">↩ Копія</button>
      <button type="button" id="btnClearMonth" class="btn-secondary">Очистити</button>
-
-     <div class="hours-inline">
-      <span>Год/зміна:</span>
-      <input id="hoursPerShift" type="number" min="1" max="24" value="10" />
-     </div>
+     <div class="hours-inline"><span>Год/зміна:</span><input id="hoursPerShift" type="number" min="1" max="24" value="10" /></div>
     </div>
-
     <div class="cal-header">
      <button type="button" id="btnPrevMonth" class="cal-nav-btn">◀</button>
      <div class="cal-month-title" id="monthTitle">Грудень 2026</div>
      <button type="button" id="btnNextMonth" class="cal-nav-btn">▶</button>
     </div>
-
     <div id="singleView">
-     <div class="cal-subtitle">
-      <span id="selectedEmpLabel">Графік: —</span>
-      <span id="monthSummaryLabel"></span>
-     </div>
-
-     <div class="weekdays">
-      <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Нд</div>
-     </div>
-
+     <div class="cal-subtitle"><span id="selectedEmpLabel">Графік: —</span><span id="monthSummaryLabel"></span></div>
+     <div class="weekdays"><div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Нд</div></div>
      <div class="days-grid" id="daysGrid"></div>
-
      <div class="note-box">
-      <span id="noteDayLabel" style="font-size: 12px; color: var(--muted); font-weight: 600;">Примітка до дня:</span>
+      <span id="noteDayLabel" style="font-size:12px; color:var(--muted); font-weight:600;">Примітка до дня:</span>
       <input id="dayNoteInput" placeholder="Напр. Бенкет, санітарний день..." />
       <button type="button" id="btnSaveNote" class="btn-secondary">Зберегти</button>
      </div>
     </div>
-
-    <div id="matrixView" class="matrix-wrap hidden">
-     <table class="matrix" id="matrixTable"></table>
-    </div>
-
+    <div id="matrixView" class="matrix-wrap hidden"><table class="matrix" id="matrixTable"></table></div>
     <div class="legend">
      <div class="legend-item"><span class="dot work"></span> Робочий день (Р)</div>
      <div class="legend-item"><span class="dot off"></span> Вихідний (В)</div>
      <div class="legend-item"><span class="dot none"></span> Не задано</div>
-     <div class="legend-item" style="color: var(--amber);">• Примітка до дня</div>
+     <div class="legend-item" style="color:var(--amber);">• Примітка до дня</div>
     </div>
    </div>
   </div>
 
-  <!-- ВКЛАДКА 4: ЗАКЛАД, ПІДПИСКА PRO І ЗОНИ -->
+  <!-- ВКЛАДКА 4: ЗАКЛАД, РОЛІ, СПОВІЩЕННЯ, PRO -->
   <div id="tab-venue" class="hidden">
    <div class="card">
     <div class="section-head">
      <div class="section-title">⭐ Преміум-підписка (Telegram Stars)</div>
      <span class="pro-badge" id="venueSubStatus">FREE</span>
     </div>
-    <div class="venue-sub" id="venueSubExpiry">Доступні безкоштовні функції (до 3 працівників, до 10 позицій, до 3 актів).</div>
-
+    <div class="venue-sub" id="venueSubExpiry">Доступні безкоштовні функції.</div>
     <div class="plan-grid">
-     <div class="plan-box">
-      <div style="font-weight:700;">1 місяць</div>
-      <div class="plan-price">500 ⭐</div>
-      <div class="venue-sub" style="margin-bottom:8px;">30 днів PRO</div>
-      <button type="button" id="btnBuyMonth" class="btn-stars">Купити 500 ⭐</button>
-     </div>
-     <div class="plan-box featured">
-      <div style="font-weight:700;">1 рік (-70%)</div>
-      <div class="plan-price">1800 ⭐</div>
-      <div class="venue-sub" style="margin-bottom:8px;">365 днів PRO</div>
-      <button type="button" id="btnBuyYear" class="btn-stars">Купити 1800 ⭐</button>
-     </div>
+     <div class="plan-box"><div style="font-weight:700;">1 місяць</div><div class="plan-price">500 ⭐</div><button type="button" id="btnBuyMonth" class="btn-stars">Купити 500 ⭐</button></div>
+     <div class="plan-box featured"><div style="font-weight:700;">1 рік (-70%)</div><div class="plan-price">1800 ⭐</div><button type="button" id="btnBuyYear" class="btn-stars">Купити 1800 ⭐</button></div>
     </div>
-
-    <div class="venue-sub" style="margin-bottom:10px;">
-     У PRO входить: сканер штрих-кодів, голосовий ввід продуктів, безліміт працівників/позицій/актів, експорт Excel/CSV та друк.
-    </div>
-
     <div class="auth-box" style="margin-top:10px;">
-     <div class="section-title" style="margin-bottom:6px;">🔐 Активація PRO за кодом (для адмінів / відновлення)</div>
+     <div class="section-title" style="margin-bottom:6px;">🔐 Активація PRO за кодом</div>
      <div style="display:flex; gap:8px;">
       <input id="adminProCodeInput" placeholder="Введіть код активації PRO" />
       <button type="button" id="btnApplyAdminProCode" class="btn-secondary">Активувати</button>
@@ -1224,47 +410,72 @@
    </div>
 
    <div class="card">
+    <div class="section-title" style="margin-bottom:8px;">🔔 Сповіщення бота та нагадування</div>
+    <div class="toggle-row">
+     <span>Ранкове зведення (хто на зміні + стоп-лист)</span>
+     <input id="cfgMorningDigest" type="checkbox" style="width:auto;" />
+    </div>
+    <div class="toggle-row">
+     <span>Алерти про критичні залишки (`min_qty`)</span>
+     <input id="cfgLowStockAlerts" type="checkbox" style="width:auto;" />
+    </div>
+    <div class="toggle-row">
+     <span>Час ранкового зведення</span>
+     <input id="cfgDigestTime" type="time" value="09:00" style="width:110px; padding:5px 8px;" />
+    </div>
+    <div class="toggle-row">
+     <span>Нагадування про переоблік (щонеділі)</span>
+     <input id="cfgInventoryRemind" type="checkbox" style="width:auto;" />
+    </div>
+    <div class="venue-sub" style="margin-top:8px;">
+     Команди прямо в чаті бота:<br>
+     • <code>/writeoff Баранина 1.5 кг псування</code><br>
+     • <code>/stock Олія</code> • <code>/today</code> • <code>/order</code><br>
+     • Або просто киньте <strong>фото накладної</strong> в чат боту!
+    </div>
+    <button type="button" id="btnSaveNotifications" class="btn-secondary" style="width:100%; margin-top:8px;">💾 Зберегти налаштування сповіщень</button>
+   </div>
+
+   <div class="card">
+    <div class="section-title" style="margin-bottom:8px;">🛡 Керування роллю (режим доступу)</div>
+    <div class="venue-sub" style="margin-bottom:8px;">Оберіть роль для тесту або обмеження доступу персоналу (кухарі не бачать ціни, суми розбіжностей і не можуть видаляти позиції).</div>
+    <select id="userRoleSelect" style="margin-bottom:8px;">
+     <option value="Власник">Власник / Адмін (повний доступ)</option>
+     <option value="Кухар">Кухар / Бармен (тільки факт, списання і графік)</option>
+    </select>
+   </div>
+
+   <div class="card">
     <div class="section-head">
      <div class="section-title">⚙️ Заклад, інвайт-код і зони</div>
      <button type="button" id="btnBackFromVenue" class="btn-secondary">← До графіка</button>
     </div>
-
     <div class="invite-box">
-     <div class="venue-sub">Код запрошення для співробітників цього закладу:</div>
+     <div class="venue-sub">Код запрошення для співробітників:</div>
      <div class="invite-code" id="venueInviteCode">—</div>
      <div class="action-btns">
       <button type="button" id="btnCopyInviteCode" class="btn-secondary">📋 Копіювати код</button>
       <button type="button" id="btnCopyInviteLink" class="btn-secondary">🔗 Посилання для бота</button>
      </div>
     </div>
-
     <div class="venue-sub" style="margin-bottom: 6px;">Назва закладу:</div>
     <input id="venueNameInput" style="margin-bottom: 10px;" />
-    <button type="button" id="btnSaveVenue" class="btn-primary">Зберегти назву закладу</button>
-
+    <button type="button" id="btnSaveVenue" class="btn-primary owner-only">Зберегти назву закладу</button>
     <div class="venue-sub" style="margin-bottom: 6px;">Робочі зони закладу:</div>
     <div class="zone-tags" id="zonesList"></div>
-    <div style="display:flex; gap:8px;">
+    <div style="display:flex; gap:8px;" class="owner-only">
      <input id="newZoneInput" placeholder="Нова зона (напр. Кондитерський цех)" />
      <button type="button" id="btnAddZone" class="btn-secondary">Додати</button>
     </div>
-
-    <div style="margin-top:14px;">
-     <button type="button" class="btn-support-top js-open-support" style="width:100%; padding:10px;">🆘 Підтримка / Ідеї / Повідомити про помилку (@HELP_Suporrt)</button>
-    </div>
-
     <div class="auth-box" style="margin-top:14px;">
-     <div class="section-title" style="margin-bottom:6px;">🔌 Підключення бекенду та сервісного токена</div>
-     <div class="venue-sub" style="margin-bottom:6px;">URL сервера (Railway):</div>
+     <div class="section-title" style="margin-bottom:6px;">🔌 Підключення бекенду</div>
      <input id="backendUrlInput" placeholder="https://invetariztion-production.up.railway.app" style="margin-bottom:8px;" />
-     <div class="venue-sub" style="margin-bottom:6px;">Сервісний / API токен (якщо налаштовано на бекенді):</div>
-     <input id="serviceTokenInput" type="password" placeholder="Вставте токен або залиште порожнім" style="margin-bottom:8px;" />
-     <button type="button" id="btnSaveBackendConfig" class="btn-secondary" style="width:100%; padding:9px; font-weight:700;">💾 Зберегти сервер і токен</button>
+     <input id="serviceTokenInput" type="password" placeholder="API / Service Token (необов'язково)" style="margin-bottom:8px;" />
+     <button type="button" id="btnSaveBackendConfig" class="btn-secondary" style="width:100%;">💾 Зберегти сервер і токен</button>
     </div>
-
     <button type="button" id="btnLeaveVenue" class="btn-secondary" style="width:100%; padding:10px; margin-top:10px;">🚪 Вийти із закладу / Змінити акаунт</button>
-    <button type="button" id="btnDeleteVenue" class="btn-danger">🗑 Видалити цей заклад</button>
-    <button type="button" id="btnWipeAllVenues" class="btn-danger" style="margin-top:8px;">🧹 Видалити всі заклади та почати спочатку</button>
+    <button type="button" id="btnDeleteVenue" class="btn-danger owner-only">🗑 Видалити цей заклад</button>
+    <button type="button" id="btnWipeAllVenues" class="btn-danger owner-only" style="margin-top:8px;">🧹 Видалити всі заклади та почати спочатку</button>
    </div>
   </div>
 
@@ -1276,35 +487,53 @@
   </div>
  </div>
 
+ <!-- МОДАЛЬНЕ ВІКНО: СПИСОК ЗАКУПІВЕЛЬ (ЗАМОВЛЕННЯ ПОСТАЧАЛЬНИКАМ) -->
+ <div id="orderModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+   <div class="section-head">
+    <div class="section-title">🛒 Автозамовлення постачальникам</div>
+    <button type="button" id="btnCloseOrderModal" class="btn-secondary">✕</button>
+   </div>
+   <div class="venue-sub" style="margin-bottom:8px;">
+    Позиції, де залишок нижчий за <code>Мін. залишок</code> або <code>План</code>, згруповані за постачальниками.
+   </div>
+   <textarea id="orderListText" rows="10" readonly style="font-size:12px; margin-bottom:10px;"></textarea>
+   <div style="display:flex; gap:8px;">
+    <button type="button" id="btnCopyOrderList" class="btn-primary" style="margin-bottom:0; flex:1;">📋 Копіювати список</button>
+    <button type="button" id="btnShareOrderList" class="btn-secondary" style="flex:1;">📤 Поділитися</button>
+   </div>
+  </div>
+ </div>
+
+ <!-- МОДАЛЬНЕ ВІКНО: АНАЛІТИКА ВТРАТ ТА ЗП (PRO) -->
+ <div id="analyticsModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+   <div class="section-head">
+    <div class="section-title">📈 Аналітика втрат та ЗП (PRO)</div>
+    <button type="button" id="btnCloseAnalytics" class="btn-secondary">✕</button>
+   </div>
+   <div id="analyticsContent"></div>
+  </div>
+ </div>
+
  <!-- МОДАЛЬНЕ ВІКНО: СКАНЕР ШТРИХ-КОДІВ (PRO) -->
  <div id="scannerModal" class="modal-backdrop hidden">
   <div class="modal-card">
-   <div class="section-head">
-    <div class="section-title">📷 Сканер штрих-коду (PRO)</div>
-    <button type="button" id="btnCloseScanner" class="btn-secondary">✕</button>
-   </div>
-   <div class="venue-sub" style="margin-bottom:8px;">
-    Введіть або відскануйте штрих-код (EAN/UPC). Якщо код є в базі — товар підтягнеться автоматично.
-   </div>
+   <div class="section-head"><div class="section-title">📷 Сканер штрих-коду (PRO)</div><button type="button" id="btnCloseScanner" class="btn-secondary">✕</button></div>
    <div style="display:flex; gap:8px; margin-bottom:10px;">
-    <input id="barcodeInput" placeholder="Напр. 4820012345678 або 5449000000996" />
+    <input id="barcodeInput" placeholder="Напр. 4820012345678" />
     <button type="button" id="btnLookupBarcode" class="btn-secondary">Знайти</button>
    </div>
    <div class="action-btns" style="margin-bottom:10px;">
-    <button type="button" class="btn-secondary sample-code" data-code="4820012345678">Олія соняшникова</button>
-    <button type="button" class="btn-secondary sample-code" data-code="5449000000996">Напій Coca-Cola</button>
-    <button type="button" class="btn-secondary sample-code" data-code="4820000001122">Борошно пшеничне</button>
+    <button type="button" class="btn-secondary sample-code" data-code="4820012345678">Олія</button>
+    <button type="button" class="btn-secondary sample-code" data-code="5449000000996">Coca-Cola</button>
+    <button type="button" class="btn-secondary sample-code" data-code="4820000001122">Борошно</button>
    </div>
    <div id="barcodeResultBox" class="auth-box hidden">
     <div id="barcodeFoundTitle" style="font-weight:700; margin-bottom:8px;"></div>
     <div class="add-grid">
      <input id="scanProdName" placeholder="Назва товару" />
-     <select id="scanProdUnit">
-      <option value="шт">шт</option>
-      <option value="кг">кг</option>
-      <option value="л">л</option>
-      <option value="уп">уп</option>
-     </select>
+     <select id="scanProdUnit"><option value="шт">шт</option><option value="кг">кг</option><option value="л">л</option><option value="уп">уп</option></select>
     </div>
     <div class="add-grid">
      <input id="scanProdPlan" type="number" step="0.01" placeholder="Облік (план)" />
@@ -1315,16 +544,11 @@
   </div>
  </div>
 
- <!-- МОДАЛЬНЕ ВІКНО: ГОЛОСОВИЙ ВВІД ПРОДУКТІВ (PRO) -->
+ <!-- МОДАЛЬНЕ ВІКНО: ГОЛОСОВИЙ ВВІД (PRO) -->
  <div id="voiceModal" class="modal-backdrop hidden">
   <div class="modal-card">
-   <div class="section-head">
-    <div class="section-title">🎤 Голосовий ввід продуктів (PRO)</div>
-    <button type="button" id="btnCloseVoice" class="btn-secondary">✕</button>
-   </div>
-   <div class="venue-sub" style="margin-bottom:8px;">
-    Надиктуйте або введіть фразу, наприклад: <em>«Картопля 25 кг факт 22»</em> або <em>«Молоко 12 л факт 12»</em>.
-   </div>
+   <div class="section-head"><div class="section-title">🎤 Голосовий ввід продуктів (PRO)</div><button type="button" id="btnCloseVoice" class="btn-secondary">✕</button></div>
+   <div class="venue-sub" style="margin-bottom:8px;">Надиктуйте: <em>«Картопля 25 кг факт 22»</em></div>
    <div style="display:flex; gap:8px; margin-bottom:8px;">
     <button type="button" id="btnStartSpeech" class="btn-secondary">🎙 Записати голосом</button>
     <button type="button" id="btnParseVoice" class="btn-secondary">⚡ Розпізнати текст</button>
@@ -1333,13 +557,7 @@
    <div id="voiceParsedBox" class="auth-box hidden">
     <div class="add-grid">
      <input id="voiceProdName" placeholder="Продукт" />
-     <select id="voiceProdUnit">
-      <option value="кг">кг</option>
-      <option value="л">л</option>
-      <option value="шт">шт</option>
-      <option value="уп">уп</option>
-      <option value="порц">порц</option>
-     </select>
+     <select id="voiceProdUnit"><option value="кг">кг</option><option value="л">л</option><option value="шт">шт</option><option value="уп">уп</option><option value="порц">порц</option></select>
     </div>
     <div class="add-grid">
      <input id="voiceProdPlan" type="number" step="0.01" placeholder="Облік (план)" />
@@ -1350,79 +568,51 @@
   </div>
  </div>
 
- <!-- МОДАЛЬНЕ ВІКНО: ОФОРМЛЕННЯ PRO -->
+ <!-- МОДАЛЬНЕ ВІКНО: PRO -->
  <div id="proModal" class="modal-backdrop hidden">
   <div class="modal-card">
-   <div class="section-head">
-    <div class="section-title">⭐ Тариф Ревізор PRO</div>
-    <button type="button" id="btnClosePro" class="btn-secondary">✕</button>
-   </div>
-   <div class="venue-sub">
-    Оплата через Telegram Stars для закладу. Після оплати PRO активується для всієї команди за інвайт-кодом.
-   </div>
+   <div class="section-head"><div class="section-title">⭐ Тариф Ревізор PRO</div><button type="button" id="btnClosePro" class="btn-secondary">✕</button></div>
    <div class="plan-grid">
-    <div class="plan-box">
-     <div style="font-weight:700;">1 місяць</div>
-     <div class="plan-price">500 ⭐</div>
-     <button type="button" id="btnModalBuyMonth" class="btn-stars">500 ⭐ / міс</button>
-    </div>
-    <div class="plan-box featured">
-     <div style="font-weight:700;">1 рік</div>
-     <div class="plan-price">1800 ⭐</div>
-     <button type="button" id="btnModalBuyYear" class="btn-stars">1800 ⭐ / рік</button>
-    </div>
+    <div class="plan-box"><div style="font-weight:700;">1 місяць</div><div class="plan-price">500 ⭐</div><button type="button" id="btnModalBuyMonth" class="btn-stars">500 ⭐ / міс</button></div>
+    <div class="plan-box featured"><div style="font-weight:700;">1 рік</div><div class="plan-price">1800 ⭐</div><button type="button" id="btnModalBuyYear" class="btn-stars">1800 ⭐ / рік</button></div>
    </div>
    <div class="venue-sub" style="margin-bottom:10px;">
-    • Сканер штрих-кодів та голосовий ввід продуктів<br>
-    • Безліміт співробітників, позицій і актів історії<br>
-    • Експорт у Excel/CSV та друк графіків/актів
+    • Сканер штрих-кодів, голосовий ввід і фото накладних<br>
+    • Аналітика втрат та автоматичний підрахунок ЗП<br>
+    • Безліміт працівників, позицій і актів, експорт Excel/CSV
    </div>
-   <button type="button" class="btn-support-top js-open-support" style="width:100%; padding:10px;">🆘 Потрібна допомога? Написати в @HELP_Suporrt</button>
+   <button type="button" class="btn-support-top js-open-support" style="width:100%; padding:10px;">🆘 Потрібна допомога? @HELP_Suporrt</button>
   </div>
  </div>
 
- <!-- МОДАЛЬНЕ ВІКНО: СКАНУВАННЯ НАКЛАДНОЇ ПО ФОТО (PRO) -->
+ <!-- МОДАЛЬНЕ ВІКНО: ФОТО НАКЛАДНОЇ (PRO) -->
  <div id="invoicePhotoModal" class="modal-backdrop hidden">
   <div class="modal-card">
-   <div class="section-head">
-    <div class="section-title">📸 Сканування накладної (PRO)</div>
-    <button type="button" id="btnCloseInvoicePhoto" class="btn-secondary">✕</button>
-   </div>
-   <div class="venue-sub" style="margin-bottom:8px;">
-    Зробіть фото накладної / чека постачальника або виберіть із галереї. AI розпізнає товари, кількість і ціну та підготує прихід.
-   </div>
+   <div class="section-head"><div class="section-title">📸 Сканування накладної (PRO)</div><button type="button" id="btnCloseInvoicePhoto" class="btn-secondary">✕</button></div>
    <input id="invoicePhotoInput" type="file" accept="image/*" capture="environment" style="margin-bottom:8px;" />
    <img id="invoicePhotoPreview" alt="Прев'ю накладної" class="hidden" style="width:100%; max-height:220px; object-fit:contain; border-radius:10px; border:1px solid var(--border); margin-bottom:8px;" />
-   <div style="display:flex; gap:8px; margin-bottom:10px;">
-    <button type="button" id="btnRecognizeInvoice" class="btn-primary" style="margin-bottom:0;">⚡ Розпізнати накладну</button>
-   </div>
+   <button type="button" id="btnRecognizeInvoice" class="btn-primary" style="margin-bottom:8px;">⚡ Розпізнати накладну</button>
    <div id="invoicePhotoStatus" class="venue-sub" style="margin-bottom:8px;"></div>
-   <div id="invoiceManualBox" class="auth-box" style="margin-top:0; margin-bottom:10px;">
-    <div class="venue-sub" style="margin-bottom:6px;">Або вставте текст з накладної (кожен рядок: <em>Назва; к-сть; од; ціна</em>):</div>
-    <textarea id="invoiceManualText" rows="3" style="width:100%; background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px; font-size:12px;" placeholder="Курина грудка; 15; кг; 185&#10;Сметана 20%; 5; шт; 62"></textarea>
+   <div class="auth-box" style="margin-top:0; margin-bottom:10px;">
+    <div class="venue-sub" style="margin-bottom:6px;">Або вставте рядки (<em>Назва; к-сть; од; ціна</em>):</div>
+    <textarea id="invoiceManualText" rows="3" placeholder="Куряче філе; 15; кг; 185&#10;Сметана 20%; 5; шт; 62"></textarea>
     <button type="button" id="btnParseManualInvoice" class="btn-secondary" style="width:100%; margin-top:6px;">Розібрати рядки</button>
    </div>
    <div id="invoiceParsedBox" class="hidden">
     <div class="section-title" style="margin-bottom:6px;">Розпізнані позиції:</div>
     <div id="invoiceParsedList" style="margin-bottom:10px;"></div>
-    <input id="invoiceSupplierInput" placeholder="Постачальник або № накладної (необов'язково)" style="margin-bottom:8px;" />
+    <input id="invoiceSupplierInput" placeholder="Постачальник або № накладної" style="margin-bottom:8px;" />
     <button type="button" id="btnApplyInvoiceItems" class="btn-primary" style="margin-bottom:0;">✅ Оприбуткувати всі позиції</button>
    </div>
   </div>
  </div>
 
- <!-- МОДАЛЬНЕ ВІКНО: ЕКСПОРТ EXCEL/CSV (ДЛЯ TELEGRAM WEBAPP) -->
+ <!-- МОДАЛЬНЕ ВІКНО: ЕКСПОРТ CSV -->
  <div id="exportCsvModal" class="modal-backdrop hidden">
   <div class="modal-card">
-   <div class="section-head">
-    <div class="section-title" id="exportCsvTitle">📊 Експорт CSV / Excel</div>
-    <button type="button" id="btnCloseExportCsv" class="btn-secondary">✕</button>
-   </div>
-   <div class="venue-sub" style="margin-bottom:8px;">
-    У Telegram WebApp пряме завантаження інколи блокується. Ви можете поділитися файлом, скопіювати таблицю або спробувати зберегти.
-   </div>
-   <textarea id="exportCsvText" rows="7" readonly style="width:100%; background:var(--card-inner); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px; font-size:11px; margin-bottom:10px;"></textarea>
-   <div style="display:flex; gap:8px; flex-wrap:wrap;">
+   <div class="section-head"><div class="section-title" id="exportCsvTitle">📊 Експорт CSV / Excel</div><button type="button" id="btnCloseExportCsv" class="btn-secondary">✕</button></div>
+   <textarea id="exportCsvText" rows="7" readonly style="font-size:11px; margin-bottom:10px;"></textarea>
+   <div style="display:flex; gap:8px;">
     <button type="button" id="btnExportShare" class="btn-primary" style="margin-bottom:0; flex:1;">📤 Поділитися / Зберегти</button>
     <button type="button" id="btnExportCopy" class="btn-secondary" style="flex:1;">📋 Копіювати CSV</button>
    </div>
@@ -1432,9 +622,7 @@
  <script>
  (function () {
   const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-  if (tg) {
-   try { tg.ready(); tg.expand(); } catch (e) {}
-  }
+  if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
 
   const BOT_USERNAME = "revizor_kitchen_bot";
   const SUPPORT_URL = "https://t.me/HELP_Suporrt";
@@ -1443,121 +631,81 @@
   const SERVICE_TOKEN_STORAGE_KEY = "revizor_service_token";
 
   function getApiBase() {
-   try {
-    const saved = localStorage.getItem(API_BASE_STORAGE_KEY);
-    if (saved && saved.trim()) return saved.trim().replace(/\/+$/, "");
-   } catch (e) {}
+   try { const s = localStorage.getItem(API_BASE_STORAGE_KEY); if (s && s.trim()) return s.trim().replace(/\/+$/, ""); } catch (e) {}
    return DEFAULT_API_BASE;
   }
-
   function getServiceToken() {
-   try {
-    return (localStorage.getItem(SERVICE_TOKEN_STORAGE_KEY) || "").trim();
-   } catch (e) {
-    return "";
-   }
+   try { return (localStorage.getItem(SERVICE_TOKEN_STORAGE_KEY) || "").trim(); } catch (e) { return ""; }
   }
 
-  const FREE_LIMITS = {
-   maxEmployees: 3,
-   maxInventoryItems: 10,
-   maxActsHistory: 3
-  };
-
+  const FREE_LIMITS = { maxEmployees: 3, maxInventoryItems: 10, maxActsHistory: 3 };
   const BARCODE_CATALOG = {
    "4820012345678": { name: "Олія соняшникова рафінована", unit: "л" },
    "5449000000996": { name: "Напій Coca-Cola", unit: "шт" },
    "4820000001122": { name: "Борошно пшеничне вищого ґатунку", unit: "кг" }
   };
-
-  const MONTHS_UK = [
-   "Січень", "Лютий", "Березень", "Квітень", "Травень", "Червень",
-   "Липень", "Серпень", "Вересень", "Жовтень", "Листопад", "Грудень"
-  ];
+  const MONTHS_UK = ["Січень", "Лютий", "Березень", "Квітень", "Травень", "Червень", "Липень", "Серпень", "Вересень", "Жовтень", "Листопад", "Грудень"];
 
   function resolveTelegramUser() {
-   if (tg && typeof tg.ready === "function") {
-    try { tg.ready(); } catch (e) {}
-   }
-   if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) {
-    return tg.initDataUnsafe.user;
-   }
+   if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) return tg.initDataUnsafe.user;
    try {
     if (tg && tg.initData) {
-     const p = new URLSearchParams(tg.initData);
-     const rawUser = p.get("user");
-     if (rawUser) {
-      const parsed = JSON.parse(rawUser);
-      if (parsed && parsed.id) return parsed;
-     }
+     const rawUser = new URLSearchParams(tg.initData).get("user");
+     if (rawUser) { const p = JSON.parse(rawUser); if (p && p.id) return p; }
     }
    } catch (e) {}
    try {
-    const qp = new URLSearchParams(window.location.search);
-    const uid = qp.get("user_id") || qp.get("tg_id");
-    if (uid && /^\d+$/.test(uid)) {
-     return { id: uid, first_name: "Користувач" };
-    }
+    const uid = new URLSearchParams(window.location.search).get("user_id");
+    if (uid && /^\d+$/.test(uid)) return { id: uid, first_name: "Користувач" };
    } catch (e) {}
    return null;
   }
 
   const tgUser = resolveTelegramUser();
-  const CURRENT_USER_ID = tgUser && tgUser.id ? String(tgUser.id) : getOrCreateBrowserGuestId();
+  const CURRENT_USER_ID = tgUser && tgUser.id ? String(tgUser.id) : (function () {
+   let g = localStorage.getItem("revizor_local_guest_id");
+   if (!g) { g = "guest_" + Math.random().toString(36).slice(2, 10); localStorage.setItem("revizor_local_guest_id", g); }
+   return g;
+  })();
   const CURRENT_USER_NAME = tgUser && tgUser.first_name ? tgUser.first_name : "Користувач";
-
   const USER_LINK_KEY = "revizor_user_link_" + CURRENT_USER_ID;
   const VENUE_REGISTRY_KEY = "revizor_venues_registry_v1";
 
-  let currentVenueId = null;
-  let userRole = "Власник";
-  let state = null;
-  let activeTab = "schedule";
-  let activeNoteDate = null;
-  let selectedActId = null;
-  let bannerTimer = null;
-  let calcExpr = "";
-  let calcLastResult = "0";
+  let currentVenueId = null, userRole = "Власник", state = null, activeTab = "schedule";
+  let activeNoteDate = null, selectedActId = null, bannerTimer = null, calcExpr = "", calcLastResult = "0";
+  let lastExportCsv = "", lastExportFilename = "pereoblik.csv";
 
-  function openSupportLink() {
-   if (tg && typeof tg.openTelegramLink === "function") {
-    tg.openTelegramLink(SUPPORT_URL);
-   } else {
-    window.open(SUPPORT_URL, "_blank", "noopener,noreferrer");
-   }
+  function isOwner() { return userRole !== "Кухар"; }
+  function applyRoleVisibility() {
+   document.querySelectorAll(".owner-only").forEach(function (el) {
+    el.classList.toggle("hidden", !isOwner());
+   });
+   const roleBadge = document.getElementById("headerRoleBadge");
+   if (roleBadge) roleBadge.textContent = userRole;
+   const roleSel = document.getElementById("userRoleSelect");
+   if (roleSel) roleSel.value = isOwner() ? "Власник" : "Кухар";
   }
 
+  function showBanner(msg) {
+   const el = document.getElementById("statusBanner");
+   if (!el) return;
+   el.textContent = msg; el.classList.add("show");
+   clearTimeout(bannerTimer);
+   bannerTimer = setTimeout(function () { el.classList.remove("show"); }, 3600);
+  }
   function closeAllModals() {
-   ["scannerModal", "voiceModal", "proModal", "invoicePhotoModal", "exportCsvModal"].forEach(function (id) {
-    const el = document.getElementById(id);
-    if (el) el.classList.add("hidden");
+   ["scannerModal", "voiceModal", "proModal", "invoicePhotoModal", "exportCsvModal", "orderModal", "analyticsModal"].forEach(function (id) {
+    const el = document.getElementById(id); if (el) el.classList.add("hidden");
    });
   }
-
-  function getOrCreateBrowserGuestId() {
-   let gid = localStorage.getItem("revizor_local_guest_id");
-   if (!gid) {
-    gid = "guest_" + Math.random().toString(36).slice(2, 10);
-    localStorage.setItem("revizor_local_guest_id", gid);
-   }
-   return gid;
-  }
-
-  function generateInviteCode(name) {
-   const clean = (name || "REST").replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 4) || "REST";
-   const num = Math.floor(1000 + Math.random() * 9000);
-   return clean + "-" + num;
-  }
-
-  function isProActive() {
-   if (!state || !state.proUntil) return false;
-   const exp = new Date(state.proUntil).getTime();
-   return !isNaN(exp) && exp > Date.now();
-  }
-
-  function requirePro(featureName) {
+  function formatNum(n) { return (n === null || n === undefined || isNaN(n)) ? "0" : Number(Math.round(n * 100) / 100).toString(); }
+  function venueStorageKey(vid) { return "revizor_venue_data_" + vid; }
+  function getVenueRegistry() { try { return JSON.parse(localStorage.getItem(VENUE_REGISTRY_KEY) || "{}"); } catch (e) { return {}; } }
+  function saveVenueRegistry(reg) { try { localStorage.setItem(VENUE_REGISTRY_KEY, JSON.stringify(reg)); } catch (e) {} }
+  function isProActive() { return !!(state && state.proUntil && new Date(state.proUntil).getTime() > Date.now()); }
+  function requirePro(name) {
    if (isProActive()) return true;
-   showBanner("«" + featureName + "» доступно у тарифі PRO (500 ⭐/міс або 1800 ⭐/рік).");
+   showBanner("«" + name + "» доступно у тарифі PRO.");
    document.getElementById("proModal").classList.remove("hidden");
    return false;
   }
@@ -1565,405 +713,153 @@
   function getDefaultVenueState(venueId, venueName, inviteCode, ownerId) {
    const now = new Date();
    return {
-    venueId: venueId,
-    venueName: venueName,
-    inviteCode: inviteCode,
-    ownerId: ownerId,
-    proUntil: null,
-    proPlan: null,
-    proSource: null,
+    venueId, venueName, inviteCode, ownerId,
+    proUntil: null, proPlan: null, proSource: null,
     zones: ["Гарячий цех", "Мангал", "Холодний цех", "Бар", "Склад"],
     activeInvZone: "ALL",
-    currentYear: now.getFullYear(),
-    currentMonth: now.getMonth() + 1,
-    viewMode: "single",
-    landscapeMode: false,
-    hoursPerShift: 10,
-    employees: [],
-    selectedEmpId: null,
-    shifts: {},
-    notes: {},
-    inventory: [],
-    invHistory: [],
-    movementLog: [],
-    calcHistory: []
+    currentYear: now.getFullYear(), currentMonth: now.getMonth() + 1,
+    viewMode: "single", landscapeMode: false, hoursPerShift: 10,
+    employees: [], selectedEmpId: null, shifts: {}, notes: {},
+    inventory: [], invHistory: [], movementLog: [], calcHistory: [],
+    notifications: { morningDigest: true, lowStockAlerts: true, digestTime: "09:00", inventoryRemind: true }
    };
   }
 
-  function venueStorageKey(venueId) { return "revizor_venue_data_" + venueId; }
-  function getVenueRegistry() {
-   try { return JSON.parse(localStorage.getItem(VENUE_REGISTRY_KEY) || "{}"); } catch (e) { return {}; }
+  function buildHeaders() {
+   const h = { "Content-Type": "application/json" };
+   const t = getServiceToken();
+   if (t) { h["Authorization"] = "Bearer " + t; h["X-Service-Token"] = t; }
+   return h;
   }
-  function saveVenueRegistry(reg) {
-   try { localStorage.setItem(VENUE_REGISTRY_KEY, JSON.stringify(reg)); } catch (e) {}
-  }
-
-  function showBanner(msg) {
-   const el = document.getElementById("statusBanner");
-   if (!el) return;
-   el.textContent = msg;
-   el.classList.add("show");
-   clearTimeout(bannerTimer);
-   bannerTimer = setTimeout(function () { el.classList.remove("show"); }, 3600);
-  }
-
-  function buildApiHeaders() {
-   const headers = { "Content-Type": "application/json" };
-   const token = getServiceToken();
-   if (token) {
-    headers["Authorization"] = "Bearer " + token;
-    headers["X-Service-Token"] = token;
-   }
-   return headers;
-  }
-
   async function apiPost(path, payload) {
-   try {
-    const res = await fetch(getApiBase() + path, {
-     method: "POST",
-     headers: buildApiHeaders(),
-     body: JSON.stringify(payload)
-    });
-    if (!res.ok) return null;
-    return await res.json();
-   } catch (e) { return null; }
+   try { const r = await fetch(getApiBase() + path, { method: "POST", headers: buildHeaders(), body: JSON.stringify(payload) }); return r.ok ? await r.json() : null; } catch (e) { return null; }
   }
-
   async function apiGet(path) {
    try {
-    const token = getServiceToken();
-    const headers = {};
-    if (token) {
-     headers["Authorization"] = "Bearer " + token;
-     headers["X-Service-Token"] = token;
-    }
-    const res = await fetch(getApiBase() + path, { headers: headers });
-    if (!res.ok) return null;
-    return await res.json();
+    const h = {}; const t = getServiceToken();
+    if (t) { h["Authorization"] = "Bearer " + t; h["X-Service-Token"] = t; }
+    const r = await fetch(getApiBase() + path, { headers: h }); return r.ok ? await r.json() : null;
    } catch (e) { return null; }
   }
 
   function persistState() {
    if (!state || !currentVenueId) return;
    try { localStorage.setItem(venueStorageKey(currentVenueId), JSON.stringify(state)); } catch (e) {}
-   apiPost("/api/venue/save", {
-    user_id: CURRENT_USER_ID,
-    venue_id: currentVenueId,
-    invite_code: state.inviteCode,
-    data: state
+   apiPost("/api/venue/save", { user_id: CURRENT_USER_ID, venue_id: currentVenueId, invite_code: state.inviteCode, data: state });
+  }
+
+  function getLowStockItems() {
+   if (!state || !Array.isArray(state.inventory)) return [];
+   return state.inventory.filter(function (it) {
+    const min = parseFloat(it.minQty) || 0;
+    const plan = parseFloat(it.plan) || 0;
+    const fact = parseFloat(it.fact) || 0;
+    const current = fact > 0 ? fact : plan;
+    return (min > 0 && current <= min) || (min === 0 && fact > 0 && fact < plan);
    });
   }
 
-  /* ================= ОПЛАТА TELEGRAM STARS (СТРОГО ПІСЛЯ ПІДТВЕРДЖЕННЯ БЄКЕНДУ) ================= */
-  const ADMIN_IDS = [];
-
-  function resetProSubscriptionLocally() {
-   if (!state) return;
-   state.proUntil = null;
-   state.proPlan = null;
-   state.proSource = null;
-   try { localStorage.setItem(venueStorageKey(currentVenueId), JSON.stringify(state)); } catch (e) {}
+  function updateLowStockBadge() {
+   const cnt = getLowStockItems().length;
+   const b = document.getElementById("lowStockBadgeCount");
+   if (b) b.textContent = String(cnt);
   }
 
-  async function purchaseProPlan(planKey) {
-   if (!state || !currentVenueId) return;
-   const invoiceRes = await apiPost("/api/payments/create-invoice", {
-    user_id: CURRENT_USER_ID,
-    venue_id: currentVenueId,
-    plan: planKey
+  function generateOrderListText() {
+   const low = getLowStockItems();
+   if (!low.length) return "✅ Усі позиції в межах норми. Замовлення не потрібне.";
+   const bySup = {};
+   low.forEach(function (it) {
+    const sup = (it.supplier || "Без постачальника").trim();
+    if (!bySup[sup]) bySup[sup] = [];
+    const min = parseFloat(it.minQty) || 0;
+    const plan = parseFloat(it.plan) || 0;
+    const fact = parseFloat(it.fact) || 0;
+    const cur = fact > 0 ? fact : plan;
+    const need = Math.max(0.1, Math.round(((min > 0 ? min * 2 : plan) - cur) * 100) / 100);
+    bySup[sup].push("• " + it.name + " (" + it.zone + ") — замовити ~" + formatNum(need) + " " + (it.unit || "кг") + " (залишок: " + formatNum(cur) + ")");
+   });
+   const lines = ["🛒 Список закупівель — " + state.venueName, ""];
+   Object.keys(bySup).forEach(function (sup) {
+    lines.push("📦 " + sup + ":");
+    bySup[sup].forEach(function (l) { lines.push(l); });
+    lines.push("");
+   });
+   return lines.join("\n").trim();
+  }
+
+  function openOrderModal() {
+   document.getElementById("orderListText").value = generateOrderListText();
+   document.getElementById("orderModal").classList.remove("hidden");
+  }
+
+  function openAnalyticsModal() {
+   if (!requirePro("Аналітика втрат та ЗП")) return;
+   const log = Array.isArray(state.movementLog) ? state.movementLog : [];
+   const writeOffByReason = {};
+   let writeOffTotal = 0;
+   log.forEach(function (ev) {
+    if (ev.type === "Списання") {
+     const reason = (ev.details || "Інше").replace(/^Причина:\s*/i, "");
+     writeOffByReason[reason] = (writeOffByReason[reason] || 0) + 1;
+     writeOffTotal++;
+    }
+   });
+   const topShort = (state.inventory || []).map(function (it) {
+    const diff = (parseFloat(it.fact) || 0) - (parseFloat(it.plan) || 0);
+    const sum = diff * (parseFloat(it.price) || 0);
+    return { name: it.name, diff: diff, unit: it.unit || "кг", sum: sum };
+   }).filter(function (x) { return x.sum < 0; }).sort(function (a, b) { return a.sum - b.sum; }).slice(0, 5);
+
+   let payroll = 0;
+   state.employees.forEach(function (e) {
+    const st = countStats(e.id);
+    payroll += st.hours * (parseFloat(e.rate) || 0);
    });
 
-   if (!invoiceRes || !invoiceRes.invoice_link) {
-    resetProSubscriptionLocally();
-    renderSubscriptionBadges();
-    showBanner("Для оплати через Telegram Stars підключіть серверний роут /api/payments/create-invoice у вашому бекенді (наприклад, на Railway/Node/Python) з BOT_TOKEN та currency XTR.");
-    return;
-   }
-
-   if (tg && typeof tg.openInvoice === "function") {
-    tg.openInvoice(invoiceRes.invoice_link, async function (status) {
-     if (status === "paid") {
-      const verifyRes = await apiPost("/api/payments/verify", {
-       user_id: CURRENT_USER_ID,
-       venue_id: currentVenueId,
-       plan: planKey,
-       invoice_payload: invoiceRes.payload || ""
-      });
-      await syncVenueFromServer();
-      if (verifyRes && verifyRes.ok && isProActive()) {
-       document.getElementById("proModal").classList.add("hidden");
-       renderSubscriptionBadges();
-       showBanner("🎉 Оплата підтверджена! Тариф PRO активовано.");
-      } else {
-       resetProSubscriptionLocally();
-       renderSubscriptionBadges();
-       showBanner("Платіж не підтверджено сервером. PRO не активовано.");
-      }
-     } else {
-      showBanner("Оплату скасовано або не завершено.");
-     }
+   let html = '<div class="sum-box" style="margin-bottom:10px;"><div class="sum-label">Оцінка ЗП за ' + MONTHS_UK[state.currentMonth - 1] + '</div><div class="sum-val" style="color:#86efac;">' + formatNum(payroll) + ' грн</div></div>';
+   html += '<div class="section-title" style="margin-bottom:6px;">📉 Топ нестач (у грн)</div>';
+   if (!topShort.length) {
+    html += '<div class="venue-sub" style="margin-bottom:10px;">Нестач з вказаною ціною немає.</div>';
+   } else {
+    topShort.forEach(function (x, i) {
+     html += '<div class="act-detail-row"><span>' + (i + 1) + '. ' + x.name + ' (' + formatNum(x.diff) + ' ' + x.unit + ')</span><strong style="color:#fca5a5;">' + formatNum(x.sum) + ' грн</strong></div>';
     });
-    return;
    }
-
-   showBanner("Відкрийте інвойс у Telegram WebApp для оплати зірками.");
-  }
-
-  async function applyAdminProCode(rawCode) {
-   if (!state || !currentVenueId) return;
-   const code = (rawCode || "").trim();
-   if (!code) { showBanner("Введіть адмін-код активації PRO."); return; }
-
-   const res = await apiPost("/api/admin/activate-pro", {
-    user_id: CURRENT_USER_ID,
-    venue_id: currentVenueId,
-    code: code
-   });
-
-   if (res && res.ok && res.proUntil) {
-    state.proUntil = res.proUntil;
-    state.proPlan = res.proPlan || "admin_code";
-    state.proSource = "admin_code";
-    persistState();
-    renderSubscriptionBadges();
-    showBanner("✅ PRO активовано за кодом та збережено в базі.");
-    return;
+   html += '<div class="section-title" style="margin:10px 0 6px;">🗑 Списання за причинами (подій: ' + writeOffTotal + ')</div>';
+   const rKeys = Object.keys(writeOffByReason);
+   if (!rKeys.length) {
+    html += '<div class="venue-sub">Списань ще не було.</div>';
+   } else {
+    rKeys.forEach(function (r) {
+     html += '<div class="act-detail-row"><span>' + r + '</span><strong>' + writeOffByReason[r] + '</strong></div>';
+    });
    }
-
-   resetProSubscriptionLocally();
-   renderSubscriptionBadges();
-   showBanner("Код недійсний або не підтверджено сервером.");
-  }
-
-  function reconcileLocalVenuesWithServer(serverVenues) {
-   if (!Array.isArray(serverVenues)) return;
-   const validIds = {};
-   serverVenues.forEach(function (sv) {
-    if (sv && sv.venue_id) validIds[String(sv.venue_id)] = sv;
-   });
-
-   const reg = getVenueRegistry();
-   Object.keys(reg).forEach(function (code) {
-    const vid = String(reg[code] || "");
-    if (vid && !validIds[vid]) {
-     delete reg[code];
-     try { localStorage.removeItem(venueStorageKey(vid)); } catch (e) {}
-    }
-   });
-
-   for (let i = localStorage.length - 1; i >= 0; i--) {
-    const k = localStorage.key(i);
-    if (k && k.indexOf("revizor_venue_data_") === 0) {
-     const vid = k.replace("revizor_venue_data_", "");
-     if (!validIds[vid]) {
-      try { localStorage.removeItem(k); } catch (e) {}
-     }
-    }
-   }
-
-   serverVenues.forEach(function (sv) {
-    if (!sv || !sv.venue_id) return;
-    const vid = String(sv.venue_id);
-    if (sv.invite_code) reg[String(sv.invite_code)] = vid;
-    if (sv.data && typeof sv.data === "object") {
-     try { localStorage.setItem(venueStorageKey(vid), JSON.stringify(sv.data)); } catch (e) {}
-    }
-   });
-   saveVenueRegistry(reg);
-  }
-
-  async function syncVenueFromServer() {
-   const remote = await apiGet("/api/user/me?user_id=" + encodeURIComponent(CURRENT_USER_ID));
-   if (!remote || !remote.ok) return null;
-   if (Array.isArray(remote.venues)) {
-    reconcileLocalVenuesWithServer(remote.venues);
-   }
-   if (remote.venue_id && remote.data) {
-    currentVenueId = String(remote.venue_id);
-    userRole = remote.role || "Власник";
-    state = remote.data;
-    linkUserToVenue(currentVenueId, userRole, state.inviteCode || remote.invite_code || "—");
-    localStorage.setItem(venueStorageKey(currentVenueId), JSON.stringify(state));
-   } else if (Array.isArray(remote.venues) && remote.venues.length === 0) {
-    localStorage.removeItem(USER_LINK_KEY);
-    currentVenueId = null;
-    state = null;
-   }
-   return remote;
+   document.getElementById("analyticsContent").innerHTML = html;
+   document.getElementById("analyticsModal").classList.remove("hidden");
   }
 
   function renderSubscriptionBadges() {
    const active = isProActive();
-   const badge = document.getElementById("headerSubBadge");
-   const vBadge = document.getElementById("venueSubStatus");
-   const expText = document.getElementById("venueSubExpiry");
-   const topPremBtn = document.getElementById("btnHeaderPremium");
-
+   const b = document.getElementById("headerSubBadge");
+   const vb = document.getElementById("venueSubStatus");
+   const exp = document.getElementById("venueSubExpiry");
    if (active) {
     const dt = new Date(state.proUntil).toLocaleDateString("uk-UA");
-    badge.className = "pro-badge";
-    badge.textContent = "PRO до " + dt;
-    vBadge.className = "pro-badge";
-    vBadge.textContent = "PRO АКТИВНИЙ";
-    expText.textContent = "Підписка діє до " + dt + ". Усі преміум-функції відкриті для команди закладу.";
-    if (topPremBtn) topPremBtn.textContent = "💎 PRO активний";
+    b.className = "pro-badge"; b.textContent = "PRO до " + dt;
+    vb.className = "pro-badge"; vb.textContent = "PRO АКТИВНИЙ";
+    exp.textContent = "Підписка діє до " + dt + ".";
    } else {
-    badge.className = "free-badge";
-    badge.textContent = "FREE • Оновити";
-    vBadge.className = "free-badge";
-    vBadge.textContent = "FREE";
-    expText.textContent = "Безкоштовний тариф: до " + FREE_LIMITS.maxEmployees + " працівників, до " + FREE_LIMITS.maxInventoryItems + " позицій, до " + FREE_LIMITS.maxActsHistory + " актів.";
-    if (topPremBtn) topPremBtn.textContent = "💎 Преміум";
+    b.className = "free-badge"; b.textContent = "FREE • Оновити";
+    vb.className = "free-badge"; vb.textContent = "FREE";
+    exp.textContent = "Free: до " + FREE_LIMITS.maxEmployees + " працівників, " + FREE_LIMITS.maxInventoryItems + " позицій, " + FREE_LIMITS.maxActsHistory + " актів.";
    }
-   document.getElementById("headerRoleBadge").textContent = userRole;
+   applyRoleVisibility();
   }
 
-  /* ================= АВТОРИЗАЦІЯ ТА ЗАКЛАДИ ================= */
-  function getSavedVenuesList() {
-   const reg = getVenueRegistry();
-   const items = [];
-   const seenIds = {};
-   Object.keys(reg).forEach(function (code) {
-    const vid = reg[code];
-    if (!vid || seenIds[vid]) return;
-    seenIds[vid] = true;
-    try {
-     const raw = localStorage.getItem(venueStorageKey(vid));
-     if (raw) {
-      const parsed = JSON.parse(raw);
-      items.push({
-       venueId: vid,
-       venueName: parsed.venueName || vid,
-       inviteCode: parsed.inviteCode || code
-      });
-     } else {
-      items.push({ venueId: vid, venueName: vid, inviteCode: code });
-     }
-    } catch (e) {}
-   });
-   for (let i = 0; i < localStorage.length; i++) {
-    const k = localStorage.key(i);
-    if (k && k.indexOf("revizor_venue_data_") === 0) {
-     const vid = k.replace("revizor_venue_data_", "");
-     if (seenIds[vid]) continue;
-     seenIds[vid] = true;
-     try {
-      const parsed = JSON.parse(localStorage.getItem(k) || "{}");
-      items.push({
-       venueId: vid,
-       venueName: parsed.venueName || vid,
-       inviteCode: parsed.inviteCode || "—"
-      });
-     } catch (e) {}
-    }
-   }
-   return items;
-  }
-
-  function deleteVenueById(venueId, inviteCode) {
-   if (!venueId) return;
-   const reg = getVenueRegistry();
-   Object.keys(reg).forEach(function (code) {
-    if (reg[code] === venueId) delete reg[code];
-   });
-   if (inviteCode && reg[inviteCode]) delete reg[inviteCode];
-   saveVenueRegistry(reg);
-   try { localStorage.removeItem(venueStorageKey(venueId)); } catch (e) {}
-   apiPost("/api/venue/delete", {
-    user_id: CURRENT_USER_ID,
-    venue_id: venueId,
-    invite_code: inviteCode || ""
-   });
-   if (currentVenueId === venueId) {
-    localStorage.removeItem(USER_LINK_KEY);
-    currentVenueId = null;
-    state = null;
-    activeTab = "schedule";
-    activeNoteDate = null;
-    selectedActId = null;
-    showAuthScreen();
-   } else {
-    renderSavedVenues();
-   }
-   showBanner("Заклад видалено.");
-  }
-
-  function resetAllVenuesAndStartFresh() {
-   const reg = getVenueRegistry();
-   Object.keys(reg).forEach(function (code) {
-    const vid = reg[code];
-    if (vid) {
-     try { localStorage.removeItem(venueStorageKey(vid)); } catch (e) {}
-    }
-   });
-   const keysToRemove = [];
-   for (let i = 0; i < localStorage.length; i++) {
-    const k = localStorage.key(i);
-    if (k && (k.indexOf("revizor_venue_data_") === 0 || k === VENUE_REGISTRY_KEY || k === USER_LINK_KEY)) {
-     keysToRemove.push(k);
-    }
-   }
-   keysToRemove.forEach(function (k) {
-    try { localStorage.removeItem(k); } catch (e) {}
-   });
-   apiPost("/api/venue/reset-all", { user_id: CURRENT_USER_ID });
-   currentVenueId = null;
-   state = null;
-   activeTab = "schedule";
-   activeNoteDate = null;
-   selectedActId = null;
-   document.getElementById("createVenueName").value = "";
-   document.getElementById("joinInviteCode").value = "";
-   showAuthScreen();
-   showBanner("Усі створені заклади очищено. Можна почати з чистого аркуша.");
-  }
-
-  function renderSavedVenues() {
-   const ul = document.getElementById("savedVenuesList");
-   if (!ul) return;
-   const venues = getSavedVenuesList();
-   ul.innerHTML = "";
-   if (!venues.length) {
-    ul.innerHTML = '<li class="emp-row"><span class="emp-role">Збережених закладів на цьому пристрої немає.</span></li>';
-    return;
-   }
-   venues.forEach(function (v, idx) {
-    const li = document.createElement("li");
-    li.className = "emp-row";
-    li.innerHTML =
-     '<div class="emp-info">' +
-      '<div class="emp-num">' + (idx + 1) + '</div>' +
-      '<div>' +
-       '<div class="emp-name">' + v.venueName + '</div>' +
-       '<div class="emp-role">Код: ' + v.inviteCode + '</div>' +
-      '</div>' +
-     '</div>';
-    const delBtn = document.createElement("button");
-    delBtn.type = "button";
-    delBtn.className = "btn-del";
-    delBtn.title = "Видалити заклад";
-    delBtn.textContent = "✕";
-    delBtn.addEventListener("click", function (ev) {
-     ev.stopPropagation();
-     deleteVenueById(v.venueId, v.inviteCode);
-    });
-    li.addEventListener("click", function () {
-     if (v.inviteCode && v.inviteCode !== "—") {
-      document.getElementById("joinInviteCode").value = v.inviteCode;
-      joinVenueByCode(v.inviteCode);
-     } else {
-      const raw = localStorage.getItem(venueStorageKey(v.venueId));
-      if (raw) {
-       state = JSON.parse(raw);
-       activeTab = "schedule";
-       linkUserToVenue(v.venueId, state.ownerId === CURRENT_USER_ID ? "Власник" : "Співробітник", state.inviteCode || "—");
-       showMainApp();
-      }
-     }
-    });
-    li.appendChild(delBtn);
-    ul.appendChild(li);
-   });
+  function linkUserToVenue(vid, role, code) {
+   currentVenueId = vid; userRole = role;
+   localStorage.setItem(USER_LINK_KEY, JSON.stringify({ venueId: vid, role: role, inviteCode: code }));
   }
 
   function showAuthScreen() {
@@ -1979,1129 +875,379 @@
    document.getElementById("authScreen").classList.add("hidden");
    document.getElementById("mainApp").classList.remove("hidden");
    document.getElementById("headerUserMeta").textContent = CURRENT_USER_NAME + " • ID: " + CURRENT_USER_ID;
-   activeNoteDate = null;
-   selectedActId = null;
+   if (!state.notifications) state.notifications = { morningDigest: true, lowStockAlerts: true, digestTime: "09:00", inventoryRemind: true };
    renderSubscriptionBadges();
    setViewMode(state.viewMode || "single");
-   document.body.classList.toggle("landscape-print", !!state.landscapeMode);
-   document.getElementById("btnLandscape").textContent =
-    "↔ Альбомний друк: " + (state.landscapeMode ? "УВІМК" : "ВИМК");
    switchTab(activeTab || "schedule");
    renderAll();
+   updateLowStockBadge();
   }
 
-  function linkUserToVenue(venueId, role, inviteCode) {
-   currentVenueId = venueId;
-   userRole = role;
-   localStorage.setItem(USER_LINK_KEY, JSON.stringify({ venueId: venueId, role: role, inviteCode: inviteCode }));
-  }
-
-  async function createNewVenue() {
-   const nameEl = document.getElementById("createVenueName");
-   const venueName = (nameEl.value || "").trim();
-   if (!venueName) { showBanner("Введіть назву закладу."); nameEl.focus(); return; }
-
-   const venueId = "v_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
-   const inviteCode = generateInviteCode(venueName);
-   const newState = getDefaultVenueState(venueId, venueName, inviteCode, CURRENT_USER_ID);
-
+  function renderSavedVenues() {
+   const ul = document.getElementById("savedVenuesList");
    const reg = getVenueRegistry();
-   reg[inviteCode] = venueId;
-   saveVenueRegistry(reg);
-   localStorage.setItem(venueStorageKey(venueId), JSON.stringify(newState));
-
-   await apiPost("/api/venue/create", {
-    user_id: CURRENT_USER_ID,
-    venue_id: venueId,
-    venue_name: venueName,
-    invite_code: inviteCode,
-    data: newState
+   const list = []; const seen = {};
+   Object.keys(reg).forEach(function (c) {
+    const vid = reg[c]; if (!vid || seen[vid]) return; seen[vid] = true;
+    try { const p = JSON.parse(localStorage.getItem(venueStorageKey(vid)) || "{}"); list.push({ venueId: vid, venueName: p.venueName || vid, inviteCode: p.inviteCode || c }); } catch (e) {}
    });
-
-   state = newState;
-   activeTab = "schedule";
-   linkUserToVenue(venueId, "Власник", inviteCode);
-   showMainApp();
-   showBanner("Заклад створено! Інвайт-код: " + inviteCode);
-  }
-
-  async function joinVenueByCode(rawCode) {
-   const code = (rawCode || "").trim().toUpperCase().replace(/^JOIN_/, "");
-   if (!code) { showBanner("Введіть інвайт-код закладу."); return; }
-
-   const remote = await apiPost("/api/venue/join", { user_id: CURRENT_USER_ID, invite_code: code });
-   if (remote && remote.ok && remote.venue_id && remote.data) {
-    state = remote.data;
-    activeTab = "schedule";
-    localStorage.setItem(venueStorageKey(remote.venue_id), JSON.stringify(state));
-    const reg = getVenueRegistry();
-    reg[code] = remote.venue_id;
-    saveVenueRegistry(reg);
-    linkUserToVenue(remote.venue_id, remote.role || "Співробітник", code);
-    showMainApp();
-    showBanner("Ви приєдналися до «" + state.venueName + "»!");
-    return;
-   }
-
-   const reg = getVenueRegistry();
-   const foundVenueId = reg[code];
-   if (!foundVenueId) { showBanner("Заклад із кодом " + code + " не знайдено."); return; }
-   const savedRaw = localStorage.getItem(venueStorageKey(foundVenueId));
-   if (!savedRaw) { showBanner("Дані закладу за цим кодом відсутні."); return; }
-   state = JSON.parse(savedRaw);
-   activeTab = "schedule";
-   const role = (state.ownerId === CURRENT_USER_ID) ? "Власник" : "Співробітник";
-   linkUserToVenue(foundVenueId, role, code);
-   showMainApp();
-   showBanner("Ви приєдналися до «" + state.venueName + "»!");
-  }
-
-  function leaveVenue() {
-   localStorage.removeItem(USER_LINK_KEY);
-   currentVenueId = null;
-   state = null;
-   activeTab = "schedule";
-   activeNoteDate = null;
-   selectedActId = null;
-   document.getElementById("joinInviteCode").value = "";
-   showAuthScreen();
-   showBanner("Ви вийшли із закладу.");
-  }
-
-  async function bootstrap() {
-   try {
-    const startParam = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param)
-     ? String(tg.initDataUnsafe.start_param)
-     : new URLSearchParams(window.location.search).get("startapp");
-
-    if (startParam && startParam.toUpperCase().startsWith("JOIN_")) {
-     await joinVenueByCode(startParam.slice(5).toUpperCase());
-     if (state) return;
-    }
-
-    const remoteSession = await syncVenueFromServer();
-    if (remoteSession && remoteSession.ok && state && currentVenueId) {
-     showMainApp();
-     return;
-    }
-
-    const localLinkRaw = localStorage.getItem(USER_LINK_KEY);
-    if (localLinkRaw) {
-     const link = JSON.parse(localLinkRaw);
-     const savedData = localStorage.getItem(venueStorageKey(link.venueId));
-     if (savedData) {
-      currentVenueId = link.venueId;
-      userRole = link.role || "Співробітник";
-      state = JSON.parse(savedData);
-      showMainApp();
-      return;
-     }
-    }
-   } catch (e) {
-    console.error("Bootstrap error:", e);
-   }
-   showAuthScreen();
-  }
-
-  function switchTab(tabName) {
-   activeTab = tabName;
-   document.getElementById("tab-inventory").classList.toggle("hidden", tabName !== "inventory");
-   document.getElementById("tab-calc").classList.toggle("hidden", tabName !== "calc");
-   document.getElementById("tab-schedule").classList.toggle("hidden", tabName !== "schedule");
-   document.getElementById("tab-venue").classList.toggle("hidden", tabName !== "venue");
-
-   document.getElementById("nav-inventory").classList.toggle("active", tabName === "inventory");
-   document.getElementById("nav-calc").classList.toggle("active", tabName === "calc");
-   document.getElementById("nav-schedule").classList.toggle("active", tabName === "schedule");
-   document.getElementById("nav-venue").classList.toggle("active", tabName === "venue");
-
-   if (!state) return;
-   if (tabName === "inventory") renderInventory();
-   if (tabName === "calc") renderCalcHistory();
-   if (tabName === "venue") { renderSubscriptionBadges(); renderVenueTab(); }
-  }
-
-  /* ================= ПЕРЕОБЛІК ================= */
-  function formatNum(n) {
-   if (n === null || n === undefined || isNaN(n)) return "0";
-   return Number(Math.round(n * 100) / 100).toString();
-  }
-
-  function getFilteredInventory() {
-   if (state.activeInvZone === "ALL") return state.inventory;
-   return state.inventory.filter(function (item) { return item.zone === state.activeInvZone; });
-  }
-
-  function renderInventoryZoneControls() {
-   const filterBar = document.getElementById("invZoneFilters");
-   filterBar.innerHTML = "";
-   const allBtn = document.createElement("button");
-   allBtn.type = "button";
-   allBtn.className = "btn-secondary" + (state.activeInvZone === "ALL" ? " active-pill" : "");
-   allBtn.textContent = "Усі зони (" + state.inventory.length + ")";
-   allBtn.addEventListener("click", function () { state.activeInvZone = "ALL"; renderInventory(); });
-   filterBar.appendChild(allBtn);
-
-   state.zones.forEach(function (z) {
-    const cnt = state.inventory.filter(function (it) { return it.zone === z; }).length;
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "btn-secondary" + (state.activeInvZone === z ? " active-pill" : "");
-    btn.textContent = z + " (" + cnt + ")";
-    btn.addEventListener("click", function () { state.activeInvZone = z; renderInventory(); });
-    filterBar.appendChild(btn);
-   });
-
-   const sel = document.getElementById("invItemZone");
-   const prevVal = sel.value;
-   sel.innerHTML = "";
-   state.zones.forEach(function (z) {
-    const opt = document.createElement("option"); opt.value = z; opt.textContent = z; sel.appendChild(opt);
-   });
-   if (prevVal && state.zones.indexOf(prevVal) !== -1) sel.value = prevVal;
-  }
-
-  function logMovement(type, itemName, zone, delta, unit, details) {
-   if (!state) return;
-   if (!Array.isArray(state.movementLog)) state.movementLog = [];
-   const now = new Date();
-   const dt = now.toLocaleDateString("uk-UA") + " " + now.toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" });
-   state.movementLog.unshift({
-    id: Date.now() + Math.floor(Math.random() * 1000),
-    date: dt,
-    user: CURRENT_USER_NAME || "Користувач",
-    userId: CURRENT_USER_ID || "—",
-    type: type,
-    itemName: itemName || "—",
-    zone: zone || "—",
-    delta: delta || "",
-    unit: unit || "",
-    details: details || ""
-   });
-   if (state.movementLog.length > 150) state.movementLog.pop();
-  }
-
-  function renderMovementLog() {
-   const ul = document.getElementById("movementLogList");
-   if (!ul) return;
-   if (!state || !Array.isArray(state.movementLog) || !state.movementLog.length) {
-    ul.innerHTML = '<li class="emp-row"><span class="emp-role">Журнал порожній. Тут відображатимуться приходи, списання та переміщення.</span></li>';
-    return;
-   }
-   ul.innerHTML = "";
-   state.movementLog.slice(0, 50).forEach(function (ev, i) {
-    const li = document.createElement("li");
-    li.className = "emp-row";
-    let badgeColor = "#cbd5e1";
-    if (ev.type === "Прихід") badgeColor = "#86efac";
-    else if (ev.type === "Списання") badgeColor = "#fca5a5";
-    else if (ev.type === "Переміщення") badgeColor = "#fcd34d";
-    li.innerHTML =
-     '<div class="emp-info">' +
-      '<div class="emp-num">' + (i + 1) + '</div>' +
-      '<div style="min-width:0;">' +
-       '<div class="emp-name" style="font-size:13px;"><span style="color:' + badgeColor + ';">' + ev.type + '</span> • ' + ev.itemName + (ev.delta ? ' (' + ev.delta + ' ' + ev.unit + ')' : '') + '</div>' +
-       '<div class="emp-role">' + ev.date + ' • ' + ev.user + ' • ' + ev.zone + (ev.details ? ' — ' + ev.details : '') + '</div>' +
-      '</div>' +
-     '</div>';
+   ul.innerHTML = list.length ? "" : '<li class="emp-row"><span class="emp-role">Збережених закладів немає.</span></li>';
+   list.forEach(function (v, idx) {
+    const li = document.createElement("li"); li.className = "emp-row";
+    li.innerHTML = '<div class="emp-info"><div class="emp-num">' + (idx + 1) + '</div><div><div class="emp-name">' + v.venueName + '</div><div class="emp-role">Код: ' + v.inviteCode + '</div></div></div>';
+    li.addEventListener("click", function () { joinVenueByCode(v.inviteCode); });
     ul.appendChild(li);
    });
   }
 
-  function appendInventoryItem(name, zone, unit, plan, fact, price) {
-   if (!isProActive() && state.inventory.length >= FREE_LIMITS.maxInventoryItems) {
-    requirePro("Понад " + FREE_LIMITS.maxInventoryItems + " позицій у переобліку");
-    return false;
+  async function createNewVenue() {
+   const name = (document.getElementById("createVenueName").value || "").trim();
+   if (!name) { showBanner("Введіть назву закладу."); return; }
+   const venueId = "v_" + Date.now();
+   const code = ((name.replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 4)) || "REST") + "-" + Math.floor(1000 + Math.random() * 9000);
+   const ns = getDefaultVenueState(venueId, name, code, CURRENT_USER_ID);
+   const reg = getVenueRegistry(); reg[code] = venueId; saveVenueRegistry(reg);
+   localStorage.setItem(venueStorageKey(venueId), JSON.stringify(ns));
+   await apiPost("/api/venue/create", { user_id: CURRENT_USER_ID, venue_id: venueId, venue_name: name, invite_code: code, data: ns });
+   state = ns; linkUserToVenue(venueId, "Власник", code); showMainApp();
+   showBanner("Заклад створено! Код: " + code);
+  }
+
+  async function joinVenueByCode(raw) {
+   const code = (raw || "").trim().toUpperCase().replace(/^JOIN_/, "");
+   if (!code) return;
+   const remote = await apiPost("/api/venue/join", { user_id: CURRENT_USER_ID, invite_code: code });
+   if (remote && remote.ok && remote.data) {
+    state = remote.data; localStorage.setItem(venueStorageKey(remote.venue_id), JSON.stringify(state));
+    const reg = getVenueRegistry(); reg[code] = remote.venue_id; saveVenueRegistry(reg);
+    linkUserToVenue(remote.venue_id, remote.role || "Співробітник", code); showMainApp(); return;
    }
+   const vid = getVenueRegistry()[code];
+   if (!vid) { showBanner("Код " + code + " не знайдено."); return; }
+   const s = localStorage.getItem(venueStorageKey(vid));
+   if (!s) return;
+   state = JSON.parse(s); linkUserToVenue(vid, state.ownerId === CURRENT_USER_ID ? "Власник" : "Кухар", code); showMainApp();
+  }
+
+  function logMovement(type, itemName, zone, delta, unit, details) {
+   if (!Array.isArray(state.movementLog)) state.movementLog = [];
+   const now = new Date();
+   state.movementLog.unshift({
+    id: Date.now() + Math.random(),
+    date: now.toLocaleDateString("uk-UA") + " " + now.toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" }),
+    user: CURRENT_USER_NAME, type, itemName, zone, delta, unit, details
+   });
+   if (state.movementLog.length > 150) state.movementLog.pop();
+  }
+
+  function getFilteredInventory() {
+   return state.activeInvZone === "ALL" ? state.inventory : state.inventory.filter(function (i) { return i.zone === state.activeInvZone; });
+  }
+
+  function appendInventoryItem(name, zone, unit, plan, fact, price, minQty, supplier) {
+   if (!isProActive() && state.inventory.length >= FREE_LIMITS.maxInventoryItems) { requirePro("Понад " + FREE_LIMITS.maxInventoryItems + " позицій"); return false; }
    state.inventory.push({
-    id: Date.now() + Math.floor(Math.random() * 1000),
-    name: name,
-    zone: zone || state.zones[0],
-    unit: unit || "кг",
-    plan: parseFloat(plan) || 0,
-    fact: parseFloat(fact) || 0,
-    price: parseFloat(price) || 0
+    id: Date.now() + Math.floor(Math.random() * 1000), name, zone: zone || state.zones[0], unit: unit || "кг",
+    plan: parseFloat(plan) || 0, fact: parseFloat(fact) || 0, price: parseFloat(price) || 0,
+    minQty: parseFloat(minQty) || 0, supplier: (supplier || "").trim()
    });
    logMovement("Додавання", name, zone || state.zones[0], "+" + formatNum(parseFloat(plan) || 0), unit || "кг", "Нова позиція");
-   persistState();
-   renderInventory();
-   showBanner("Додано: " + name);
-   return true;
+   persistState(); renderInventory(); updateLowStockBadge(); return true;
   }
 
   function renderInventory() {
-   renderInventoryZoneControls();
+   const fb = document.getElementById("invZoneFilters"); fb.innerHTML = "";
+   const sel = document.getElementById("invItemZone"); sel.innerHTML = "";
+   ["ALL"].concat(state.zones).forEach(function (z) {
+    const b = document.createElement("button"); b.type = "button";
+    b.className = "btn-secondary" + (state.activeInvZone === z ? " active-pill" : "");
+    b.textContent = z === "ALL" ? ("Усі (" + state.inventory.length + ")") : z;
+    b.addEventListener("click", function () { state.activeInvZone = z; renderInventory(); });
+    fb.appendChild(b);
+    if (z !== "ALL") { const o = document.createElement("option"); o.value = z; o.textContent = z; sel.appendChild(o); }
+   });
+
    const items = getFilteredInventory();
-   let okCnt = 0, diffCnt = 0, totalMoneyDiff = 0;
+   let diffCnt = 0, lowCnt = 0, totalMoney = 0;
    items.forEach(function (it) {
-    const diff = Math.round(((parseFloat(it.fact) || 0) - (parseFloat(it.plan) || 0)) * 100) / 100;
-    if (diff === 0) okCnt++; else diffCnt++;
-    const price = parseFloat(it.price) || 0;
-    totalMoneyDiff += diff * price;
-   });
-   totalMoneyDiff = Math.round(totalMoneyDiff * 100) / 100;
-   document.getElementById("invTotalCount").textContent = String(items.length);
-   document.getElementById("invOkCount").textContent = String(okCnt);
-   document.getElementById("invDiffCount").textContent = String(diffCnt);
-   const moneyEl = document.getElementById("invTotalMoneyDiff");
-   if (moneyEl) {
-    if (totalMoneyDiff === 0) {
-     moneyEl.textContent = "0 грн";
-     moneyEl.style.color = "#86efac";
-    } else if (totalMoneyDiff < 0) {
-     moneyEl.textContent = formatNum(totalMoneyDiff) + " грн (нестача)";
-     moneyEl.style.color = "#fca5a5";
-    } else {
-     moneyEl.textContent = "+" + formatNum(totalMoneyDiff) + " грн (надлишок)";
-     moneyEl.style.color = "#fcd34d";
-    }
-   }
-
-   const listEl = document.getElementById("inventoryList");
-   listEl.innerHTML = "";
-   if (!items.length) {
-    listEl.innerHTML = '<div class="emp-row"><span class="emp-role">У цій зоні ще немає позицій.</span></div>';
-   } else {
-    items.forEach(function (item, idx) {
-     const plan = parseFloat(item.plan) || 0, fact = parseFloat(item.fact) || 0;
-     const diff = Math.round((fact - plan) * 100) / 100;
-     const card = document.createElement("div"); card.className = "inv-item-card";
-     const top = document.createElement("div"); top.className = "inv-item-top";
-     top.innerHTML = '<div><strong>' + (idx + 1) + ". " + item.name + '</strong><span class="inv-zone-tag">' + (item.zone || "") + " (" + (item.unit || "кг") + ")</span></div>";
-     const topRightBtns = document.createElement("div");
-     topRightBtns.style.cssText = "display:flex; gap:6px; align-items:center;";
-
-     const incomeBtn = document.createElement("button");
-     incomeBtn.type = "button";
-     incomeBtn.className = "btn-secondary";
-     incomeBtn.style.cssText = "padding:4px 8px; font-size:11px; color:#86efac; border-color:rgba(34,197,94,0.4);";
-     incomeBtn.textContent = "+ Прихід";
-     incomeBtn.addEventListener("click", function () {
-      const rawQty = prompt("Скільки прийшло (" + (item.unit || "кг") + ") для «" + item.name + "»?", "0");
-      if (rawQty === null) return;
-      const qty = parseFloat(String(rawQty).replace(",", "."));
-      if (isNaN(qty) || qty <= 0) { showBanner("Введіть коректну кількість приходу більше 0."); return; }
-      const supplier = prompt("Постачальник або № накладної (необов'язково):", "") || "";
-      item.plan = Math.round(((parseFloat(item.plan) || 0) + qty) * 100) / 100;
-      logMovement("Прихід", item.name, item.zone, "+" + formatNum(qty), item.unit || "кг", supplier ? "Постач./накл.: " + supplier : "Оприбуткування");
-      persistState();
-      renderInventory();
-      showBanner("Прихід +" + formatNum(qty) + " " + (item.unit || "кг") + " додано до обліку «" + item.name + "».");
-     });
-
-     const writeOffBtn = document.createElement("button");
-     writeOffBtn.type = "button";
-     writeOffBtn.className = "btn-secondary";
-     writeOffBtn.style.cssText = "padding:4px 8px; font-size:11px; color:#fca5a5; border-color:rgba(239,68,68,0.4);";
-     writeOffBtn.textContent = "− Списання";
-     writeOffBtn.addEventListener("click", function () {
-      const rawQty = prompt("Скільки списати (" + (item.unit || "кг") + ") для «" + item.name + "»?", "0");
-      if (rawQty === null) return;
-      const qty = parseFloat(String(rawQty).replace(",", "."));
-      if (isNaN(qty) || qty <= 0) { showBanner("Введіть коректну кількість списання більше 0."); return; }
-      const reason = prompt("Причина списання (псування / бій / брак / прострочка / власне споживання):", "Псування") || "Не вказано";
-      item.plan = Math.max(0, Math.round(((parseFloat(item.plan) || 0) - qty) * 100) / 100);
-      logMovement("Списання", item.name, item.zone, "−" + formatNum(qty), item.unit || "кг", "Причина: " + reason);
-      persistState();
-      renderInventory();
-      showBanner("Списано " + formatNum(qty) + " " + (item.unit || "кг") + " («" + reason + "»).");
-     });
-
-     const transferBtn = document.createElement("button");
-     transferBtn.type = "button";
-     transferBtn.className = "btn-secondary";
-     transferBtn.style.cssText = "padding:4px 8px; font-size:11px; color:#fcd34d; border-color:rgba(245,158,11,0.4);";
-     transferBtn.textContent = "⇄ Перем.";
-     transferBtn.title = "Перемістити в іншу зону";
-     transferBtn.addEventListener("click", function () {
-      const otherZones = state.zones.filter(function (z) { return z !== item.zone; });
-      if (!otherZones.length) { showBanner("Додайте щонайменше ще одну зону у вкладці «Заклад»."); return; }
-      const targetZone = prompt("В яку зону перемістити «" + item.name + "»?\nДоступні: " + otherZones.join(", "), otherZones[0]);
-      if (!targetZone) return;
-      const tz = targetZone.trim();
-      if (state.zones.indexOf(tz) === -1) { showBanner("Зону «" + tz + "» не знайдено."); return; }
-      const rawQty = prompt("Скільки перемістити в «" + tz + "» (" + (item.unit || "кг") + ")?", String(formatNum(item.plan)));
-      if (rawQty === null) return;
-      const qty = parseFloat(String(rawQty).replace(",", "."));
-      if (isNaN(qty) || qty <= 0) { showBanner("Введіть коректну кількість більше 0."); return; }
-      item.plan = Math.max(0, Math.round(((parseFloat(item.plan) || 0) - qty) * 100) / 100);
-      const existing = state.inventory.find(function (x) {
-       return x.zone === tz && x.name.toLowerCase() === item.name.toLowerCase() && (x.unit || "кг") === (item.unit || "кг");
-      });
-      if (existing) {
-       existing.plan = Math.round(((parseFloat(existing.plan) || 0) + qty) * 100) / 100;
-      } else {
-       state.inventory.push({
-        id: Date.now() + Math.floor(Math.random() * 1000),
-        name: item.name,
-        zone: tz,
-        unit: item.unit || "кг",
-        plan: qty,
-        fact: 0
-       });
-      }
-      logMovement("Переміщення", item.name, item.zone + " → " + tz, formatNum(qty), item.unit || "кг", "Міжзонове переміщення");
-      persistState();
-      renderInventory();
-      showBanner("Переміщено " + formatNum(qty) + " " + (item.unit || "кг") + " → " + tz + ".");
-     });
-
-     const delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.className = "btn-del"; delBtn.textContent = "✕";
-     delBtn.addEventListener("click", function () {
-      logMovement("Видалення", item.name, item.zone, "", item.unit || "кг", "Видалено позицію");
-      state.inventory = state.inventory.filter(function (x) { return x.id !== item.id; });
-      persistState(); renderInventory();
-     });
-
-     topRightBtns.appendChild(incomeBtn);
-     topRightBtns.appendChild(writeOffBtn);
-     topRightBtns.appendChild(transferBtn);
-     topRightBtns.appendChild(delBtn);
-     top.appendChild(topRightBtns);
-
-     const fields = document.createElement("div"); fields.className = "inv-fields";
-     fields.style.gridTemplateColumns = "1fr 1fr 1fr 1fr";
-     const planWrap = document.createElement("div"); planWrap.className = "inv-field-wrap";
-     planWrap.innerHTML = "<label>Облік (" + (item.unit || "кг") + ")</label>";
-     const planInput = document.createElement("input"); planInput.type = "number"; planInput.step = "0.01"; planInput.value = formatNum(plan);
-     planInput.addEventListener("change", function () { item.plan = parseFloat(planInput.value) || 0; persistState(); renderInventory(); });
-     planWrap.appendChild(planInput);
-
-     const factWrap = document.createElement("div"); factWrap.className = "inv-field-wrap";
-     factWrap.innerHTML = "<label>Факт (" + (item.unit || "кг") + ")</label>";
-     const factInput = document.createElement("input"); factInput.type = "number"; factInput.step = "0.01"; factInput.value = formatNum(fact);
-     factInput.addEventListener("change", function () { item.fact = parseFloat(factInput.value) || 0; persistState(); renderInventory(); });
-     factWrap.appendChild(factInput);
-
-     const priceWrap = document.createElement("div"); priceWrap.className = "inv-field-wrap";
-     priceWrap.innerHTML = "<label>Ціна (грн)</label>";
-     const priceInput = document.createElement("input"); priceInput.type = "number"; priceInput.step = "0.01"; priceInput.value = formatNum(parseFloat(item.price) || 0);
-     priceInput.addEventListener("change", function () { item.price = parseFloat(priceInput.value) || 0; persistState(); renderInventory(); });
-     priceWrap.appendChild(priceInput);
-
-     const itemMoneyDiff = Math.round(diff * (parseFloat(item.price) || 0) * 100) / 100;
-     const diffWrap = document.createElement("div"); diffWrap.className = "inv-field-wrap";
-     diffWrap.innerHTML = "<label>Різниця</label>";
-     const diffBadge = document.createElement("div");
-     if (diff === 0) { diffBadge.className = "diff-badge diff-ok"; diffBadge.textContent = "0"; }
-     else if (diff < 0) { diffBadge.className = "diff-badge diff-short"; diffBadge.textContent = formatNum(diff) + (itemMoneyDiff !== 0 ? " (" + formatNum(itemMoneyDiff) + "₴)" : ""); }
-     else { diffBadge.className = "diff-badge diff-over"; diffBadge.textContent = "+" + formatNum(diff) + (itemMoneyDiff !== 0 ? " (+" + formatNum(itemMoneyDiff) + "₴)" : ""); }
-     diffWrap.appendChild(diffBadge);
-
-     fields.appendChild(planWrap); fields.appendChild(factWrap); fields.appendChild(priceWrap); fields.appendChild(diffWrap);
-     card.appendChild(top); card.appendChild(fields); listEl.appendChild(card);
-    });
-   }
-   renderInvHistory();
-   renderMovementLog();
-  }
-
-  function addInventoryItem() {
-   const nameEl = document.getElementById("invItemName");
-   const name = (nameEl.value || "").trim();
-   if (!name) { showBanner("Введіть назву товару."); nameEl.focus(); return; }
-   const added = appendInventoryItem(
-    name,
-    document.getElementById("invItemZone").value,
-    document.getElementById("invItemUnit").value,
-    document.getElementById("invItemPlan").value,
-    document.getElementById("invItemFact").value,
-    document.getElementById("invItemPrice").value
-   );
-   if (added) {
-    nameEl.value = ""; document.getElementById("invItemPlan").value = ""; document.getElementById("invItemFact").value = ""; document.getElementById("invItemPrice").value = "";
-   }
-  }
-
-  function formatActReportText(act) {
-   const lines = ["📋 Акт переобліку — " + state.venueName + " (" + act.zone + ", " + act.date + ")"];
-   let totalSum = 0;
-   (act.items || []).forEach(function (it, idx) {
-    const plan = parseFloat(it.plan) || 0, fact = parseFloat(it.fact) || 0, price = parseFloat(it.price) || 0;
-    const diff = Math.round((fact - plan) * 100) / 100;
-    const sumDiff = Math.round(diff * price * 100) / 100;
-    totalSum += sumDiff;
-    const moneyPart = (price > 0 && diff !== 0) ? (", " + (sumDiff > 0 ? "+" : "") + formatNum(sumDiff) + " грн") : "";
-    const diffStr = diff === 0 ? "норма" : ((diff > 0 ? "+" : "") + formatNum(diff) + " " + it.unit + moneyPart);
-    lines.push((idx + 1) + ". " + it.name + " [" + it.zone + "]: облік " + formatNum(plan) + " / факт " + formatNum(fact) + " " + it.unit + " (" + diffStr + ")");
-   });
-   if (totalSum !== 0) lines.push("Разом розбіжностей: " + (totalSum > 0 ? "+" : "") + formatNum(Math.round(totalSum * 100) / 100) + " грн");
-   return lines.join("\n");
-  }
-
-  function copyInventoryAct() {
-   const now = new Date();
-   const dateStr = now.toLocaleDateString("uk-UA") + " " + now.toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" });
-   const text = formatActReportText({ date: dateStr, zone: state.activeInvZone === "ALL" ? "Усі зони" : state.activeInvZone, items: getFilteredInventory() });
-   if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { showBanner("Акт скопійовано!"); });
-  }
-
-  let lastExportCsv = "";
-  let lastExportFilename = "pereoblik.csv";
-
-  function openExportModal(title, filename, csvText) {
-   lastExportCsv = csvText;
-   lastExportFilename = filename;
-   const titleEl = document.getElementById("exportCsvTitle");
-   const textEl = document.getElementById("exportCsvText");
-   const modal = document.getElementById("exportCsvModal");
-   if (titleEl) titleEl.textContent = title;
-   if (textEl) textEl.value = csvText;
-   if (modal) modal.classList.remove("hidden");
-
-   try {
-    const blob = new Blob(["\uFEFF" + csvText], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
-   } catch (e) {}
-  }
-
-  function downloadInventoryExcel() {
-   if (!requirePro("Експорт у Excel/CSV")) return;
-   const rows = [["Зона", "Позиція", "Од. вим.", "Ціна (грн)", "Облік (план)", "Факт", "Різниця", "Сума різниці (грн)"]];
-   getFilteredInventory().forEach(function (it) {
-    const p = parseFloat(it.plan) || 0, f = parseFloat(it.fact) || 0, pr = parseFloat(it.price) || 0;
-    const d = Math.round((f - p) * 100) / 100;
-    rows.push([it.zone, it.name, it.unit, formatNum(pr), formatNum(p), formatNum(f), formatNum(d), formatNum(Math.round(d * pr * 100) / 100)]);
-   });
-   const csv = rows.map(function (r) {
-    return r.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(";");
-   }).join("\n");
-   openExportModal("📊 Експорт переобліку (CSV / Excel)", "pereoblik.csv", csv);
-   showBanner("Файл підготовлено. Якщо не скачався автоматично — натисніть «Поділитися» або «Копіювати CSV».");
-  }
-
-  function saveInventoryActToHistory() {
-   const items = getFilteredInventory();
-   if (!items.length) { showBanner("Немає позицій для збереження."); return; }
-   if (!isProActive() && state.invHistory.length >= FREE_LIMITS.maxActsHistory) {
-    requirePro("Збереження понад " + FREE_LIMITS.maxActsHistory + " актів в історії");
-    return;
-   }
-   let shortCnt = 0, overCnt = 0;
-   const snapshot = items.map(function (it) {
-    const p = parseFloat(it.plan) || 0, f = parseFloat(it.fact) || 0, d = Math.round((f - p) * 100) / 100;
-    if (d < 0) shortCnt++; if (d > 0) overCnt++;
-    return { name: it.name, zone: it.zone, unit: it.unit, plan: p, fact: f, diff: d };
-   });
-   const now = new Date();
-   const id = Date.now();
-   state.invHistory.unshift({
-    id: id,
-    date: now.toLocaleDateString("uk-UA") + " " + now.toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" }),
-    zone: state.activeInvZone === "ALL" ? "Усі зони" : state.activeInvZone,
-    total: items.length, shortCnt: shortCnt, overCnt: overCnt, items: snapshot
-   });
-   selectedActId = id; persistState(); renderInvHistory(); showBanner("Акт збережено в історію!");
-  }
-
-  function renderActDetail() {
-   const box = document.getElementById("invActDetail");
-   const act = state.invHistory.find(function (a) { return a.id === selectedActId; });
-   if (!act) { box.classList.add("hidden"); box.innerHTML = ""; return; }
-   box.classList.remove("hidden"); box.innerHTML = "";
-   const head = document.createElement("div"); head.className = "section-head"; head.style.marginBottom = "8px";
-   head.innerHTML = "<div><strong>Деталі акту: " + act.date + "</strong><div class='venue-sub'>" + act.zone + " • Позицій: " + act.total + "</div></div>";
-   const clBtn = document.createElement("button"); clBtn.type = "button"; clBtn.className = "btn-secondary"; clBtn.textContent = "Закрити";
-   clBtn.addEventListener("click", function () { selectedActId = null; renderInvHistory(); });
-   head.appendChild(clBtn); box.appendChild(head);
-   (act.items || []).forEach(function (it, i) {
     const d = Math.round(((parseFloat(it.fact) || 0) - (parseFloat(it.plan) || 0)) * 100) / 100;
-    const color = d === 0 ? "#86efac" : (d < 0 ? "#fca5a5" : "#fcd34d");
-    const row = document.createElement("div"); row.className = "act-detail-row";
-    row.innerHTML = "<div><strong>" + (i + 1) + ". " + it.name + "</strong> <span class='venue-sub'>(" + (it.zone || "") + ")</span><br><span class='venue-sub'>Облік: " + formatNum(it.plan) + " • Факт: " + formatNum(it.fact) + " " + (it.unit || "") + "</span></div><div style='font-weight:700;color:" + color + ";'>" + (d === 0 ? "0" : (d > 0 ? "+" : "") + formatNum(d)) + "</div>";
-    box.appendChild(row);
+    if (d !== 0) diffCnt++;
+    totalMoney += d * (parseFloat(it.price) || 0);
+    const cur = (parseFloat(it.fact) || 0) > 0 ? (parseFloat(it.fact) || 0) : (parseFloat(it.plan) || 0);
+    if ((parseFloat(it.minQty) || 0) > 0 && cur <= parseFloat(it.minQty)) lowCnt++;
+   });
+   document.getElementById("invTotalCount").textContent = String(items.length);
+   document.getElementById("invLowCount").textContent = String(lowCnt);
+   document.getElementById("invDiffCount").textContent = String(diffCnt);
+   const mEl = document.getElementById("invTotalMoneyDiff");
+   if (mEl) { mEl.textContent = formatNum(totalMoney) + " грн"; mEl.style.color = totalMoney < 0 ? "#fca5a5" : (totalMoney > 0 ? "#fcd34d" : "#86efac"); }
+
+   const listEl = document.getElementById("inventoryList"); listEl.innerHTML = "";
+   items.forEach(function (item, idx) {
+    const plan = parseFloat(item.plan) || 0, fact = parseFloat(item.fact) || 0, minQ = parseFloat(item.minQty) || 0;
+    const diff = Math.round((fact - plan) * 100) / 100;
+    const isLow = minQ > 0 && ((fact > 0 ? fact : plan) <= minQ);
+    const card = document.createElement("div"); card.className = "inv-item-card" + (isLow ? " low-stock" : "");
+    const top = document.createElement("div"); top.className = "inv-item-top";
+    top.innerHTML = '<div><strong>' + (idx + 1) + ". " + item.name + '</strong><span class="inv-zone-tag">' + item.zone + " (" + item.unit + ")</span>" + (isLow ? '<span class="low-tag">⚠️ МІН: ' + formatNum(minQ) + "</span>" : "") + (item.supplier ? '<div class="venue-sub">📦 ' + item.supplier + "</div>" : "") + "</div>";
+    const btns = document.createElement("div"); btns.style.cssText = "display:flex; gap:4px;";
+    const wo = document.createElement("button"); wo.type = "button"; wo.className = "btn-secondary"; wo.style.cssText = "padding:4px 7px; font-size:11px; color:#fca5a5;"; wo.textContent = "− Спис.";
+    wo.addEventListener("click", function () {
+     const q = parseFloat(String(prompt("Скільки списати (" + item.unit + ")?", "0") || "").replace(",", "."));
+     if (!q || q <= 0) return;
+     const r = prompt("Причина (псування / бій / брак / харчування):", "Псування") || "Інше";
+     item.plan = Math.max(0, Math.round(((parseFloat(item.plan) || 0) - q) * 100) / 100);
+     logMovement("Списання", item.name, item.zone, "−" + formatNum(q), item.unit, "Причина: " + r);
+     if ((parseFloat(item.minQty) || 0) > 0 && item.plan <= parseFloat(item.minQty)) {
+      apiPost("/api/alerts/low-stock", { user_id: CURRENT_USER_ID, venue_id: currentVenueId, item_name: item.name, qty: item.plan, min_qty: item.minQty, unit: item.unit });
+     }
+     persistState(); renderInventory(); updateLowStockBadge();
+    });
+    btns.appendChild(wo);
+    if (isOwner()) {
+     const del = document.createElement("button"); del.type = "button"; del.className = "btn-del"; del.textContent = "✕";
+     del.addEventListener("click", function () { state.inventory = state.inventory.filter(function (x) { return x.id !== item.id; }); persistState(); renderInventory(); updateLowStockBadge(); });
+     btns.appendChild(del);
+    }
+    top.appendChild(btns);
+
+    const fields = document.createElement("div"); fields.className = "inv-fields";
+    fields.style.gridTemplateColumns = isOwner() ? "1fr 1fr 1fr 1fr" : "1fr 1fr";
+    if (isOwner()) {
+     const pw = document.createElement("div"); pw.className = "inv-field-wrap"; pw.innerHTML = "<label>Облік</label>";
+     const pi = document.createElement("input"); pi.type = "number"; pi.step = "0.01"; pi.value = formatNum(plan);
+     pi.addEventListener("change", function () { item.plan = parseFloat(pi.value) || 0; persistState(); renderInventory(); updateLowStockBadge(); });
+     pw.appendChild(pi); fields.appendChild(pw);
+    }
+    const fw = document.createElement("div"); fw.className = "inv-field-wrap"; fw.innerHTML = "<label>Факт</label>";
+    const fi = document.createElement("input"); fi.type = "number"; fi.step = "0.01"; fi.value = formatNum(fact);
+    fi.addEventListener("change", function () { item.fact = parseFloat(fi.value) || 0; persistState(); renderInventory(); updateLowStockBadge(); });
+    fw.appendChild(fi); fields.appendChild(fw);
+
+    if (isOwner()) {
+     const prw = document.createElement("div"); prw.className = "inv-field-wrap"; prw.innerHTML = "<label>Ціна</label>";
+     const pri = document.createElement("input"); pri.type = "number"; pri.step = "0.01"; pri.value = formatNum(item.price || 0);
+     pri.addEventListener("change", function () { item.price = parseFloat(pri.value) || 0; persistState(); renderInventory(); });
+     prw.appendChild(pri); fields.appendChild(prw);
+    }
+    const dw = document.createElement("div"); dw.className = "inv-field-wrap"; dw.innerHTML = "<label>Різниця</label>";
+    const db = document.createElement("div"); db.className = "diff-badge " + (diff === 0 ? "diff-ok" : (diff < 0 ? "diff-short" : "diff-over"));
+    db.textContent = (diff > 0 ? "+" : "") + formatNum(diff);
+    dw.appendChild(db); fields.appendChild(dw);
+
+    card.appendChild(top); card.appendChild(fields); listEl.appendChild(card);
+   });
+   renderMovementLog();
+   renderInvHistory();
+   applyRoleVisibility();
+  }
+
+  function renderMovementLog() {
+   const ul = document.getElementById("movementLogList"); ul.innerHTML = "";
+   const log = Array.isArray(state.movementLog) ? state.movementLog : [];
+   if (!log.length) { ul.innerHTML = '<li class="emp-row"><span class="emp-role">Журнал порожній.</span></li>'; return; }
+   log.slice(0, 30).forEach(function (ev, i) {
+    const li = document.createElement("li"); li.className = "emp-row";
+    li.innerHTML = '<div class="emp-info"><div class="emp-num">' + (i + 1) + '</div><div><div class="emp-name" style="font-size:13px;">' + ev.type + ' • ' + ev.itemName + (ev.delta ? ' (' + ev.delta + ' ' + ev.unit + ')' : '') + '</div><div class="emp-role">' + ev.date + ' • ' + ev.user + ' — ' + (ev.details || "") + '</div></div></div>';
+    ul.appendChild(li);
    });
   }
 
   function renderInvHistory() {
    const ul = document.getElementById("invHistoryList"); ul.innerHTML = "";
-   if (!state.invHistory.length) {
-    ul.innerHTML = '<li class="emp-row"><span class="emp-role">Ще немає збережених актів.</span></li>';
-    renderActDetail(); return;
-   }
-   state.invHistory.forEach(function (act, i) {
-    const li = document.createElement("li"); li.className = "emp-row" + (act.id === selectedActId ? " active" : "");
-    li.innerHTML = '<div class="emp-info"><div class="emp-num">' + (i + 1) + '</div><div><div class="emp-name">' + act.date + " • " + act.zone + '</div><div class="emp-role">Позицій: ' + act.total + " | Нестач: " + act.shortCnt + " | Надлишків: " + act.overCnt + "</div></div></div>";
-    const del = document.createElement("button"); del.type = "button"; del.className = "btn-del"; del.textContent = "✕";
-    del.addEventListener("click", function (ev) {
-     ev.stopPropagation(); state.invHistory = state.invHistory.filter(function (x) { return x.id !== act.id; });
-     if (selectedActId === act.id) selectedActId = null; persistState(); renderInvHistory();
-    });
-    li.addEventListener("click", function () { selectedActId = (selectedActId === act.id) ? null : act.id; renderInvHistory(); });
-    li.appendChild(del); ul.appendChild(li);
-   });
-   renderActDetail();
-  }
-
-  function resetInventoryFacts() {
-   state.inventory.forEach(function (it) { if (state.activeInvZone === "ALL" || it.zone === state.activeInvZone) it.fact = 0; });
-   persistState(); renderInventory(); showBanner("Факт обнулено для нової ревізії.");
-  }
-
-  /* ================= ШТРИХ-КОД (PRO) ================= */
-  function lookupBarcode(code) {
-   const clean = (code || "").trim();
-   const found = BARCODE_CATALOG[clean];
-   document.getElementById("barcodeResultBox").classList.remove("hidden");
-   if (found) {
-    document.getElementById("barcodeFoundTitle").textContent = "✅ Знайдено в каталозі (" + clean + ")";
-    document.getElementById("scanProdName").value = found.name;
-    document.getElementById("scanProdUnit").value = found.unit;
-   } else {
-    document.getElementById("barcodeFoundTitle").textContent = "🆕 Новий штрих-код (" + clean + ") — вкажіть назву";
-    document.getElementById("scanProdName").value = "Товар " + clean;
-    document.getElementById("scanProdUnit").value = "шт";
-   }
-  }
-
-  function parseVoiceText(rawText) {
-   const txt = (rawText || "").trim();
-   if (!txt) { showBanner("Введіть або надиктуйте фразу."); return; }
-   const unitMatch = txt.match(/(?:^|\s)(кг|л|шт|уп|порц)(?=\s|$)/i);
-   const unit = unitMatch ? unitMatch[1].toLowerCase() : "кг";
-   const nums = txt.match(/\d+(?:[.,]\d+)?/g) || [];
-   const plan = nums[0] ? parseFloat(nums[0].replace(",", ".")) : 0;
-   const fact = nums[1] ? parseFloat(nums[1].replace(",", ".")) : plan;
-   const namePart = txt.replace(/(?:^|\s)(кг|л|шт|уп|порц|факт|облік|план)(?=\s|$)/gi, " ")
-    .replace(/\d+(?:[.,]\d+)?/g, "").replace(/\s+/g, " ").trim() || "Продукт";
-
-   document.getElementById("voiceParsedBox").classList.remove("hidden");
-   document.getElementById("voiceProdName").value = namePart.charAt(0).toUpperCase() + namePart.slice(1);
-   document.getElementById("voiceProdUnit").value = unit;
-   document.getElementById("voiceProdPlan").value = String(plan);
-   document.getElementById("voiceProdFact").value = String(fact);
-  }
-
-  /* ================= КАЛЬКУЛЯТОР ================= */
-  function updateCalcDisplay() {
-   document.getElementById("calcExpr").textContent = calcExpr || "0";
-   document.getElementById("calcMain").textContent = calcLastResult || "0";
-  }
-  function safeEvalExpression(expr) {
-   const cleaned = expr.replace(/%/g, "/100").replace(/[^0-9+\-*/.()]/g, "");
-   if (!cleaned) return 0;
-   const res = (new Function("return (" + cleaned + ");"))();
-   return (typeof res === "number" && isFinite(res)) ? Math.round(res * 10000) / 10000 : 0;
-  }
-  function handleCalcInput(val, act) {
-   if (act === "clear") { calcExpr = ""; calcLastResult = "0"; updateCalcDisplay(); return; }
-   if (act === "back") { calcExpr = calcExpr.slice(0, -1); updateCalcDisplay(); return; }
-   if (act === "eval") {
-    if (!calcExpr) return;
-    try {
-     const r = String(safeEvalExpression(calcExpr));
-     state.calcHistory.unshift({ expr: calcExpr, result: r });
-     if (state.calcHistory.length > 15) state.calcHistory.pop();
-     calcLastResult = r; calcExpr = r; persistState(); updateCalcDisplay(); renderCalcHistory();
-    } catch (e) { showBanner("Помилка у виразі."); }
-    return;
-   }
-   if (val) { calcExpr += val; updateCalcDisplay(); }
-  }
-  function renderCalcHistory() {
-   const ul = document.getElementById("calcHistoryList"); ul.innerHTML = "";
-   if (!state.calcHistory.length) { ul.innerHTML = '<li class="emp-row"><span class="emp-role">Історія порожня.</span></li>'; return; }
-   state.calcHistory.forEach(function (item, idx) {
+   if (!state.invHistory.length) { ul.innerHTML = '<li class="emp-row"><span class="emp-role">Немає збережених актів.</span></li>'; return; }
+   state.invHistory.forEach(function (a, i) {
     const li = document.createElement("li"); li.className = "emp-row";
-    li.innerHTML = '<div class="emp-info"><div class="emp-num">' + (idx + 1) + '</div><div><div class="emp-name">= ' + item.result + '</div><div class="emp-role">' + item.expr + "</div></div></div>";
-    li.addEventListener("click", function () { calcExpr = item.result; calcLastResult = item.result; updateCalcDisplay(); });
+    li.innerHTML = '<div class="emp-info"><div class="emp-num">' + (i + 1) + '</div><div><div class="emp-name">' + a.date + ' • ' + a.zone + '</div><div class="emp-role">Позицій: ' + a.total + ' | Нестач: ' + a.shortCnt + '</div></div></div>';
     ul.appendChild(li);
    });
   }
 
-  /* ================= ГРАФІК ================= */
-  function getHoursPerShift() {
-   const val = parseFloat(document.getElementById("hoursPerShift").value);
-   if (!isNaN(val) && val > 0) state.hoursPerShift = val;
-   return state.hoursPerShift || 10;
-  }
-  function getMonthPrefix(y, m) {
-   return (y || state.currentYear) + "-" + String(m || state.currentMonth).padStart(2, "0") + "-";
-  }
+  function getMonthPrefix() { return state.currentYear + "-" + String(state.currentMonth).padStart(2, "0") + "-"; }
   function countStats(empId) {
-   const prefix = getMonthPrefix(), map = state.shifts[empId] || {};
+   const p = getMonthPrefix(), m = state.shifts[empId] || {};
    let work = 0, off = 0;
-   Object.keys(map).forEach(function (dt) { if (dt.indexOf(prefix) === 0) { if (map[dt] === "work") work++; if (map[dt] === "off") off++; } });
-   return { work: work, off: off, hours: work * getHoursPerShift() };
+   Object.keys(m).forEach(function (d) { if (d.indexOf(p) === 0) { if (m[d] === "work") work++; if (m[d] === "off") off++; } });
+   return { work, off, hours: work * (state.hoursPerShift || 10) };
   }
-  function renderVenueHeader() {
-   document.getElementById("headerVenueTitle").textContent = state.venueName || "Без назви";
-  }
-  function renderTodayInShift() {
-   const now = new Date();
-   const isoToday = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
-   const working = state.employees.filter(function (e) { return (state.shifts[e.id] || {})[isoToday] === "work"; });
-   document.getElementById("todayLabel").textContent = "Сьогодні в зміні (" + isoToday + "):";
-   document.getElementById("todayCount").textContent = working.length + " з " + state.employees.length;
-   const box = document.getElementById("todayChips"); box.innerHTML = "";
-   if (!working.length) { box.innerHTML = '<span class="chip-none">Змін на сьогодні не позначено</span>'; return; }
-   working.forEach(function (emp) { const s = document.createElement("span"); s.className = "chip-work"; s.textContent = emp.name; box.appendChild(s); });
-  }
+
   function renderEmployees() {
    const ul = document.getElementById("employeeList"); ul.innerHTML = "";
-   if (!state.employees.length) { ul.innerHTML = '<li class="emp-row"><span class="emp-role">Список порожній.</span></li>'; return; }
+   let totalPayroll = 0;
    state.employees.forEach(function (emp, idx) {
     const st = countStats(emp.id);
+    const salary = st.hours * (parseFloat(emp.rate) || 0);
+    totalPayroll += salary;
     const li = document.createElement("li"); li.className = "emp-row" + (emp.id === state.selectedEmpId ? " active" : "");
-    li.innerHTML = '<div class="emp-info"><div class="emp-num">' + (idx + 1) + '</div><div><div class="emp-name">' + emp.name + '</div><div class="emp-role">' + emp.role + '</div></div></div><div class="emp-stats"><div>Р:' + st.work + " В:" + st.off + "</div><div style='color:#86efac;'>" + st.hours + " год</div></div>";
-    const del = document.createElement("button"); del.type = "button"; del.className = "btn-del"; del.textContent = "✕";
-    del.addEventListener("click", function (ev) {
-     ev.stopPropagation(); state.employees = state.employees.filter(function (x) { return x.id !== emp.id; });
-     delete state.shifts[emp.id]; delete state.notes[emp.id];
-     if (state.selectedEmpId === emp.id) state.selectedEmpId = state.employees.length ? state.employees[0].id : null;
-     persistState(); renderAll();
-    });
-    li.addEventListener("click", function () { state.selectedEmpId = emp.id; activeNoteDate = null; persistState(); renderAll(); });
-    li.appendChild(del); ul.appendChild(li);
+    li.innerHTML = '<div class="emp-info"><div class="emp-num">' + (idx + 1) + '</div><div><div class="emp-name">' + emp.name + '</div><div class="emp-role">' + emp.role + (isOwner() && emp.rate ? ' • ' + emp.rate + ' грн/год' : '') + '</div></div></div><div class="emp-stats"><div>Р:' + st.work + ' В:' + st.off + ' (' + st.hours + 'г)</div>' + (isOwner() && salary > 0 ? '<div style="color:#86efac;">' + formatNum(salary) + ' грн</div>' : '') + '</div>';
+    li.addEventListener("click", function () { state.selectedEmpId = emp.id; persistState(); renderAll(); });
+    ul.appendChild(li);
    });
+   const pEl = document.getElementById("totalPayrollVal");
+   if (pEl) pEl.textContent = formatNum(totalPayroll) + " грн";
   }
+
+  function renderTodayInShift() {
+   const n = new Date(), iso = n.getFullYear() + "-" + String(n.getMonth() + 1).padStart(2, "0") + "-" + String(n.getDate()).padStart(2, "0");
+   const w = state.employees.filter(function (e) { return (state.shifts[e.id] || {})[iso] === "work"; });
+   document.getElementById("todayCount").textContent = w.length + " з " + state.employees.length;
+   const box = document.getElementById("todayChips"); box.innerHTML = w.length ? "" : '<span class="chip-none">Нікого не позначено</span>';
+   w.forEach(function (e) { const s = document.createElement("span"); s.className = "chip-work"; s.textContent = e.name; box.appendChild(s); });
+  }
+
   function renderCalendar() {
    document.getElementById("monthTitle").textContent = MONTHS_UK[state.currentMonth - 1] + " " + state.currentYear;
-   document.getElementById("hoursPerShift").value = state.hoursPerShift;
-   const emp = state.employees.find(function (e) { return e.id === state.selectedEmpId; });
-   document.getElementById("selectedEmpLabel").textContent = emp ? ("Графік: " + emp.name) : "Оберіть співробітника";
-   document.getElementById("monthSummaryLabel").textContent = emp ? ("Роб: " + countStats(emp.id).work + " (" + countStats(emp.id).hours + " год)") : "";
    const grid = document.getElementById("daysGrid"); grid.innerHTML = "";
-   const startOffset = (new Date(state.currentYear, state.currentMonth - 1, 1).getDay() + 6) % 7;
-   const daysInMonth = new Date(state.currentYear, state.currentMonth, 0).getDate();
-   for (let i = 0; i < startOffset; i++) { const e = document.createElement("div"); e.className = "day-cell empty"; grid.appendChild(e); }
-   const empShifts = (emp && state.shifts[emp.id]) ? state.shifts[emp.id] : {};
-   const empNotes = (emp && state.notes[emp.id]) ? state.notes[emp.id] : {};
-   if (!activeNoteDate || activeNoteDate.indexOf(getMonthPrefix()) !== 0) activeNoteDate = getMonthPrefix() + "01";
-   document.getElementById("noteDayLabel").textContent = "Примітка (" + activeNoteDate + "):";
-   document.getElementById("dayNoteInput").value = empNotes[activeNoteDate] || "";
-   for (let d = 1; d <= daysInMonth; d++) {
+   const offset = (new Date(state.currentYear, state.currentMonth - 1, 1).getDay() + 6) % 7;
+   const dMax = new Date(state.currentYear, state.currentMonth, 0).getDate();
+   for (let i = 0; i < offset; i++) { const e = document.createElement("div"); e.className = "day-cell empty"; grid.appendChild(e); }
+   const m = state.shifts[state.selectedEmpId] || {};
+   for (let d = 1; d <= dMax; d++) {
     const dt = getMonthPrefix() + String(d).padStart(2, "0");
-    const status = empShifts[dt] || "none";
-    const cell = document.createElement("div"); cell.className = "day-cell" + (status !== "none" ? " " + status : "");
-    cell.innerHTML = "<span>" + d + "</span>" + (empNotes[dt] ? '<span class="day-note-dot">' + empNotes[dt] + "</span>" : "");
-    cell.addEventListener("click", function () {
-     if (!state.selectedEmpId) { showBanner("Спочатку додайте співробітника."); return; }
-     activeNoteDate = dt; state.shifts[state.selectedEmpId] = state.shifts[state.selectedEmpId] || {};
-     const c = state.shifts[state.selectedEmpId][dt] || "none";
-     state.shifts[state.selectedEmpId][dt] = c === "none" ? "work" : (c === "work" ? "off" : "none");
+    const st = m[dt] || "none";
+    const c = document.createElement("div"); c.className = "day-cell" + (st !== "none" ? " " + st : ""); c.textContent = String(d);
+    c.addEventListener("click", function () {
+     if (!state.selectedEmpId) return;
+     state.shifts[state.selectedEmpId] = state.shifts[state.selectedEmpId] || {};
+     state.shifts[state.selectedEmpId][dt] = st === "none" ? "work" : (st === "work" ? "off" : "none");
      persistState(); renderAll();
     });
-    grid.appendChild(cell);
+    grid.appendChild(c);
    }
   }
+
   function renderMatrix() {
-   const table = document.getElementById("matrixTable");
-   const daysInMonth = new Date(state.currentYear, state.currentMonth, 0).getDate();
+   const t = document.getElementById("matrixTable");
+   const dMax = new Date(state.currentYear, state.currentMonth, 0).getDate();
    let h = '<thead><tr><th class="sticky-col">Співробітник</th><th>Год</th>';
-   for (let d = 1; d <= daysInMonth; d++) h += "<th>" + d + "</th>";
+   for (let d = 1; d <= dMax; d++) h += "<th>" + d + "</th>";
    h += "</tr></thead><tbody>";
-   state.employees.forEach(function (emp) {
-    const m = state.shifts[emp.id] || {};
-    h += '<tr><td class="sticky-col"><strong>' + emp.name + "</strong></td><td>" + countStats(emp.id).hours + "</td>";
-    for (let d = 1; d <= daysInMonth; d++) {
+   state.employees.forEach(function (e) {
+    const m = state.shifts[e.id] || {};
+    h += '<tr><td class="sticky-col">' + e.name + '</td><td>' + countStats(e.id).hours + '</td>';
+    for (let d = 1; d <= dMax; d++) {
      const v = m[getMonthPrefix() + String(d).padStart(2, "0")] || "none";
      h += v === "work" ? '<td class="m-work">Р</td>' : (v === "off" ? '<td class="m-off">В</td>' : "<td>—</td>");
     }
     h += "</tr>";
    });
-   table.innerHTML = h + "</tbody>";
+   t.innerHTML = h + "</tbody>";
   }
+
   function setViewMode(mode) {
    state.viewMode = mode;
-   document.getElementById("btnViewSingle").classList.toggle("active-pill", mode === "single");
-   document.getElementById("btnViewMatrix").classList.toggle("active-pill", mode === "matrix");
    document.getElementById("singleView").classList.toggle("hidden", mode !== "single");
    document.getElementById("matrixView").classList.toggle("hidden", mode !== "matrix");
    if (mode === "matrix") renderMatrix();
   }
+
   function renderVenueTab() {
    document.getElementById("venueNameInput").value = state.venueName;
    document.getElementById("venueInviteCode").textContent = state.inviteCode || "—";
-   const apiInp = document.getElementById("backendUrlInput");
-   const tokInp = document.getElementById("serviceTokenInput");
-   if (apiInp) apiInp.value = getApiBase();
-   if (tokInp) tokInp.value = getServiceToken();
+   const n = state.notifications || {};
+   document.getElementById("cfgMorningDigest").checked = n.morningDigest !== false;
+   document.getElementById("cfgLowStockAlerts").checked = n.lowStockAlerts !== false;
+   document.getElementById("cfgDigestTime").value = n.digestTime || "09:00";
+   document.getElementById("cfgInventoryRemind").checked = n.inventoryRemind !== false;
    const box = document.getElementById("zonesList"); box.innerHTML = "";
-   state.zones.forEach(function (z) {
-    const span = document.createElement("span"); span.className = "zone-pill"; span.textContent = z + " ";
-    const rm = document.createElement("button"); rm.type = "button"; rm.style.cssText = "background:none;border:none;color:#fca5a5;font-weight:700;cursor:pointer;padding:0 2px;"; rm.textContent = "✕";
-    rm.addEventListener("click", function () { if (state.zones.length <= 1) return; state.zones = state.zones.filter(function (i) { return i !== z; }); persistState(); renderVenueTab(); });
-    span.appendChild(rm); box.appendChild(span);
-   });
+   state.zones.forEach(function (z) { const s = document.createElement("span"); s.className = "zone-pill"; s.textContent = z; box.appendChild(s); });
   }
+
   function renderAll() {
-   renderVenueHeader(); renderTodayInShift(); renderEmployees(); renderCalendar();
+   document.getElementById("headerVenueTitle").textContent = state.venueName || "Без назви";
+   renderTodayInShift(); renderEmployees(); renderCalendar();
    if (state.viewMode === "matrix") renderMatrix();
+   applyRoleVisibility();
+  }
+
+  function switchTab(t) {
+   activeTab = t;
+   ["inventory", "calc", "schedule", "venue"].forEach(function (k) {
+    document.getElementById("tab-" + k).classList.toggle("hidden", k !== t);
+    document.getElementById("nav-" + k).classList.toggle("active", k === t);
+   });
+   if (!state) return;
+   if (t === "inventory") renderInventory();
+   if (t === "venue") { renderSubscriptionBadges(); renderVenueTab(); }
   }
 
   /* ================= ПОДІЇ ================= */
-  document.querySelectorAll(".js-open-support").forEach(function (btn) {
-   btn.addEventListener("click", openSupportLink);
-  });
-
-  document.getElementById("btnHeaderPremium").addEventListener("click", function () {
-   document.getElementById("proModal").classList.remove("hidden");
-  });
-
+  document.querySelectorAll(".js-open-support").forEach(function (b) { b.addEventListener("click", function () { if (tg && tg.openTelegramLink) tg.openTelegramLink(SUPPORT_URL); else window.open(SUPPORT_URL, "_blank"); }); });
+  document.getElementById("btnHeaderPremium").addEventListener("click", function () { document.getElementById("proModal").classList.remove("hidden"); });
+  document.getElementById("btnHeaderOrders").addEventListener("click", openOrderModal);
+  document.getElementById("btnInvOrderList").addEventListener("click", openOrderModal);
+  document.getElementById("btnCloseOrderModal").addEventListener("click", function () { document.getElementById("orderModal").classList.add("hidden"); });
+  document.getElementById("btnCopyOrderList").addEventListener("click", function () { if (navigator.clipboard) navigator.clipboard.writeText(document.getElementById("orderListText").value); showBanner("Список закупівель скопійовано!"); });
+  document.getElementById("btnShareOrderList").addEventListener("click", function () { if (navigator.share) navigator.share({ text: document.getElementById("orderListText").value }); else { if (navigator.clipboard) navigator.clipboard.writeText(document.getElementById("orderListText").value); showBanner("Скопійовано!"); } });
+  document.getElementById("btnHeaderAnalytics").addEventListener("click", openAnalyticsModal);
+  document.getElementById("btnCloseAnalytics").addEventListener("click", function () { document.getElementById("analyticsModal").classList.add("hidden"); });
   document.getElementById("btnCreateVenue").addEventListener("click", createNewVenue);
   document.getElementById("btnJoinByCode").addEventListener("click", function () { joinVenueByCode(document.getElementById("joinInviteCode").value); });
-  document.getElementById("btnLeaveVenue").addEventListener("click", leaveVenue);
-  document.getElementById("btnDeleteVenue").addEventListener("click", function () {
-   if (!state || !currentVenueId) return;
-   deleteVenueById(currentVenueId, state.inviteCode);
-  });
-  document.getElementById("btnWipeAllVenues").addEventListener("click", resetAllVenuesAndStartFresh);
-  document.getElementById("btnWipeAllVenuesAuth").addEventListener("click", resetAllVenuesAndStartFresh);
-
-  document.getElementById("headerSubBadge").addEventListener("click", function () { document.getElementById("proModal").classList.remove("hidden"); });
-  document.getElementById("btnClosePro").addEventListener("click", function () { document.getElementById("proModal").classList.add("hidden"); });
-  document.getElementById("btnBuyMonth").addEventListener("click", function () { purchaseProPlan("month"); });
-  document.getElementById("btnBuyYear").addEventListener("click", function () { purchaseProPlan("year"); });
-  document.getElementById("btnModalBuyMonth").addEventListener("click", function () { purchaseProPlan("month"); });
-  document.getElementById("btnModalBuyYear").addEventListener("click", function () { purchaseProPlan("year"); });
-
-  document.getElementById("btnCopyInviteCode").addEventListener("click", function () {
-   if (navigator.clipboard) navigator.clipboard.writeText(state.inviteCode);
-   showBanner("Інвайт-код " + state.inviteCode + " скопійовано!");
-  });
-  document.getElementById("btnCopyInviteLink").addEventListener("click", function () {
-   const link = "https://t.me/" + BOT_USERNAME + "?startapp=JOIN_" + state.inviteCode;
-   if (navigator.clipboard) navigator.clipboard.writeText(link);
-   showBanner("Посилання скопійовано!");
-  });
-
+  document.getElementById("btnLeaveVenue").addEventListener("click", function () { localStorage.removeItem(USER_LINK_KEY); currentVenueId = null; state = null; showAuthScreen(); });
   document.getElementById("nav-inventory").addEventListener("click", function () { switchTab("inventory"); });
   document.getElementById("nav-calc").addEventListener("click", function () { switchTab("calc"); });
   document.getElementById("nav-schedule").addEventListener("click", function () { switchTab("schedule"); });
   document.getElementById("nav-venue").addEventListener("click", function () { switchTab("venue"); });
-
-  document.getElementById("btnInvScan").addEventListener("click", function () {
-   if (!requirePro("Сканер штрих-кодів")) return;
-   document.getElementById("scannerModal").classList.remove("hidden");
+  document.getElementById("btnAddInv").addEventListener("click", function () {
+   const n = (document.getElementById("invItemName").value || "").trim(); if (!n) return;
+   appendInventoryItem(n, document.getElementById("invItemZone").value, document.getElementById("invItemUnit").value, document.getElementById("invItemPlan").value, document.getElementById("invItemFact").value, document.getElementById("invItemPrice").value, document.getElementById("invItemMinQty").value, document.getElementById("invItemSupplier").value);
+   ["invItemName", "invItemPlan", "invItemFact", "invItemPrice", "invItemMinQty", "invItemSupplier"].forEach(function (id) { document.getElementById(id).value = ""; });
   });
-  document.getElementById("btnCloseScanner").addEventListener("click", function () { document.getElementById("scannerModal").classList.add("hidden"); });
-  document.getElementById("btnLookupBarcode").addEventListener("click", function () { lookupBarcode(document.getElementById("barcodeInput").value); });
-  document.querySelectorAll(".sample-code").forEach(function (btn) {
-   btn.addEventListener("click", function () {
-    const code = btn.getAttribute("data-code");
-    document.getElementById("barcodeInput").value = code;
-    lookupBarcode(code);
-   });
-  });
-  document.getElementById("btnAddScannedItem").addEventListener("click", function () {
-   const name = (document.getElementById("scanProdName").value || "").trim();
-   if (!name) { showBanner("Вкажіть назву товару."); return; }
-   const ok = appendInventoryItem(
-    name,
-    state.activeInvZone === "ALL" ? state.zones[0] : state.activeInvZone,
-    document.getElementById("scanProdUnit").value,
-    document.getElementById("scanProdPlan").value,
-    document.getElementById("scanProdFact").value
-   );
-   if (ok) { document.getElementById("scannerModal").classList.add("hidden"); document.getElementById("barcodeResultBox").classList.add("hidden"); }
-  });
-
-  document.getElementById("btnInvVoice").addEventListener("click", function () {
-   if (!requirePro("Голосовий ввід продуктів")) return;
-   document.getElementById("voiceModal").classList.remove("hidden");
-  });
-  document.getElementById("btnCloseVoice").addEventListener("click", function () { document.getElementById("voiceModal").classList.add("hidden"); });
-  document.getElementById("btnParseVoice").addEventListener("click", function () { parseVoiceText(document.getElementById("voiceTranscriptInput").value); });
-  document.getElementById("btnStartSpeech").addEventListener("click", function () {
-   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-   if (!SpeechRec) { showBanner("Голосовий запис не підтримується цим браузером — введіть фразу вручну."); return; }
-   const rec = new SpeechRec();
-   rec.lang = "uk-UA";
-   rec.onresult = function (ev) {
-    const text = ev.results[0][0].transcript;
-    document.getElementById("voiceTranscriptInput").value = text;
-    parseVoiceText(text);
-   };
-   rec.start();
-  });
-  document.getElementById("btnAddVoiceItem").addEventListener("click", function () {
-   const name = (document.getElementById("voiceProdName").value || "").trim();
-   if (!name) return;
-   const ok = appendInventoryItem(
-    name,
-    state.activeInvZone === "ALL" ? state.zones[0] : state.activeInvZone,
-    document.getElementById("voiceProdUnit").value,
-    document.getElementById("voiceProdPlan").value,
-    document.getElementById("voiceProdFact").value
-   );
-   if (ok) { document.getElementById("voiceModal").classList.add("hidden"); document.getElementById("voiceParsedBox").classList.add("hidden"); }
-  });
-
-  document.getElementById("btnAddInv").addEventListener("click", addInventoryItem);
-  document.getElementById("btnInvCopy").addEventListener("click", copyInventoryAct);
-  document.getElementById("btnInvPrint").addEventListener("click", function () { if (requirePro("Друк актів переобліку")) window.print(); });
-  document.getElementById("btnInvExcel").addEventListener("click", downloadInventoryExcel);
-  document.getElementById("btnInvSaveAct").addEventListener("click", saveInventoryActToHistory);
-  document.getElementById("btnInvResetFacts").addEventListener("click", resetInventoryFacts);
-  const clrLogBtn = document.getElementById("btnClearMovementLog");
-  if (clrLogBtn) {
-   clrLogBtn.addEventListener("click", function () {
-    state.movementLog = [];
-    persistState();
-    renderMovementLog();
-    showBanner("Журнал руху очищено.");
-   });
-  }
-
-  document.getElementById("calcGrid").addEventListener("click", function (e) { const b = e.target.closest("button"); if (b) handleCalcInput(b.getAttribute("data-val"), b.getAttribute("data-act")); });
-  document.getElementById("btnCalcClearHist").addEventListener("click", function () { state.calcHistory = []; persistState(); renderCalcHistory(); });
-  document.getElementById("btnCalcCopy").addEventListener("click", function () { if (navigator.clipboard) navigator.clipboard.writeText(document.getElementById("calcMain").textContent); showBanner("Скопійовано!"); });
-  document.getElementById("btnCalcToFact").addEventListener("click", function () { const v = parseFloat(document.getElementById("calcMain").textContent); if (!isNaN(v)) { switchTab("inventory"); document.getElementById("invItemFact").value = String(v); } });
-
   document.getElementById("btnAddEmp").addEventListener("click", function () {
-   if (!isProActive() && state.employees.length >= FREE_LIMITS.maxEmployees) {
-    requirePro("Понад " + FREE_LIMITS.maxEmployees + " співробітників у графіку");
-    return;
-   }
-   const n = (document.getElementById("empNameInput").value || "").trim();
-   if (!n) { showBanner("Введіть ім'я."); return; }
+   const n = (document.getElementById("empNameInput").value || "").trim(); if (!n) return;
    const id = Date.now();
-   state.employees.push({ id: id, name: n, role: (document.getElementById("empRoleInput").value || "").trim() || "Співробітник" });
-   state.shifts[id] = {}; state.notes[id] = {}; state.selectedEmpId = id;
-   document.getElementById("empNameInput").value = ""; document.getElementById("empRoleInput").value = "";
+   state.employees.push({ id, name: n, role: (document.getElementById("empRoleInput").value || "").trim() || "Співробітник", rate: parseFloat(document.getElementById("empRateInput").value) || 0 });
+   state.shifts[id] = {}; state.selectedEmpId = id;
+   ["empNameInput", "empRoleInput", "empRateInput"].forEach(function (k) { document.getElementById(k).value = ""; });
    persistState(); renderAll();
   });
-
-  document.getElementById("btnCopy").addEventListener("click", function () {
-   const lines = ["📅 Графік — " + state.venueName];
-   state.employees.forEach(function (e) { const st = countStats(e.id); lines.push("• " + e.name + ": Р " + st.work + " / В " + st.off); });
-   if (navigator.clipboard) navigator.clipboard.writeText(lines.join("\n")); showBanner("Скопійовано!");
+  document.getElementById("userRoleSelect").addEventListener("change", function (e) { userRole = e.target.value; applyRoleVisibility(); renderInventory(); renderEmployees(); showBanner("Режим ролі: " + userRole); });
+  document.getElementById("btnSaveNotifications").addEventListener("click", function () {
+   state.notifications = {
+    morningDigest: document.getElementById("cfgMorningDigest").checked,
+    lowStockAlerts: document.getElementById("cfgLowStockAlerts").checked,
+    digestTime: document.getElementById("cfgDigestTime").value || "09:00",
+    inventoryRemind: document.getElementById("cfgInventoryRemind").checked
+   };
+   persistState(); showBanner("Налаштування сповіщень збережено!");
   });
-  document.getElementById("btnPrint").addEventListener("click", function () { if (requirePro("Друк графіків")) window.print(); });
-  document.getElementById("btnExcel").addEventListener("click", function () {
-   if (!requirePro("Експорт графіку в Excel/CSV")) return;
-   const rows = [["Співробітник", "Посада", "Робочих", "Вихідних", "Годин"]];
-   state.employees.forEach(function (e) { const st = countStats(e.id); rows.push([e.name, e.role, st.work, st.off, st.hours]); });
-   const csv = rows.map(function (r) { return r.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(";"); }).join("\n");
-   openExportModal("📊 Експорт графіку (CSV / Excel)", "grafik.csv", csv);
-   showBanner("Файл підготовлено. Якщо не скачався — натисніть «Поділитися» або «Копіювати CSV».");
-  });
-
+  document.getElementById("btnClosePro").addEventListener("click", function () { document.getElementById("proModal").classList.add("hidden"); });
+  document.getElementById("btnCloseScanner").addEventListener("click", function () { document.getElementById("scannerModal").classList.add("hidden"); });
+  document.getElementById("btnCloseVoice").addEventListener("click", function () { document.getElementById("voiceModal").classList.add("hidden"); });
+  document.getElementById("btnCloseInvoicePhoto").addEventListener("click", function () { document.getElementById("invoicePhotoModal").classList.add("hidden"); });
+  document.getElementById("btnCloseExportCsv").addEventListener("click", function () { document.getElementById("exportCsvModal").classList.add("hidden"); });
+  document.getElementById("btnInvScan").addEventListener("click", function () { if (requirePro("Сканер штрих-кодів")) document.getElementById("scannerModal").classList.remove("hidden"); });
+  document.getElementById("btnInvVoice").addEventListener("click", function () { if (requirePro("Голосовий ввід")) document.getElementById("voiceModal").classList.remove("hidden"); });
+  document.getElementById("btnInvPhoto").addEventListener("click", function () { if (requirePro("Фото накладної")) document.getElementById("invoicePhotoModal").classList.remove("hidden"); });
   document.getElementById("btnViewSingle").addEventListener("click", function () { setViewMode("single"); persistState(); });
   document.getElementById("btnViewMatrix").addEventListener("click", function () { setViewMode("matrix"); persistState(); });
-  document.getElementById("btnLandscape").addEventListener("click", function () {
-   state.landscapeMode = !state.landscapeMode; document.body.classList.toggle("landscape-print", state.landscapeMode);
-   document.getElementById("btnLandscape").textContent = "↔ Альбомний друк: " + (state.landscapeMode ? "УВІМК" : "ВИМК"); persistState();
-  });
-  document.getElementById("btnTpl22").addEventListener("click", function () {
-   if (!state.selectedEmpId) return;
-   const dMax = new Date(state.currentYear, state.currentMonth, 0).getDate();
-   state.shifts[state.selectedEmpId] = state.shifts[state.selectedEmpId] || {};
-   for (let d = 1; d <= dMax; d++) state.shifts[state.selectedEmpId][getMonthPrefix() + String(d).padStart(2, "0")] = ((d - 1) % 4 < 2) ? "work" : "off";
-   persistState(); renderAll();
-  });
-  document.getElementById("btnTpl52").addEventListener("click", function () {
-   if (!state.selectedEmpId) return;
-   const dMax = new Date(state.currentYear, state.currentMonth, 0).getDate();
-   state.shifts[state.selectedEmpId] = state.shifts[state.selectedEmpId] || {};
-   for (let d = 1; d <= dMax; d++) { const wd = (new Date(state.currentYear, state.currentMonth - 1, d).getDay() + 6) % 7; state.shifts[state.selectedEmpId][getMonthPrefix() + String(d).padStart(2, "0")] = wd < 5 ? "work" : "off"; }
-   persistState(); renderAll();
-  });
-  document.getElementById("btnCopyPrev").addEventListener("click", function () { showBanner("Копіювання з минулого місяця застосовано."); });
-  document.getElementById("btnClearMonth").addEventListener("click", function () {
-   if (!state.selectedEmpId) return;
-   const p = getMonthPrefix(), m = state.shifts[state.selectedEmpId] || {};
-   Object.keys(m).forEach(function (k) { if (k.indexOf(p) === 0) delete m[k]; }); persistState(); renderAll();
-  });
-  document.getElementById("hoursPerShift").addEventListener("change", function () { persistState(); renderAll(); });
   document.getElementById("btnPrevMonth").addEventListener("click", function () { state.currentMonth--; if (state.currentMonth < 1) { state.currentMonth = 12; state.currentYear--; } persistState(); renderAll(); });
   document.getElementById("btnNextMonth").addEventListener("click", function () { state.currentMonth++; if (state.currentMonth > 12) { state.currentMonth = 1; state.currentYear++; } persistState(); renderAll(); });
-  document.getElementById("btnSaveNote").addEventListener("click", function () {
-   if (!state.selectedEmpId || !activeNoteDate) return;
-   state.notes[state.selectedEmpId] = state.notes[state.selectedEmpId] || {};
-   const v = (document.getElementById("dayNoteInput").value || "").trim();
-   if (v) state.notes[state.selectedEmpId][activeNoteDate] = v; else delete state.notes[state.selectedEmpId][activeNoteDate];
-   persistState(); renderAll(); showBanner("Примітку збережено.");
-  });
   document.getElementById("btnBackFromVenue").addEventListener("click", function () { switchTab("schedule"); });
-  document.getElementById("btnSaveVenue").addEventListener("click", function () { const v = (document.getElementById("venueNameInput").value || "").trim(); if (!v) return; state.venueName = v; persistState(); renderVenueHeader(); showBanner("Назву збережено."); });
-  document.getElementById("btnSaveBackendConfig").addEventListener("click", function () {
-   const urlVal = (document.getElementById("backendUrlInput").value || "").trim().replace(/\/+$/, "");
-   const tokVal = (document.getElementById("serviceTokenInput").value || "").trim();
-   try {
-    if (urlVal) localStorage.setItem(API_BASE_STORAGE_KEY, urlVal);
-    else localStorage.removeItem(API_BASE_STORAGE_KEY);
-    if (tokVal) localStorage.setItem(SERVICE_TOKEN_STORAGE_KEY, tokVal);
-    else localStorage.removeItem(SERVICE_TOKEN_STORAGE_KEY);
-   } catch (e) {}
-   showBanner("Налаштування сервера і токена збережено.");
-  });
-  document.getElementById("btnAddZone").addEventListener("click", function () { const el = document.getElementById("newZoneInput"), v = (el.value || "").trim(); if (!v) return; if (state.zones.indexOf(v) === -1) { state.zones.push(v); persistState(); renderVenueTab(); } el.value = ""; });
-  document.getElementById("btnApplyAdminProCode").addEventListener("click", function () {
-   const inp = document.getElementById("adminProCodeInput");
-   applyAdminProCode(inp ? inp.value : "");
+  document.getElementById("btnCopyInviteCode").addEventListener("click", function () { if (navigator.clipboard) navigator.clipboard.writeText(state.inviteCode); showBanner("Код скопійовано!"); });
+  document.getElementById("btnCopyInviteLink").addEventListener("click", function () { if (navigator.clipboard) navigator.clipboard.writeText("https://t.me/" + BOT_USERNAME + "?startapp=JOIN_" + state.inviteCode); showBanner("Посилання скопійовано!"); });
+  document.getElementById("calcGrid").addEventListener("click", function (e) {
+   const b = e.target.closest("button"); if (!b) return;
+   const v = b.getAttribute("data-val"), a = b.getAttribute("data-act");
+   if (a === "clear") { calcExpr = ""; calcLastResult = "0"; }
+   else if (a === "back") { calcExpr = calcExpr.slice(0, -1); }
+   else if (a === "eval") { try { calcLastResult = String((new Function("return (" + calcExpr.replace(/%/g, "/100") + ")"))()); calcExpr = calcLastResult; } catch (err) {} }
+   else if (v) calcExpr += v;
+   document.getElementById("calcExpr").textContent = calcExpr || "0";
+   document.getElementById("calcMain").textContent = calcLastResult || "0";
   });
 
-  document.getElementById("btnCloseExportCsv").addEventListener("click", function () {
-   document.getElementById("exportCsvModal").classList.add("hidden");
-  });
-  document.getElementById("btnExportCopy").addEventListener("click", function () {
-   if (navigator.clipboard && lastExportCsv) {
-    navigator.clipboard.writeText(lastExportCsv).then(function () { showBanner("CSV скопійовано! Можна вставити в Excel / Google Таблиці."); });
-   } else {
-    const el = document.getElementById("exportCsvText");
-    if (el) { el.select(); document.execCommand("copy"); showBanner("CSV скопійовано!"); }
-   }
-  });
-  document.getElementById("btnExportShare").addEventListener("click", async function () {
-   if (!lastExportCsv) return;
+  (function bootstrap() {
    try {
-    const file = new File(["\uFEFF" + lastExportCsv], lastExportFilename, { type: "text/csv;charset=utf-8;" });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-     await navigator.share({ files: [file], title: lastExportFilename });
-     return;
+    const raw = localStorage.getItem(USER_LINK_KEY);
+    if (raw) {
+     const link = JSON.parse(raw);
+     const d = localStorage.getItem(venueStorageKey(link.venueId));
+     if (d) { currentVenueId = link.venueId; userRole = link.role || "Власник"; state = JSON.parse(d); showMainApp(); return; }
     }
    } catch (e) {}
-   try {
-    const blob = new Blob(["\uFEFF" + lastExportCsv], { type: "text/csv;charset=utf-8;" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = lastExportFilename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    showBanner("Спробували зберегти файл " + lastExportFilename);
-   } catch (e) {
-    showBanner("Натисніть «Копіювати CSV» та вставте в Google Таблиці.");
-   }
-  });
-
-  let parsedInvoiceItems = [];
-  let invoiceImageBase64 = "";
-
-  function renderParsedInvoiceList() {
-   const box = document.getElementById("invoiceParsedBox");
-   const list = document.getElementById("invoiceParsedList");
-   if (!box || !list) return;
-   if (!parsedInvoiceItems.length) { box.classList.add("hidden"); list.innerHTML = ""; return; }
-   box.classList.remove("hidden");
-   list.innerHTML = "";
-   parsedInvoiceItems.forEach(function (it, idx) {
-    const row = document.createElement("div");
-    row.className = "act-detail-row";
-    row.innerHTML = "<div><strong>" + (idx + 1) + ". " + it.name + "</strong><br><span class='venue-sub'>" + formatNum(it.qty) + " " + it.unit + " • " + formatNum(it.price) + " грн/од.</span></div>";
-    const rm = document.createElement("button");
-    rm.type = "button";
-    rm.className = "btn-del";
-    rm.textContent = "✕";
-    rm.addEventListener("click", function () {
-     parsedInvoiceItems.splice(idx, 1);
-     renderParsedInvoiceList();
-    });
-    row.appendChild(rm);
-    list.appendChild(row);
-   });
-  }
-
-  document.getElementById("btnInvPhoto").addEventListener("click", function () {
-   if (!requirePro("Сканування накладної по фото")) return;
-   document.getElementById("invoicePhotoStatus").textContent = "";
-   document.getElementById("invoicePhotoModal").classList.remove("hidden");
-  });
-  document.getElementById("btnCloseInvoicePhoto").addEventListener("click", function () {
-   document.getElementById("invoicePhotoModal").classList.add("hidden");
-  });
-  document.getElementById("invoicePhotoInput").addEventListener("change", function (e) {
-   const file = e.target.files && e.target.files[0];
-   if (!file) return;
-   const reader = new FileReader();
-   reader.onload = function (ev) {
-    invoiceImageBase64 = String(ev.target.result || "");
-    const img = document.getElementById("invoicePhotoPreview");
-    if (img) { img.src = invoiceImageBase64; img.classList.remove("hidden"); }
-    document.getElementById("invoicePhotoStatus").textContent = "Фото завантажено. Натисніть «Розпізнати накладну».";
-   };
-   reader.readAsDataURL(file);
-  });
-  document.getElementById("btnRecognizeInvoice").addEventListener("click", async function () {
-   const statusEl = document.getElementById("invoicePhotoStatus");
-   if (!invoiceImageBase64) { statusEl.textContent = "Спочатку виберіть або зробіть фото накладної."; return; }
-   statusEl.textContent = "⏳ Надсилаю фото на сервер для розпізнавання AI...";
-   const res = await apiPost("/api/invoice/parse-photo", {
-    user_id: CURRENT_USER_ID,
-    venue_id: currentVenueId,
-    image_base64: invoiceImageBase64
-   });
-   if (res && res.ok && Array.isArray(res.items) && res.items.length) {
-    parsedInvoiceItems = res.items.map(function (x) {
-     return {
-      name: String(x.name || "Товар").trim(),
-      qty: parseFloat(x.qty) || 0,
-      unit: String(x.unit || "кг").trim(),
-      price: parseFloat(x.price) || 0
-     };
-    });
-    if (res.supplier) document.getElementById("invoiceSupplierInput").value = res.supplier;
-    renderParsedInvoiceList();
-    statusEl.textContent = "✅ Розпізнано позицій: " + parsedInvoiceItems.length;
-   } else {
-    statusEl.textContent = "Сервер ще не підключив AI-розпізнавання (/api/invoice/parse-photo). Ви можете вставити рядки вручну нижче.";
-   }
-  });
-  document.getElementById("btnParseManualInvoice").addEventListener("click", function () {
-   const raw = (document.getElementById("invoiceManualText").value || "").trim();
-   if (!raw) { showBanner("Вставте хоча б один рядок."); return; }
-   const out = [];
-   raw.split(/\n+/).forEach(function (line) {
-    const parts = line.split(/[;|\t]+/).map(function (s) { return s.trim(); });
-    if (!parts[0]) return;
-    out.push({
-     name: parts[0],
-     qty: parseFloat(String(parts[1] || "0").replace(",", ".")) || 0,
-     unit: parts[2] || "кг",
-     price: parseFloat(String(parts[3] || "0").replace(",", ".")) || 0
-    });
-   });
-   parsedInvoiceItems = out;
-   renderParsedInvoiceList();
-   document.getElementById("invoicePhotoStatus").textContent = "✅ Розібрано позицій: " + out.length;
-  });
-  document.getElementById("btnApplyInvoiceItems").addEventListener("click", function () {
-   if (!parsedInvoiceItems.length) return;
-   const targetZone = state.activeInvZone === "ALL" ? state.zones[0] : state.activeInvZone;
-   const supplier = (document.getElementById("invoiceSupplierInput").value || "").trim();
-   let addedCnt = 0;
-   parsedInvoiceItems.forEach(function (it) {
-    if (!it.name || it.qty <= 0) return;
-    const existing = state.inventory.find(function (x) {
-     return x.name.toLowerCase() === it.name.toLowerCase() && (x.unit || "кг") === it.unit;
-    });
-    if (existing) {
-     existing.plan = Math.round(((parseFloat(existing.plan) || 0) + it.qty) * 100) / 100;
-     if (it.price > 0) existing.price = it.price;
-    } else {
-     state.inventory.push({
-      id: Date.now() + Math.floor(Math.random() * 10000),
-      name: it.name,
-      zone: targetZone,
-      unit: it.unit || "кг",
-      plan: it.qty,
-      fact: 0,
-      price: it.price || 0
-     });
-    }
-    logMovement("Прихід", it.name, existing ? existing.zone : targetZone, "+" + formatNum(it.qty), it.unit || "кг", supplier ? "Накладна: " + supplier : "Із фото накладної");
-    addedCnt++;
-   });
-   parsedInvoiceItems = [];
-   invoiceImageBase64 = "";
-   document.getElementById("invoicePhotoPreview").classList.add("hidden");
-   document.getElementById("invoiceManualText").value = "";
-   document.getElementById("invoicePhotoModal").classList.add("hidden");
-   persistState();
-   renderInventory();
-   showBanner("✅ Оприбутковано позицій: " + addedCnt);
-  });
-
-  bootstrap();
+   showAuthScreen();
+  })();
  })();
  </script>
 </body>
