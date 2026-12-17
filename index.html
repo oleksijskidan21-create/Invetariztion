@@ -971,7 +971,7 @@
       <button type="button" id="btnInvScan" class="btn-pro-action">📷 Штрих-код PRO</button>
       <button type="button" id="btnInvVoice" class="btn-pro-action">🎤 Голос PRO</button>
       <button type="button" id="btnInvPhoto" class="btn-pro-action">📸 Накладна PRO</button>
-            <button type="button" id="btnInvCopy" class="btn-secondary">📋 Копіювати</button>
+      <button type="button" id="btnInvCopy" class="btn-secondary">📋 Копіювати</button>
       <button type="button" id="btnInvPrint" class="btn-pro-action">🖨 Друк PRO</button>
       <button type="button" id="btnInvExcel" class="btn-pro-action">📊 Excel PRO</button>
      </div>
@@ -1381,6 +1381,54 @@
   </div>
  </div>
 
+ <!-- МОДАЛЬНЕ ВІКНО: СКАНУВАННЯ НАКЛАДНОЇ ПО ФОТО (PRO) -->
+ <div id="invoicePhotoModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+   <div class="section-head">
+    <div class="section-title">📸 Сканування накладної (PRO)</div>
+    <button type="button" id="btnCloseInvoicePhoto" class="btn-secondary">✕</button>
+   </div>
+   <div class="venue-sub" style="margin-bottom:8px;">
+    Зробіть фото накладної / чека постачальника або виберіть із галереї. AI розпізнає товари, кількість і ціну та підготує прихід.
+   </div>
+   <input id="invoicePhotoInput" type="file" accept="image/*" capture="environment" style="margin-bottom:8px;" />
+   <img id="invoicePhotoPreview" alt="Прев'ю накладної" class="hidden" style="width:100%; max-height:220px; object-fit:contain; border-radius:10px; border:1px solid var(--border); margin-bottom:8px;" />
+   <div style="display:flex; gap:8px; margin-bottom:10px;">
+    <button type="button" id="btnRecognizeInvoice" class="btn-primary" style="margin-bottom:0;">⚡ Розпізнати накладну</button>
+   </div>
+   <div id="invoicePhotoStatus" class="venue-sub" style="margin-bottom:8px;"></div>
+   <div id="invoiceManualBox" class="auth-box" style="margin-top:0; margin-bottom:10px;">
+    <div class="venue-sub" style="margin-bottom:6px;">Або вставте текст з накладної (кожен рядок: <em>Назва; к-сть; од; ціна</em>):</div>
+    <textarea id="invoiceManualText" rows="3" style="width:100%; background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px; font-size:12px;" placeholder="Курина грудка; 15; кг; 185&#10;Сметана 20%; 5; шт; 62"></textarea>
+    <button type="button" id="btnParseManualInvoice" class="btn-secondary" style="width:100%; margin-top:6px;">Розібрати рядки</button>
+   </div>
+   <div id="invoiceParsedBox" class="hidden">
+    <div class="section-title" style="margin-bottom:6px;">Розпізнані позиції:</div>
+    <div id="invoiceParsedList" style="margin-bottom:10px;"></div>
+    <input id="invoiceSupplierInput" placeholder="Постачальник або № накладної (необов'язково)" style="margin-bottom:8px;" />
+    <button type="button" id="btnApplyInvoiceItems" class="btn-primary" style="margin-bottom:0;">✅ Оприбуткувати всі позиції</button>
+   </div>
+  </div>
+ </div>
+
+ <!-- МОДАЛЬНЕ ВІКНО: ЕКСПОРТ EXCEL/CSV (ДЛЯ TELEGRAM WEBAPP) -->
+ <div id="exportCsvModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+   <div class="section-head">
+    <div class="section-title" id="exportCsvTitle">📊 Експорт CSV / Excel</div>
+    <button type="button" id="btnCloseExportCsv" class="btn-secondary">✕</button>
+   </div>
+   <div class="venue-sub" style="margin-bottom:8px;">
+    У Telegram WebApp пряме завантаження інколи блокується. Ви можете поділитися файлом, скопіювати таблицю або спробувати зберегти.
+   </div>
+   <textarea id="exportCsvText" rows="7" readonly style="width:100%; background:var(--card-inner); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px; font-size:11px; margin-bottom:10px;"></textarea>
+   <div style="display:flex; gap:8px; flex-wrap:wrap;">
+    <button type="button" id="btnExportShare" class="btn-primary" style="margin-bottom:0; flex:1;">📤 Поділитися / Зберегти</button>
+    <button type="button" id="btnExportCopy" class="btn-secondary" style="flex:1;">📋 Копіювати CSV</button>
+   </div>
+  </div>
+ </div>
+
  <script>
  (function () {
   const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
@@ -1608,10 +1656,6 @@
 
   /* ================= ОПЛАТА TELEGRAM STARS (СТРОГО ПІСЛЯ ПІДТВЕРДЖЕННЯ БЄКЕНДУ) ================= */
   const ADMIN_IDS = [];
-
-  function isAdminUser() {
-   return ADMIN_IDS.indexOf(String(CURRENT_USER_ID)) !== -1;
-  }
 
   function resetProSubscriptionLocally() {
    if (!state) return;
@@ -2896,7 +2940,6 @@
    applyAdminProCode(inp ? inp.value : "");
   });
 
-
   document.getElementById("btnCloseExportCsv").addEventListener("click", function () {
    document.getElementById("exportCsvModal").classList.add("hidden");
   });
@@ -3061,53 +3104,5 @@
   bootstrap();
  })();
  </script>
- <!-- МОДАЛЬНЕ ВІКНО: СКАНУВАННЯ НАКЛАДНОЇ ПО ФОТО (PRO) -->
- <div id="invoicePhotoModal" class="modal-backdrop hidden">
-  <div class="modal-card">
-   <div class="section-head">
-    <div class="section-title">📸 Сканування накладної (PRO)</div>
-    <button type="button" id="btnCloseInvoicePhoto" class="btn-secondary">✕</button>
-   </div>
-   <div class="venue-sub" style="margin-bottom:8px;">
-    Зробіть фото накладної / чека постачальника або виберіть із галереї. AI розпізнає товари, кількість і ціну та підготує прихід.
-   </div>
-   <input id="invoicePhotoInput" type="file" accept="image/*" capture="environment" style="margin-bottom:8px;" />
-   <img id="invoicePhotoPreview" alt="Прев'ю накладної" class="hidden" style="width:100%; max-height:220px; object-fit:contain; border-radius:10px; border:1px solid var(--border); margin-bottom:8px;" />
-   <div style="display:flex; gap:8px; margin-bottom:10px;">
-    <button type="button" id="btnRecognizeInvoice" class="btn-primary" style="margin-bottom:0;">⚡ Розпізнати накладну</button>
-   </div>
-   <div id="invoicePhotoStatus" class="venue-sub" style="margin-bottom:8px;"></div>
-   <div id="invoiceManualBox" class="auth-box" style="margin-top:0; margin-bottom:10px;">
-    <div class="venue-sub" style="margin-bottom:6px;">Або вставте текст з накладної (кожен рядок: <em>Назва; к-сть; од; ціна</em>):</div>
-    <textarea id="invoiceManualText" rows="3" style="width:100%; background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px; font-size:12px;" placeholder="Курина грудка; 15; кг; 185&#10;Сметана 20%; 5; шт; 62"></textarea>
-    <button type="button" id="btnParseManualInvoice" class="btn-secondary" style="width:100%; margin-top:6px;">Розібрати рядки</button>
-   </div>
-   <div id="invoiceParsedBox" class="hidden">
-    <div class="section-title" style="margin-bottom:6px;">Розпізнані позиції:</div>
-    <div id="invoiceParsedList" style="margin-bottom:10px;"></div>
-    <input id="invoiceSupplierInput" placeholder="Постачальник або № накладної (необов'язково)" style="margin-bottom:8px;" />
-    <button type="button" id="btnApplyInvoiceItems" class="btn-primary" style="margin-bottom:0;">✅ Оприбуткувати всі позиції</button>
-   </div>
-  </div>
- </div>
-
- <!-- МОДАЛЬНЕ ВІКНО: ЕКСПОРТ EXCEL/CSV (ДЛЯ TELEGRAM WEBAPP) -->
- <div id="exportCsvModal" class="modal-backdrop hidden">
-  <div class="modal-card">
-   <div class="section-head">
-    <div class="section-title" id="exportCsvTitle">📊 Експорт CSV / Excel</div>
-    <button type="button" id="btnCloseExportCsv" class="btn-secondary">✕</button>
-   </div>
-   <div class="venue-sub" style="margin-bottom:8px;">
-    У Telegram WebApp пряме завантаження інколи блокується. Ви можете поділитися файлом, скопіювати таблицю або спробувати зберегти.
-   </div>
-   <textarea id="exportCsvText" rows="7" readonly style="width:100%; background:var(--card-inner); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px; font-size:11px; margin-bottom:10px;"></textarea>
-   <div style="display:flex; gap:8px; flex-wrap:wrap;">
-    <button type="button" id="btnExportShare" class="btn-primary" style="margin-bottom:0; flex:1;">📤 Поділитися / Зберегти</button>
-    <button type="button" id="btnExportCopy" class="btn-secondary" style="flex:1;">📋 Копіювати CSV</button>
-   </div>
-  </div>
- </div>
-
 </body>
 </html>
