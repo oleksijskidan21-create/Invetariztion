@@ -990,6 +990,10 @@
       <div class="sum-val" style="color:#fca5a5;" id="invDiffCount">0</div>
      </div>
     </div>
+    <div class="sum-box" style="margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; padding:8px 12px;">
+     <span class="sum-label" style="margin:0;">Підсумок розбіжностей у грошах:</span>
+     <span class="sum-val" id="invTotalMoneyDiff" style="color:#cbd5e1;">0 грн</span>
+    </div>
 
     <div class="zone-filter-bar" id="invZoneFilters"></div>
 
@@ -997,7 +1001,7 @@
      <input id="invItemName" placeholder="Товар / продукт (напр. Баранина)" />
      <select id="invItemZone"></select>
     </div>
-    <div class="add-grid-3">
+    <div class="add-grid">
      <select id="invItemUnit">
       <option value="кг">кг</option>
       <option value="л">л</option>
@@ -1005,6 +1009,9 @@
       <option value="уп">уп</option>
       <option value="порц">порц</option>
      </select>
+     <input id="invItemPrice" type="number" step="0.01" placeholder="Ціна за од. (грн)" />
+    </div>
+    <div class="add-grid">
      <input id="invItemPlan" type="number" step="0.01" placeholder="Облік (план)" />
      <input id="invItemFact" type="number" step="0.01" placeholder="Факт (на складі)" />
     </div>
@@ -2156,7 +2163,7 @@
    });
   }
 
-  function appendInventoryItem(name, zone, unit, plan, fact) {
+  function appendInventoryItem(name, zone, unit, plan, fact, price) {
    if (!isProActive() && state.inventory.length >= FREE_LIMITS.maxInventoryItems) {
     requirePro("Понад " + FREE_LIMITS.maxInventoryItems + " позицій у переобліку");
     return false;
@@ -2167,7 +2174,8 @@
     zone: zone || state.zones[0],
     unit: unit || "кг",
     plan: parseFloat(plan) || 0,
-    fact: parseFloat(fact) || 0
+    fact: parseFloat(fact) || 0,
+    price: parseFloat(price) || 0
    });
    logMovement("Додавання", name, zone || state.zones[0], "+" + formatNum(parseFloat(plan) || 0), unit || "кг", "Нова позиція");
    persistState();
@@ -2179,14 +2187,30 @@
   function renderInventory() {
    renderInventoryZoneControls();
    const items = getFilteredInventory();
-   let okCnt = 0, diffCnt = 0;
+   let okCnt = 0, diffCnt = 0, totalMoneyDiff = 0;
    items.forEach(function (it) {
     const diff = Math.round(((parseFloat(it.fact) || 0) - (parseFloat(it.plan) || 0)) * 100) / 100;
     if (diff === 0) okCnt++; else diffCnt++;
+    const price = parseFloat(it.price) || 0;
+    totalMoneyDiff += diff * price;
    });
+   totalMoneyDiff = Math.round(totalMoneyDiff * 100) / 100;
    document.getElementById("invTotalCount").textContent = String(items.length);
    document.getElementById("invOkCount").textContent = String(okCnt);
    document.getElementById("invDiffCount").textContent = String(diffCnt);
+   const moneyEl = document.getElementById("invTotalMoneyDiff");
+   if (moneyEl) {
+    if (totalMoneyDiff === 0) {
+     moneyEl.textContent = "0 грн";
+     moneyEl.style.color = "#86efac";
+    } else if (totalMoneyDiff < 0) {
+     moneyEl.textContent = formatNum(totalMoneyDiff) + " грн (нестача)";
+     moneyEl.style.color = "#fca5a5";
+    } else {
+     moneyEl.textContent = "+" + formatNum(totalMoneyDiff) + " грн (надлишок)";
+     moneyEl.style.color = "#fcd34d";
+    }
+   }
 
    const listEl = document.getElementById("inventoryList");
    listEl.innerHTML = "";
@@ -2291,6 +2315,7 @@
      top.appendChild(topRightBtns);
 
      const fields = document.createElement("div"); fields.className = "inv-fields";
+     fields.style.gridTemplateColumns = "1fr 1fr 1fr 1fr";
      const planWrap = document.createElement("div"); planWrap.className = "inv-field-wrap";
      planWrap.innerHTML = "<label>Облік (" + (item.unit || "кг") + ")</label>";
      const planInput = document.createElement("input"); planInput.type = "number"; planInput.step = "0.01"; planInput.value = formatNum(plan);
@@ -2303,15 +2328,22 @@
      factInput.addEventListener("change", function () { item.fact = parseFloat(factInput.value) || 0; persistState(); renderInventory(); });
      factWrap.appendChild(factInput);
 
+     const priceWrap = document.createElement("div"); priceWrap.className = "inv-field-wrap";
+     priceWrap.innerHTML = "<label>Ціна (грн)</label>";
+     const priceInput = document.createElement("input"); priceInput.type = "number"; priceInput.step = "0.01"; priceInput.value = formatNum(parseFloat(item.price) || 0);
+     priceInput.addEventListener("change", function () { item.price = parseFloat(priceInput.value) || 0; persistState(); renderInventory(); });
+     priceWrap.appendChild(priceInput);
+
+     const itemMoneyDiff = Math.round(diff * (parseFloat(item.price) || 0) * 100) / 100;
      const diffWrap = document.createElement("div"); diffWrap.className = "inv-field-wrap";
      diffWrap.innerHTML = "<label>Різниця</label>";
      const diffBadge = document.createElement("div");
-     if (diff === 0) { diffBadge.className = "diff-badge diff-ok"; diffBadge.textContent = "0 (Норма)"; }
-     else if (diff < 0) { diffBadge.className = "diff-badge diff-short"; diffBadge.textContent = formatNum(diff) + " " + (item.unit || ""); }
-     else { diffBadge.className = "diff-badge diff-over"; diffBadge.textContent = "+" + formatNum(diff) + " " + (item.unit || ""); }
+     if (diff === 0) { diffBadge.className = "diff-badge diff-ok"; diffBadge.textContent = "0"; }
+     else if (diff < 0) { diffBadge.className = "diff-badge diff-short"; diffBadge.textContent = formatNum(diff) + (itemMoneyDiff !== 0 ? " (" + formatNum(itemMoneyDiff) + "₴)" : ""); }
+     else { diffBadge.className = "diff-badge diff-over"; diffBadge.textContent = "+" + formatNum(diff) + (itemMoneyDiff !== 0 ? " (+" + formatNum(itemMoneyDiff) + "₴)" : ""); }
      diffWrap.appendChild(diffBadge);
 
-     fields.appendChild(planWrap); fields.appendChild(factWrap); fields.appendChild(diffWrap);
+     fields.appendChild(planWrap); fields.appendChild(factWrap); fields.appendChild(priceWrap); fields.appendChild(diffWrap);
      card.appendChild(top); card.appendChild(fields); listEl.appendChild(card);
     });
    }
@@ -2328,21 +2360,27 @@
     document.getElementById("invItemZone").value,
     document.getElementById("invItemUnit").value,
     document.getElementById("invItemPlan").value,
-    document.getElementById("invItemFact").value
+    document.getElementById("invItemFact").value,
+    document.getElementById("invItemPrice").value
    );
    if (added) {
-    nameEl.value = ""; document.getElementById("invItemPlan").value = ""; document.getElementById("invItemFact").value = "";
+    nameEl.value = ""; document.getElementById("invItemPlan").value = ""; document.getElementById("invItemFact").value = ""; document.getElementById("invItemPrice").value = "";
    }
   }
 
   function formatActReportText(act) {
    const lines = ["📋 Акт переобліку — " + state.venueName + " (" + act.zone + ", " + act.date + ")"];
+   let totalSum = 0;
    (act.items || []).forEach(function (it, idx) {
-    const plan = parseFloat(it.plan) || 0, fact = parseFloat(it.fact) || 0;
+    const plan = parseFloat(it.plan) || 0, fact = parseFloat(it.fact) || 0, price = parseFloat(it.price) || 0;
     const diff = Math.round((fact - plan) * 100) / 100;
-    const diffStr = diff === 0 ? "норма" : ((diff > 0 ? "+" : "") + formatNum(diff) + " " + it.unit);
+    const sumDiff = Math.round(diff * price * 100) / 100;
+    totalSum += sumDiff;
+    const moneyPart = (price > 0 && diff !== 0) ? (", " + (sumDiff > 0 ? "+" : "") + formatNum(sumDiff) + " грн") : "";
+    const diffStr = diff === 0 ? "норма" : ((diff > 0 ? "+" : "") + formatNum(diff) + " " + it.unit + moneyPart);
     lines.push((idx + 1) + ". " + it.name + " [" + it.zone + "]: облік " + formatNum(plan) + " / факт " + formatNum(fact) + " " + it.unit + " (" + diffStr + ")");
    });
+   if (totalSum !== 0) lines.push("Разом розбіжностей: " + (totalSum > 0 ? "+" : "") + formatNum(Math.round(totalSum * 100) / 100) + " грн");
    return lines.join("\n");
   }
 
@@ -2355,10 +2393,11 @@
 
   function downloadInventoryExcel() {
    if (!requirePro("Експорт у Excel/CSV")) return;
-   const rows = [["Зона", "Позиція", "Од. вим.", "Облік (план)", "Факт", "Різниця"]];
+   const rows = [["Зона", "Позиція", "Од. вим.", "Ціна (грн)", "Облік (план)", "Факт", "Різниця", "Сума різниці (грн)"]];
    getFilteredInventory().forEach(function (it) {
-    const p = parseFloat(it.plan) || 0, f = parseFloat(it.fact) || 0;
-    rows.push([it.zone, it.name, it.unit, formatNum(p), formatNum(f), formatNum(Math.round((f - p) * 100) / 100)]);
+    const p = parseFloat(it.plan) || 0, f = parseFloat(it.fact) || 0, pr = parseFloat(it.price) || 0;
+    const d = Math.round((f - p) * 100) / 100;
+    rows.push([it.zone, it.name, it.unit, formatNum(pr), formatNum(p), formatNum(f), formatNum(d), formatNum(Math.round(d * pr * 100) / 100)]);
    });
    const csv = rows.map(function (r) {
     return r.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(";");
