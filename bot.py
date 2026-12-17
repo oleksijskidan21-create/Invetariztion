@@ -1,3 +1,4 @@
+import json
 import os
 from io import BytesIO
 from aiogram import Bot, Dispatcher, F, types
@@ -13,6 +14,7 @@ from aiogram.types import (
     InlineKeyboardButton,
     InlineKeyboardMarkup,
     KeyboardButton,
+    LabeledPrice,
     ReplyKeyboardMarkup,
     WebAppInfo,
 )
@@ -22,6 +24,7 @@ from database import (
     USE_PG,
     apply_ai_counts,
     create_venue,
+    delete_venue,
     get_inventory_report,
     get_user_venue,
     get_venue_items,
@@ -76,6 +79,7 @@ def venue_manage_kb(venues: list[dict], active_id: int, venue_code: str) -> Inli
             [InlineKeyboardButton(text=f"{mark}{v['title']}{role}", callback_data=f"select_venue:{v['id']}")]
         )
     rows.append([InlineKeyboardButton(text="✏️ Змінити назву поточного закладу", callback_data="rename_venue")])
+    rows.append([InlineKeyboardButton(text="🗑 Видалити поточний заклад", callback_data=f"delete_venue:{active_id}")])
     rows.append(
         [
             InlineKeyboardButton(
@@ -148,7 +152,7 @@ async def msg_venues(message: types.Message, state: FSMContext) -> None:
     await message.answer(
         f"🏢 <b>Керування закладами та зонами</b>\n"
         f"Активний: <b>{active['title']}</b>\n\n"
-        "Оберіть заклад, перейменуйте поточний або відкрийте Mini App для керування цехами та доступом:",
+        "Оберіть заклад, перейменуйте поточний, видаліть його або відкрийте Mini App для керування цехами та доступом:",
         reply_markup=venue_manage_kb(venues, active["id"], active["venue_code"]),
     )
 
@@ -198,6 +202,34 @@ async def process_rename_venue(message: types.Message, state: FSMContext) -> Non
     )
 
 
+@dp.callback_query(F.data.startswith("delete_venue:"))
+async def cb_delete_venue(callback: types.CallbackQuery) -> None:
+    venue_id = int(callback.data.split(":", 1)[1])
+    venue = await get_user_venue(callback.from_user.id)
+    if venue and venue["id"] == venue_id and venue["owner_id"] != callback.from_user.id:
+        await callback.answer("Видаляти заклад може лише власник.", show_alert=True)
+        return
+
+    await delete_venue(venue_id)
+    venues = await list_user_venues(callback.from_user.id)
+    if venues:
+        new_active = await set_active_venue(callback.from_user.id, venues[0]["id"])
+        await callback.message.edit_text(
+            f"🗑 Заклад видалено.\n\n🏢 Активний тепер: <b>{new_active['title']}</b>",
+            reply_markup=venue_manage_kb(venues, new_active["id"], new_active["venue_code"]),
+        )
+        await callback.message.answer(
+            f"Меню оновлено для <b>{new_active['title']}</b>:",
+            reply_markup=main_kb(new_active["venue_code"]),
+        )
+    else:
+        await callback.message.edit_text(
+            "🗑 Заклад видалено. У вас більше немає активних закладів.\n"
+            "Створіть новий у меню нижче або через Mini App.",
+        )
+    await callback.answer("Заклад видалено")
+
+
 @dp.callback_query(F.data.startswith("new_venue:"))
 async def cb_new_venue(callback: types.CallbackQuery, state: FSMContext) -> None:
     vtype = callback.data.split(":", 1)[1]
@@ -221,6 +253,33 @@ async def process_new_venue_name(message: types.Message, state: FSMContext) -> N
         f"✅ Створено заклад <b>{venue['title']}</b>!\n🔑 Код: <code>{venue['venue_code']}</code>",
         reply_markup=main_kb(venue["venue_code"]),
     )
+
+
+@dp.callback_query(F.data.in_({"buy_pro_month", "buy_pro_year"}))
+async def cb_buy_pro(callback: types.CallbackQuery) -> None:
+    venue = await get_user_venue(callback.from_user.id)
+    is_year = callback.data == "buy_pro_year"
+    stars = 1800 if is_year else 500
+    days = 365 if is_year else 30
+    title = "Ревізор PRO — 1 рік" if is_year else "Ревізор PRO — 1 місяць"
+    payload = json.dumps({"venue_id": venue["id"], "days": days})
+
+    invoice_link = await bot.create_invoice_link(
+        title=title,
+        description="Преміум-доступ для закладу: штрих-коди, голос, ліміти, експорт",
+        payload=payload,
+        provider_token="",
+        currency="XTR",
+        prices=[LabeledPrice(label=title, amount=stars)],
+    )
+    kb = InlineKeyboardMarkup(
+        inline_keyboard=[[InlineKeyboardButton(text=f"⭐ Оплатити {stars} Stars", url=invoice_link)]]
+    )
+    await callback.message.answer(
+        f"💎 <b>{title}</b> для закладу <b>{venue['title']}</b>\nНатисніть кнопку нижче для оплати:",
+        reply_markup=kb,
+    )
+    await callback.answer()
 
 
 @dp.message(F.text == "📊 Звіт за поточний переоблік")
@@ -310,7 +369,6 @@ async def handle_file_upload(message: types.Message) -> None:
     await message.answer(f"✅ Імпорт завершено! Оновлено/додано позицій: <b>{updated}</b>.")
 
 
-# --- ПРЕМІУМ AI: ГОЛОСОВИЙ ВВІД ЗАЛИШКІВ ---
 @dp.message(F.voice | F.audio)
 async def handle_voice_inventory(message: types.Message) -> None:
     status_msg = await message.answer("🎙 Розпізнаю голосовий переоблік через AI...")
@@ -339,7 +397,6 @@ async def handle_voice_inventory(message: types.Message) -> None:
     await status_msg.edit_text("\n".join(lines))
 
 
-# --- ПРЕМІУМ AI: АНАЛІЗ ТА ПІДРАХУНОК ПО ФОТО СПИСКУ ---
 @dp.message(F.photo)
 async def handle_photo_inventory(message: types.Message) -> None:
     status_msg = await message.answer("📸 Аналізую фото списку через AI Vision...")

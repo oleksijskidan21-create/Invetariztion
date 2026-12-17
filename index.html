@@ -1646,12 +1646,61 @@
    showBanner("Код недійсний або не підтверджено сервером.");
   }
 
+  function reconcileLocalVenuesWithServer(serverVenues) {
+   if (!Array.isArray(serverVenues)) return;
+   const validIds = {};
+   serverVenues.forEach(function (sv) {
+    if (sv && sv.venue_id) validIds[String(sv.venue_id)] = sv;
+   });
+
+   const reg = getVenueRegistry();
+   Object.keys(reg).forEach(function (code) {
+    const vid = String(reg[code] || "");
+    if (vid && !validIds[vid]) {
+     delete reg[code];
+     try { localStorage.removeItem(venueStorageKey(vid)); } catch (e) {}
+    }
+   });
+
+   for (let i = localStorage.length - 1; i >= 0; i--) {
+    const k = localStorage.key(i);
+    if (k && k.indexOf("revizor_venue_data_") === 0) {
+     const vid = k.replace("revizor_venue_data_", "");
+     if (!validIds[vid]) {
+      try { localStorage.removeItem(k); } catch (e) {}
+     }
+    }
+   }
+
+   serverVenues.forEach(function (sv) {
+    if (!sv || !sv.venue_id) return;
+    const vid = String(sv.venue_id);
+    if (sv.invite_code) reg[String(sv.invite_code)] = vid;
+    if (sv.data && typeof sv.data === "object") {
+     try { localStorage.setItem(venueStorageKey(vid), JSON.stringify(sv.data)); } catch (e) {}
+    }
+   });
+   saveVenueRegistry(reg);
+  }
+
   async function syncVenueFromServer() {
    const remote = await apiGet("/api/user/me?user_id=" + encodeURIComponent(CURRENT_USER_ID));
-   if (remote && remote.ok && remote.venue_id && remote.data) {
-    state = remote.data;
-    localStorage.setItem(venueStorageKey(remote.venue_id), JSON.stringify(state));
+   if (!remote || !remote.ok) return null;
+   if (Array.isArray(remote.venues)) {
+    reconcileLocalVenuesWithServer(remote.venues);
    }
+   if (remote.venue_id && remote.data) {
+    currentVenueId = String(remote.venue_id);
+    userRole = remote.role || "Власник";
+    state = remote.data;
+    linkUserToVenue(currentVenueId, userRole, state.inviteCode || remote.invite_code || "—");
+    localStorage.setItem(venueStorageKey(currentVenueId), JSON.stringify(state));
+   } else if (Array.isArray(remote.venues) && remote.venues.length === 0) {
+    localStorage.removeItem(USER_LINK_KEY);
+    currentVenueId = null;
+    state = null;
+   }
+   return remote;
   }
 
   function renderSubscriptionBadges() {
@@ -1941,11 +1990,8 @@
      if (state) return;
     }
 
-    const remoteSession = await apiGet("/api/user/me?user_id=" + encodeURIComponent(CURRENT_USER_ID));
-    if (remoteSession && remoteSession.ok && remoteSession.venue_id && remoteSession.data) {
-     state = remoteSession.data;
-     linkUserToVenue(remoteSession.venue_id, remoteSession.role || "Співробітник", state.inviteCode);
-     localStorage.setItem(venueStorageKey(remoteSession.venue_id), JSON.stringify(state));
+    const remoteSession = await syncVenueFromServer();
+    if (remoteSession && remoteSession.ok && state && currentVenueId) {
      showMainApp();
      return;
     }

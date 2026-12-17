@@ -106,6 +106,7 @@ async def init_db() -> None:
                 venue_type TEXT DEFAULT 'Ресторан',
                 venue_code TEXT UNIQUE NOT NULL,
                 is_premium INTEGER DEFAULT 0,
+                pro_until TEXT DEFAULT NULL,
                 created_at TEXT NOT NULL
             )""",
             """CREATE TABLE IF NOT EXISTS user_active_venue (
@@ -168,6 +169,7 @@ async def init_db() -> None:
             "ALTER TABLE items ADD COLUMN IF NOT EXISTS barcode TEXT DEFAULT ''",
             "ALTER TABLE items ADD COLUMN IF NOT EXISTS tare_weight DOUBLE PRECISION DEFAULT 0",
             "ALTER TABLE items ADD COLUMN IF NOT EXISTS full_weight DOUBLE PRECISION DEFAULT 0",
+            "ALTER TABLE venues ADD COLUMN IF NOT EXISTS pro_until TEXT DEFAULT NULL",
         ]
         for s in stmts:
             await execute(s)
@@ -182,6 +184,7 @@ async def init_db() -> None:
                     venue_type TEXT DEFAULT 'Ресторан',
                     venue_code TEXT UNIQUE NOT NULL,
                     is_premium INTEGER DEFAULT 0,
+                    pro_until TEXT DEFAULT NULL,
                     created_at TEXT NOT NULL
                 );
                 CREATE TABLE IF NOT EXISTS user_active_venue (
@@ -251,6 +254,10 @@ async def init_db() -> None:
                 await db.execute("ALTER TABLE items ADD COLUMN tare_weight REAL DEFAULT 0")
             if "full_weight" not in cols:
                 await db.execute("ALTER TABLE items ADD COLUMN full_weight REAL DEFAULT 0")
+            cur_v = await db.execute("PRAGMA table_info(venues)")
+            cols_v = {row[1] for row in await cur_v.fetchall()}
+            if "pro_until" not in cols_v:
+                await db.execute("ALTER TABLE venues ADD COLUMN pro_until TEXT DEFAULT NULL")
             await db.commit()
 
 
@@ -258,7 +265,7 @@ async def create_venue(owner_id: int, title: str, venue_type: str = "Ресто�
     now = datetime.now(timezone.utc).isoformat()
     code = _gen_venue_code()
     venue_id = await execute_insert(
-        "INSERT INTO venues (owner_id, title, venue_type, venue_code, is_premium, created_at) VALUES (?, ?, ?, ?, 1, ?)",
+        "INSERT INTO venues (owner_id, title, venue_type, venue_code, is_premium, created_at) VALUES (?, ?, ?, ?, 0, ?)",
         (owner_id, title.strip(), venue_type.strip(), code, now),
     )
     for z in ["Кухня / Холодильник", "Бар", "Сухий склад"]:
@@ -276,11 +283,10 @@ async def get_or_create_venue(owner_id: int, default_title: str = "Мій зак
 
 
 async def list_user_venues(user_id: int) -> list[dict]:
-    await get_or_create_venue(user_id)
     return await fetch_all(
         """
         SELECT DISTINCT v.*,
-            CASE WHEN v.owner_id = ? THEN 0 ELSE 1 END AS is_staff
+               CASE WHEN v.owner_id = ? THEN 0 ELSE 1 END AS is_staff
         FROM venues v
         LEFT JOIN staff_access s ON s.venue_id = v.id
         WHERE v.owner_id = ? OR s.user_id = ?
@@ -314,6 +320,32 @@ async def rename_venue(venue_id: int, new_title: str) -> dict | None:
     return await fetch_one("SELECT * FROM venues WHERE id = ?", (venue_id,))
 
 
+async def delete_venue(venue_id: int) -> None:
+    """Повністю видаляє заклад і всі пов'язані з ним дані з БД."""
+    await execute("DELETE FROM user_active_venue WHERE venue_id = ?", (venue_id,))
+    await execute("DELETE FROM staff_access WHERE venue_id = ?", (venue_id,))
+    await execute("DELETE FROM zones WHERE venue_id = ?", (venue_id,))
+    await execute("DELETE FROM items WHERE venue_id = ?", (venue_id,))
+    await execute("DELETE FROM inventory_sessions WHERE venue_id = ?", (venue_id,))
+    await execute("DELETE FROM staff_shifts WHERE venue_id = ?", (venue_id,))
+    await execute("DELETE FROM staff_members WHERE venue_id = ?", (venue_id,))
+    await execute("DELETE FROM venues WHERE id = ?", (venue_id,))
+
+
+async def set_venue_pro_until(venue_id: int, pro_until: str | None) -> None:
+    """Зберігає дату закінчення PRO-підписки прямо в таблицю venues."""
+    await execute(
+        "UPDATE venues SET pro_until = ?, is_premium = ? WHERE id = ?",
+        (pro_until, 1 if pro_until else 0, venue_id),
+    )
+
+
+async def get_venue_pro_until(venue_id: int) -> str | None:
+    """Читає дату закінчення PRO-підписки з таблиці venues."""
+    row = await fetch_one("SELECT pro_until FROM venues WHERE id = ?", (venue_id,))
+    return row.get("pro_until") if row else None
+
+
 async def join_venue_by_code(user_id: int, full_name: str, venue_code: str) -> dict | None:
     venue = await fetch_one("SELECT * FROM venues WHERE venue_code = ?", (venue_code.strip(),))
     if not venue:
@@ -337,7 +369,7 @@ async def join_venue_by_code(user_id: int, full_name: str, venue_code: str) -> d
     return venue
 
 
-async def get_user_venue(user_id: int) -> dict:
+async def get_user_venue(user_id: int) -> dict | None:
     row = await fetch_one(
         """
         SELECT v.* FROM venues v
@@ -348,6 +380,10 @@ async def get_user_venue(user_id: int) -> dict:
     )
     if row:
         return row
+    venues = await list_user_venues(user_id)
+    if venues:
+        await set_active_venue(user_id, venues[0]["id"])
+        return venues[0]
     venue = await get_or_create_venue(user_id)
     await set_active_venue(user_id, venue["id"])
     return venue
@@ -540,7 +576,6 @@ async def get_inventory_report(venue_id: int) -> dict:
     }
 
 
-# --- АРХІВ ЗАВЕРШЕНИХ ПЕРЕОБЛІКІВ ---
 async def archive_current_session(venue_id: int, title: str = "", reset_counts: bool = True) -> dict:
     report = await get_inventory_report(venue_id)
     now = datetime.now(timezone.utc).isoformat()
@@ -599,7 +634,6 @@ async def get_archived_session(venue_id: int, session_id: int) -> dict | None:
     return row
 
 
-# --- ГРАФІК СПІВРОБІТНИКІВ ---
 async def get_staff_members(venue_id: int) -> list[dict]:
     return await fetch_all("SELECT * FROM staff_members WHERE venue_id = ? ORDER BY id ASC", (venue_id,))
 

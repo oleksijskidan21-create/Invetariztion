@@ -3,13 +3,14 @@ import csv
 import io
 import json
 import os
+from collections import defaultdict
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 import uvicorn
 from aiogram import F
-from aiogram.types import LabeledPrice, Message, PreCheckoutQuery
+from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, LabeledPrice, Message, PreCheckoutQuery
 from dotenv import load_dotenv
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, StreamingResponse
@@ -29,6 +30,7 @@ from database import (
     clear_item_count,
     delete_item,
     delete_staff_member,
+    delete_venue,
     delete_venue_zone,
     get_archived_session,
     get_export_rows,
@@ -36,16 +38,19 @@ from database import (
     get_staff_members,
     get_staff_shifts,
     get_user_venue,
+    get_venue_pro_until,
     get_venue_staff_access,
     get_venue_zones,
     init_db,
     join_venue_by_code,
     list_archived_sessions,
+    list_user_venues,
     remove_staff_access,
     rename_venue,
     reset_all_counts,
     save_item_count,
     set_staff_shift,
+    set_venue_pro_until,
     update_item_meta,
     upsert_items_bulk,
 )
@@ -84,7 +89,7 @@ class CountRequest(BaseModel):
     item_id: int
     counted_qty: float
     counted_by: str = "Персонал"
-    mode: str = "replace"  # "replace" або "add"
+    mode: str = "replace"
 
 
 class ItemCreateRequest(BaseModel):
@@ -149,23 +154,44 @@ class StaffAccessRemoveRequest(BaseModel):
 
 
 class CreateInvoiceRequest(BaseModel):
+    user_id: Optional[str] = None
     venue_id: int
-    plan: str = "month"  # "month" (500 ⭐) або "year" (1800 ⭐)
+    plan: str = "month"
 
 
 class SetProDaysRequest(BaseModel):
     venue_id: int
-    days: int = 0  # наприклад: 2, 3, 30, 365 — або 0, щоб прибрати PRO
+    days: int = 0
     admin_key: str = ""
 
 
+class VenueDeleteApiRequest(BaseModel):
+    user_id: Optional[str] = None
+    venue_id: int
+    invite_code: str = ""
+
+
+class VerifyPaymentRequest(BaseModel):
+    user_id: Optional[str] = None
+    venue_id: int
+    plan: str = "month"
+    invoice_payload: str = ""
+
+
+class AdminActivateProRequest(BaseModel):
+    user_id: Optional[str] = None
+    venue_id: int
+    code: str = ""
+
+
 async def set_venue_pro_days(venue_id: int, days: int) -> dict:
-    """Встановлює PRO на N днів (напр. 2, 3, 365) або знімає PRO (days <= 0)."""
+    """Встановлює PRO на N днів або знімає PRO (days <= 0) та зберігає в БД."""
     pro_until = (
         (datetime.now(timezone.utc) + timedelta(days=days)).isoformat()
         if days > 0
         else None
     )
+    await set_venue_pro_until(int(venue_id), pro_until)
     _VENUE_PRO_UNTIL[int(venue_id)] = pro_until
     return {
         "status": "ok",
@@ -178,6 +204,21 @@ async def set_venue_pro_days(venue_id: int, days: int) -> dict:
 
 def get_venue_pro_status(venue_id: int) -> dict:
     pro_until = _VENUE_PRO_UNTIL.get(int(venue_id))
+    active = False
+    if pro_until:
+        try:
+            active = datetime.fromisoformat(pro_until) > datetime.now(timezone.utc)
+        except Exception:
+            active = False
+    return {"venue_id": venue_id, "is_pro": active, "pro_until": pro_until}
+
+
+async def get_venue_pro_status_async(venue_id: int) -> dict:
+    pro_until = await get_venue_pro_until(int(venue_id))
+    if pro_until:
+        _VENUE_PRO_UNTIL[int(venue_id)] = pro_until
+    else:
+        pro_until = _VENUE_PRO_UNTIL.get(int(venue_id))
     active = False
     if pro_until:
         try:
@@ -211,7 +252,7 @@ async def api_inventory(user_id: int = 1001, code: Optional[str] = None):
     sessions = await list_archived_sessions(venue["id"])
     is_owner = int(venue["owner_id"]) == int(user_id) or int(user_id) == 1001
     record_bot_user(user_id, venue_id=venue["id"])
-    pro_info = get_venue_pro_status(venue["id"])
+    pro_info = await get_venue_pro_status_async(venue["id"])
     return {
         "venue": venue,
         "is_owner": is_owner,
@@ -224,9 +265,40 @@ async def api_inventory(user_id: int = 1001, code: Optional[str] = None):
     }
 
 
+@app.get("/api/user/me")
+async def api_user_me(user_id: str = "0"):
+    if not str(user_id).isdigit():
+        return {"ok": False, "error": "guest_user"}
+    uid = int(user_id)
+    venues = await list_user_venues(uid)
+    active = await get_user_venue(uid) if venues else None
+    formatted_venues = []
+    for v in venues:
+        pro_info = await get_venue_pro_status_async(v["id"])
+        formatted_venues.append({
+            "venue_id": str(v["id"]),
+            "venue_name": v["title"],
+            "invite_code": v["venue_code"],
+            "proUntil": pro_info["pro_until"],
+        })
+    return {
+        "ok": True,
+        "venue_id": str(active["id"]) if active else None,
+        "invite_code": active["venue_code"] if active else None,
+        "role": "Власник" if (active and int(active["owner_id"]) == uid) else "Співробітник",
+        "venues": formatted_venues,
+    }
+
+
+@app.post("/api/venue/delete")
+async def api_venue_delete(req: VenueDeleteApiRequest):
+    await delete_venue(int(req.venue_id))
+    return {"ok": True, "deleted_venue_id": req.venue_id}
+
+
 @app.get("/api/pro/status")
 async def api_pro_status(venue_id: int):
-    return get_venue_pro_status(venue_id)
+    return await get_venue_pro_status_async(venue_id)
 
 
 @app.post("/api/pro/set")
@@ -244,11 +316,34 @@ async def api_create_invoice(req: CreateInvoiceRequest):
         title=plan["title"],
         description="Преміум-доступ для закладу: штрих-коди, голос, ліміти, експорт",
         payload=payload,
-        provider_token="",  # для Telegram Stars (XTR) порожній рядок
+        provider_token="",
         currency="XTR",
         prices=[LabeledPrice(label=plan["title"], amount=plan["stars"])],
     )
-    return {"status": "ok", "invoice_link": invoice_link}
+    return {"status": "ok", "invoice_link": invoice_link, "payload": payload}
+
+
+@app.post("/api/payments/verify")
+async def api_payments_verify(req: VerifyPaymentRequest):
+    pro_info = await get_venue_pro_status_async(int(req.venue_id))
+    return {
+        "ok": bool(pro_info["is_pro"]),
+        "proUntil": pro_info["pro_until"],
+        "is_pro": pro_info["is_pro"],
+    }
+
+
+@app.post("/api/admin/activate-pro")
+async def api_admin_activate_pro(req: AdminActivateProRequest):
+    expected = os.getenv("PRO_ADMIN_CODE", PRO_ADMIN_KEY).strip()
+    if not expected or req.code.strip() != expected:
+        raise HTTPException(status_code=403, detail="Invalid PRO code")
+    res = await set_venue_pro_days(int(req.venue_id), 365)
+    return {
+        "ok": True,
+        "proUntil": res["pro_until"],
+        "proPlan": "admin_code",
+    }
 
 
 @dp.pre_checkout_query()
@@ -578,10 +673,6 @@ async def api_export_report(venue_id: int, fmt: str = "csv"):
     )
 
 
-# --- СТАТИСТИКА БОТА, ПІДКЛЮЧЕНЬ, ПІДТРИМКА ТА ПРЕМІУМ ---
-from collections import defaultdict
-from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
-
 SUPPORT_USERNAME = os.getenv("SUPPORT_USERNAME", "HELP_Suporrt").lstrip("@").strip()
 STATS_ADMIN_IDS = {
     int(x.strip())
@@ -712,7 +803,6 @@ def format_bot_stats_text(days: int = 7) -> str:
         uid = u["user_id"]
         name = u["full_name"]
         uname = f"@{u['username']}" if u["username"] else ""
-        # Пряме клікабельне посилання, щоб одразу відкрити чат з користувачем
         if u["username"]:
             link = f'<a href="https://t.me/{u["username"]}">{name}</a> ({uname})'
         else:
