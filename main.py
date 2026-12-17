@@ -201,6 +201,8 @@ async def api_inventory(user_id: int = 1001, code: Optional[str] = None):
     venue = None
     if code:
         venue = await join_venue_by_code(user_id, "MiniApp User", code)
+        if venue:
+            record_venue_join(user_id, venue["id"], code)
     if not venue:
         venue = await get_user_venue(user_id)
     report = await get_inventory_report(venue["id"])
@@ -208,6 +210,7 @@ async def api_inventory(user_id: int = 1001, code: Optional[str] = None):
     access = await get_venue_staff_access(venue["id"])
     sessions = await list_archived_sessions(venue["id"])
     is_owner = int(venue["owner_id"]) == int(user_id) or int(user_id) == 1001
+    record_bot_user(user_id, venue_id=venue["id"])
     pro_info = get_venue_pro_status(venue["id"])
     return {
         "venue": venue,
@@ -573,6 +576,136 @@ async def api_export_report(venue_id: int, fmt: str = "csv"):
         media_type="text/csv; charset=utf-8",
         headers={"Content-Disposition": f'attachment; filename="revizor_venue_{venue_id}.csv"'},
     )
+
+
+# --- СТАТИСТИКА БОТА ТА ПІДКЛЮЧЕНЬ (АДМІН / ТЕСТ) ---
+from collections import defaultdict
+
+STATS_ADMIN_IDS = {
+    int(x.strip())
+    for x in os.getenv("STATS_ADMIN_IDS", os.getenv("ADMIN_IDS", "")).split(",")
+    if x.strip().isdigit()
+}
+_KNOWN_USERS: dict[int, dict] = {}
+_VENUE_JOIN_EVENTS: list[dict] = []
+
+
+def record_bot_user(user_id: int, username: str = "", full_name: str = "", venue_id: Optional[int] = None) -> None:
+    now_iso = datetime.now(timezone.utc).isoformat()
+    uid = int(user_id)
+    entry = _KNOWN_USERS.get(uid)
+    if not entry:
+        entry = {
+            "user_id": uid,
+            "username": username or "",
+            "full_name": full_name or "",
+            "first_seen": now_iso,
+            "last_seen": now_iso,
+            "venue_id": venue_id,
+        }
+        _KNOWN_USERS[uid] = entry
+    else:
+        entry["last_seen"] = now_iso
+        if username:
+            entry["username"] = username
+        if full_name:
+            entry["full_name"] = full_name
+        if venue_id is not None:
+            entry["venue_id"] = venue_id
+
+
+def record_venue_join(user_id: int, venue_id: int, code: str = "") -> None:
+    now_dt = datetime.now(timezone.utc)
+    record_bot_user(user_id, venue_id=venue_id)
+    _VENUE_JOIN_EVENTS.append({
+        "ts": now_dt,
+        "user_id": int(user_id),
+        "venue_id": int(venue_id),
+        "code": code or "",
+    })
+
+
+def build_bot_stats(days: int = 7) -> dict:
+    now_dt = datetime.now(timezone.utc)
+    cutoff = now_dt - timedelta(days=max(1, int(days)))
+    cutoff_24h = now_dt - timedelta(hours=24)
+
+    total_users = len(_KNOWN_USERS)
+    new_users_period = 0
+    active_24h = 0
+    unique_venues = set()
+
+    for u in _KNOWN_USERS.values():
+        if u.get("venue_id") is not None:
+            unique_venues.add(u["venue_id"])
+        try:
+            first_dt = datetime.fromisoformat(u["first_seen"])
+            if first_dt >= cutoff:
+                new_users_period += 1
+        except Exception:
+            pass
+        try:
+            last_dt = datetime.fromisoformat(u["last_seen"])
+            if last_dt >= cutoff_24h:
+                active_24h += 1
+        except Exception:
+            pass
+
+    recent_joins = [ev for ev in _VENUE_JOIN_EVENTS if ev["ts"] >= cutoff]
+    joins_by_venue: dict[int, int] = defaultdict(int)
+    for ev in recent_joins:
+        joins_by_venue[ev["venue_id"]] += 1
+        unique_venues.add(ev["venue_id"])
+
+    return {
+        "period_days": int(days),
+        "total_users": total_users,
+        "active_24h": active_24h,
+        "new_users_period": new_users_period,
+        "total_venues_seen": len(unique_venues),
+        "venue_joins_period": len(recent_joins),
+        "joins_by_venue": dict(joins_by_venue),
+        "generated_at": now_dt.isoformat(),
+    }
+
+
+def format_bot_stats_text(days: int = 7) -> str:
+    st = build_bot_stats(days)
+    lines = [
+        f"📊 Статистика бота (за останні {st['period_days']} дн.):",
+        f"• Усього користувачів: {st['total_users']}",
+        f"• Активних за 24 год: {st['active_24h']}",
+        f"• Нових користувачів за {st['period_days']} дн.: {st['new_users_period']}",
+        f"• Підключень до закладів за {st['period_days']} дн.: {st['venue_joins_period']}",
+        f"• Закладів у статистиці: {st['total_venues_seen']}",
+    ]
+    if st["joins_by_venue"]:
+        parts = [f"заклад #{vid}: +{cnt}" for vid, cnt in st["joins_by_venue"].items()]
+        lines.append("• За закладами: " + ", ".join(parts))
+    return "\n".join(lines)
+
+
+@app.get("/api/admin/stats")
+async def api_admin_stats(days: int = 7):
+    return {"status": "ok", "stats": build_bot_stats(days), "text": format_bot_stats_text(days)}
+
+
+@dp.message(F.text.startswith("/stats"))
+async def handle_stats_command(message: Message):
+    uid = message.from_user.id if message.from_user else 0
+    if STATS_ADMIN_IDS and uid not in STATS_ADMIN_IDS:
+        await message.answer("⛔ Ця команда доступна лише адміністратору.")
+        return
+    parts = (message.text or "").split()
+    days = 7
+    if len(parts) > 1 and parts[1].isdigit():
+        days = max(1, min(365, int(parts[1])))
+    record_bot_user(
+        uid,
+        username=(message.from_user.username or "") if message.from_user else "",
+        full_name=(message.from_user.full_name or "") if message.from_user else "",
+    )
+    await message.answer(format_bot_stats_text(days))
 
 
 if __name__ == "__main__":
