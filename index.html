@@ -932,6 +932,11 @@
     <input id="joinInviteCode" placeholder="Введіть код (напр. KAVK-4821)" style="margin-bottom:8px; text-transform:uppercase;" />
     <button type="button" id="btnJoinByCode" class="btn-secondary" style="width:100%; padding:10px; font-weight:700;">Приєднатися до обліку закладу</button>
    </div>
+
+   <div class="auth-box" id="savedVenuesBox">
+    <div class="section-title" style="margin-bottom:8px;">🗂 Збережені заклади на цьому пристрої</div>
+    <ul id="savedVenuesList" class="emp-list"></ul>
+   </div>
   </div>
  </div>
 
@@ -962,7 +967,7 @@
      <div class="action-btns">
       <button type="button" id="btnInvScan" class="btn-pro-action">📷 Штрих-код PRO</button>
       <button type="button" id="btnInvVoice" class="btn-pro-action">🎤 Голос PRO</button>
-      <button type="button" id="btnInvCopy" class="btn-secondary">📋 Копіювати</button>
+            <button type="button" id="btnInvCopy" class="btn-secondary">📋 Копіювати</button>
       <button type="button" id="btnInvPrint" class="btn-pro-action">🖨 Друк PRO</button>
       <button type="button" id="btnInvExcel" class="btn-pro-action">📊 Excel PRO</button>
      </div>
@@ -1220,7 +1225,8 @@
      <button type="button" class="btn-support-top js-open-support" style="width:100%; padding:10px;">🆘 Підтримка / Ідеї / Повідомити про помилку (@HELP_Suporrt)</button>
     </div>
 
-    <button type="button" id="btnLeaveVenue" class="btn-danger">🚪 Вийти із закладу / Змінити акаунт</button>
+    <button type="button" id="btnLeaveVenue" class="btn-secondary" style="width:100%; padding:10px; margin-top:10px;">🚪 Вийти із закладу / Змінити акаунт</button>
+    <button type="button" id="btnDeleteVenue" class="btn-danger">🗑 Видалити цей заклад</button>
    </div>
   </div>
 
@@ -1567,11 +1573,129 @@
   }
 
   /* ================= АВТОРИЗАЦІЯ ТА ЗАКЛАДИ ================= */
+  function getSavedVenuesList() {
+   const reg = getVenueRegistry();
+   const items = [];
+   const seenIds = {};
+   Object.keys(reg).forEach(function (code) {
+    const vid = reg[code];
+    if (!vid || seenIds[vid]) return;
+    seenIds[vid] = true;
+    try {
+     const raw = localStorage.getItem(venueStorageKey(vid));
+     if (raw) {
+      const parsed = JSON.parse(raw);
+      items.push({
+       venueId: vid,
+       venueName: parsed.venueName || vid,
+       inviteCode: parsed.inviteCode || code
+      });
+     } else {
+      items.push({ venueId: vid, venueName: vid, inviteCode: code });
+     }
+    } catch (e) {}
+   });
+   for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.indexOf("revizor_venue_data_") === 0) {
+     const vid = k.replace("revizor_venue_data_", "");
+     if (seenIds[vid]) continue;
+     seenIds[vid] = true;
+     try {
+      const parsed = JSON.parse(localStorage.getItem(k) || "{}");
+      items.push({
+       venueId: vid,
+       venueName: parsed.venueName || vid,
+       inviteCode: parsed.inviteCode || "—"
+      });
+     } catch (e) {}
+    }
+   }
+   return items;
+  }
+
+  function deleteVenueById(venueId, inviteCode) {
+   if (!venueId) return;
+   const reg = getVenueRegistry();
+   Object.keys(reg).forEach(function (code) {
+    if (reg[code] === venueId) delete reg[code];
+   });
+   if (inviteCode && reg[inviteCode]) delete reg[inviteCode];
+   saveVenueRegistry(reg);
+   try { localStorage.removeItem(venueStorageKey(venueId)); } catch (e) {}
+   apiPost("/api/venue/delete", {
+    user_id: CURRENT_USER_ID,
+    venue_id: venueId,
+    invite_code: inviteCode || ""
+   });
+   if (currentVenueId === venueId) {
+    localStorage.removeItem(USER_LINK_KEY);
+    currentVenueId = null;
+    state = null;
+    activeTab = "schedule";
+    activeNoteDate = null;
+    selectedActId = null;
+    showAuthScreen();
+   } else {
+    renderSavedVenues();
+   }
+   showBanner("Заклад видалено.");
+  }
+
+  function renderSavedVenues() {
+   const ul = document.getElementById("savedVenuesList");
+   if (!ul) return;
+   const venues = getSavedVenuesList();
+   ul.innerHTML = "";
+   if (!venues.length) {
+    ul.innerHTML = '<li class="emp-row"><span class="emp-role">Збережених закладів на цьому пристрої немає.</span></li>';
+    return;
+   }
+   venues.forEach(function (v, idx) {
+    const li = document.createElement("li");
+    li.className = "emp-row";
+    li.innerHTML =
+     '<div class="emp-info">' +
+      '<div class="emp-num">' + (idx + 1) + '</div>' +
+      '<div>' +
+       '<div class="emp-name">' + v.venueName + '</div>' +
+       '<div class="emp-role">Код: ' + v.inviteCode + '</div>' +
+      '</div>' +
+     '</div>';
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "btn-del";
+    delBtn.title = "Видалити заклад";
+    delBtn.textContent = "✕";
+    delBtn.addEventListener("click", function (ev) {
+     ev.stopPropagation();
+     deleteVenueById(v.venueId, v.inviteCode);
+    });
+    li.addEventListener("click", function () {
+     if (v.inviteCode && v.inviteCode !== "—") {
+      document.getElementById("joinInviteCode").value = v.inviteCode;
+      joinVenueByCode(v.inviteCode);
+     } else {
+      const raw = localStorage.getItem(venueStorageKey(v.venueId));
+      if (raw) {
+       state = JSON.parse(raw);
+       activeTab = "schedule";
+       linkUserToVenue(v.venueId, state.ownerId === CURRENT_USER_ID ? "Власник" : "Співробітник", state.inviteCode || "—");
+       showMainApp();
+      }
+     }
+    });
+    li.appendChild(delBtn);
+    ul.appendChild(li);
+   });
+  }
+
   function showAuthScreen() {
    closeAllModals();
    document.getElementById("authScreen").classList.remove("hidden");
    document.getElementById("mainApp").classList.add("hidden");
    document.getElementById("authUserIdBadge").textContent = "ID: " + CURRENT_USER_ID;
+   renderSavedVenues();
   }
 
   function showMainApp() {
@@ -1957,7 +2081,7 @@
    persistState(); renderInventory(); showBanner("Факт обнулено для нової ревізії.");
   }
 
-  /* ================= ШТРИХ-КОД ТА ГОЛОС (PRO) ================= */
+  /* ================= ШТРИХ-КОД (PRO) ================= */
   function lookupBarcode(code) {
    const clean = (code || "").trim();
    const found = BARCODE_CATALOG[clean];
@@ -2157,6 +2281,10 @@
   document.getElementById("btnCreateVenue").addEventListener("click", createNewVenue);
   document.getElementById("btnJoinByCode").addEventListener("click", function () { joinVenueByCode(document.getElementById("joinInviteCode").value); });
   document.getElementById("btnLeaveVenue").addEventListener("click", leaveVenue);
+  document.getElementById("btnDeleteVenue").addEventListener("click", function () {
+   if (!state || !currentVenueId) return;
+   deleteVenueById(currentVenueId, state.inviteCode);
+  });
 
   document.getElementById("headerSubBadge").addEventListener("click", function () { document.getElementById("proModal").classList.remove("hidden"); });
   document.getElementById("btnClosePro").addEventListener("click", function () { document.getElementById("proModal").classList.add("hidden"); });
