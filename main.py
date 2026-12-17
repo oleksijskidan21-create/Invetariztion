@@ -153,35 +153,54 @@ class StaffAccessRemoveRequest(BaseModel):
     user_id: int
 
 
+from typing import Union, Any
+
 class CreateInvoiceRequest(BaseModel):
-    user_id: Optional[str] = None
-    venue_id: int
-    plan: str = "month"
+    user_id: Optional[Union[int, str]] = None
+    venue_id: Optional[Union[int, str]] = None
+    plan: Optional[str] = "month"
+    plan_id: Optional[str] = None
+    tariff: Optional[str] = None
 
 
 class SetProDaysRequest(BaseModel):
-    venue_id: int
+    venue_id: Union[int, str]
     days: int = 0
     admin_key: str = ""
 
 
 class VenueDeleteApiRequest(BaseModel):
-    user_id: Optional[str] = None
-    venue_id: int
-    invite_code: str = ""
+    user_id: Optional[Union[int, str]] = None
+    venue_id: Optional[Union[int, str]] = None
+    invite_code: Optional[str] = ""
 
 
 class VerifyPaymentRequest(BaseModel):
-    user_id: Optional[str] = None
-    venue_id: int
-    plan: str = "month"
-    invoice_payload: str = ""
+    user_id: Optional[Union[int, str]] = None
+    venue_id: Optional[Union[int, str]] = None
+    plan: Optional[str] = "month"
+    invoice_payload: Optional[str] = ""
 
 
 class AdminActivateProRequest(BaseModel):
-    user_id: Optional[str] = None
-    venue_id: int
-    code: str = ""
+    user_id: Optional[Union[int, str]] = None
+    venue_id: Optional[Union[int, str]] = None
+    code: Optional[str] = ""
+
+
+async def _resolve_venue_id(venue_id: Any, user_id: Any = None) -> int:
+    """Безопасно извлекает числовой venue_id из строки или числа; при неудаче берёт активное заведение пользователя."""
+    if venue_id is not None:
+        s = str(venue_id).strip()
+        if s.isdigit():
+            return int(s)
+    if user_id is not None:
+        su = str(user_id).strip()
+        if su.isdigit():
+            v = await get_user_venue(int(su))
+            if v and v.get("id"):
+                return int(v["id"])
+    return 1
 
 
 async def set_venue_pro_days(venue_id: int, days: int) -> dict:
@@ -292,26 +311,35 @@ async def api_user_me(user_id: str = "0"):
 
 @app.post("/api/venue/delete")
 async def api_venue_delete(req: VenueDeleteApiRequest):
-    await delete_venue(int(req.venue_id))
-    return {"ok": True, "deleted_venue_id": req.venue_id}
+    vid = await _resolve_venue_id(req.venue_id, req.user_id)
+    await delete_venue(vid)
+    return {"ok": True, "deleted_venue_id": vid}
 
 
 @app.get("/api/pro/status")
-async def api_pro_status(venue_id: int):
-    return await get_venue_pro_status_async(venue_id)
+async def api_pro_status(venue_id: str = "1"):
+    vid = await _resolve_venue_id(venue_id)
+    return await get_venue_pro_status_async(vid)
 
 
 @app.post("/api/pro/set")
 async def api_set_pro_days(req: SetProDaysRequest):
     if PRO_ADMIN_KEY and req.admin_key != PRO_ADMIN_KEY:
         raise HTTPException(status_code=403, detail="Invalid admin_key")
-    return await set_venue_pro_days(req.venue_id, req.days)
+    vid = await _resolve_venue_id(req.venue_id)
+    return await set_venue_pro_days(vid, req.days)
 
 
 @app.post("/api/payments/create-invoice")
 async def api_create_invoice(req: CreateInvoiceRequest):
-    plan = PRO_PLANS.get(req.plan, PRO_PLANS["month"])
-    payload = json.dumps({"venue_id": req.venue_id, "days": plan["days"]})
+    plan_key = (req.plan or req.plan_id or req.tariff or "month").strip().lower()
+    if plan_key in ("yearly", "annual", "365", "year"):
+        plan_key = "year"
+    else:
+        plan_key = "month"
+    plan = PRO_PLANS.get(plan_key, PRO_PLANS["month"])
+    vid = await _resolve_venue_id(req.venue_id, req.user_id)
+    payload = json.dumps({"venue_id": vid, "days": plan["days"]})
     invoice_link = await bot.create_invoice_link(
         title=plan["title"],
         description="Преміум-доступ для закладу: штрих-коди, голос, ліміти, експорт",
@@ -320,12 +348,13 @@ async def api_create_invoice(req: CreateInvoiceRequest):
         currency="XTR",
         prices=[LabeledPrice(label=plan["title"], amount=plan["stars"])],
     )
-    return {"status": "ok", "invoice_link": invoice_link, "payload": payload}
+    return {"status": "ok", "ok": True, "invoice_link": invoice_link, "payload": payload, "venue_id": vid}
 
 
 @app.post("/api/payments/verify")
 async def api_payments_verify(req: VerifyPaymentRequest):
-    pro_info = await get_venue_pro_status_async(int(req.venue_id))
+    vid = await _resolve_venue_id(req.venue_id, req.user_id)
+    pro_info = await get_venue_pro_status_async(vid)
     return {
         "ok": bool(pro_info["is_pro"]),
         "proUntil": pro_info["pro_until"],
@@ -335,10 +364,11 @@ async def api_payments_verify(req: VerifyPaymentRequest):
 
 @app.post("/api/admin/activate-pro")
 async def api_admin_activate_pro(req: AdminActivateProRequest):
-    expected = os.getenv("PRO_ADMIN_CODE", PRO_ADMIN_KEY).strip()
-    if not expected or req.code.strip() != expected:
+    expected = (os.getenv("PRO_ADMIN_CODE") or os.getenv("PRO_ADMIN_KEY") or PRO_ADMIN_KEY or "").strip()
+    if not expected or (req.code or "").strip() != expected:
         raise HTTPException(status_code=403, detail="Invalid PRO code")
-    res = await set_venue_pro_days(int(req.venue_id), 365)
+    vid = await _resolve_venue_id(req.venue_id, req.user_id)
+    res = await set_venue_pro_days(vid, 365)
     return {
         "ok": True,
         "proUntil": res["pro_until"],
