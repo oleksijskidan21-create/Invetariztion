@@ -1410,7 +1410,34 @@
    "Липень", "Серпень", "Вересень", "Жовтень", "Листопад", "Грудень"
   ];
 
-  const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : null;
+  function resolveTelegramUser() {
+   if (tg && typeof tg.ready === "function") {
+    try { tg.ready(); } catch (e) {}
+   }
+   if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) {
+    return tg.initDataUnsafe.user;
+   }
+   try {
+    if (tg && tg.initData) {
+     const p = new URLSearchParams(tg.initData);
+     const rawUser = p.get("user");
+     if (rawUser) {
+      const parsed = JSON.parse(rawUser);
+      if (parsed && parsed.id) return parsed;
+     }
+    }
+   } catch (e) {}
+   try {
+    const qp = new URLSearchParams(window.location.search);
+    const uid = qp.get("user_id") || qp.get("tg_id");
+    if (uid && /^\d+$/.test(uid)) {
+     return { id: uid, first_name: "Користувач" };
+    }
+   } catch (e) {}
+   return null;
+  }
+
+  const tgUser = resolveTelegramUser();
   const CURRENT_USER_ID = tgUser && tgUser.id ? String(tgUser.id) : getOrCreateBrowserGuestId();
   const CURRENT_USER_NAME = tgUser && tgUser.first_name ? tgUser.first_name : "Користувач";
 
