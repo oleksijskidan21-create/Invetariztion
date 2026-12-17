@@ -1026,6 +1026,15 @@
     <ul id="invHistoryList" class="emp-list"></ul>
     <div id="invActDetail" class="act-detail-box hidden"></div>
    </div>
+
+   <div class="card">
+    <div class="section-head" style="margin-bottom:8px;">
+     <div class="section-title">📜 Журнал руху та аудит змін</div>
+     <button type="button" id="btnClearMovementLog" class="btn-secondary" style="padding:5px 8px; font-size:11px;">Очистити журнал</button>
+    </div>
+    <div class="venue-sub" style="margin-bottom:8px;">Приходи, списання з причинами, переміщення між зонами та правки залишків (хто, коли і що змінив).</div>
+    <ul id="movementLogList" class="emp-list"></ul>
+   </div>
   </div>
 
   <!-- ВКЛАДКА 2: КАЛЬКУЛЯТОР -->
@@ -1520,6 +1529,7 @@
     notes: {},
     inventory: [],
     invHistory: [],
+    movementLog: [],
     calcHistory: []
    };
   }
@@ -2099,6 +2109,53 @@
    if (prevVal && state.zones.indexOf(prevVal) !== -1) sel.value = prevVal;
   }
 
+  function logMovement(type, itemName, zone, delta, unit, details) {
+   if (!state) return;
+   if (!Array.isArray(state.movementLog)) state.movementLog = [];
+   const now = new Date();
+   const dt = now.toLocaleDateString("uk-UA") + " " + now.toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" });
+   state.movementLog.unshift({
+    id: Date.now() + Math.floor(Math.random() * 1000),
+    date: dt,
+    user: CURRENT_USER_NAME || "Користувач",
+    userId: CURRENT_USER_ID || "—",
+    type: type,
+    itemName: itemName || "—",
+    zone: zone || "—",
+    delta: delta || "",
+    unit: unit || "",
+    details: details || ""
+   });
+   if (state.movementLog.length > 150) state.movementLog.pop();
+  }
+
+  function renderMovementLog() {
+   const ul = document.getElementById("movementLogList");
+   if (!ul) return;
+   if (!state || !Array.isArray(state.movementLog) || !state.movementLog.length) {
+    ul.innerHTML = '<li class="emp-row"><span class="emp-role">Журнал порожній. Тут відображатимуться приходи, списання та переміщення.</span></li>';
+    return;
+   }
+   ul.innerHTML = "";
+   state.movementLog.slice(0, 50).forEach(function (ev, i) {
+    const li = document.createElement("li");
+    li.className = "emp-row";
+    let badgeColor = "#cbd5e1";
+    if (ev.type === "Прихід") badgeColor = "#86efac";
+    else if (ev.type === "Списання") badgeColor = "#fca5a5";
+    else if (ev.type === "Переміщення") badgeColor = "#fcd34d";
+    li.innerHTML =
+     '<div class="emp-info">' +
+      '<div class="emp-num">' + (i + 1) + '</div>' +
+      '<div style="min-width:0;">' +
+       '<div class="emp-name" style="font-size:13px;"><span style="color:' + badgeColor + ';">' + ev.type + '</span> • ' + ev.itemName + (ev.delta ? ' (' + ev.delta + ' ' + ev.unit + ')' : '') + '</div>' +
+       '<div class="emp-role">' + ev.date + ' • ' + ev.user + ' • ' + ev.zone + (ev.details ? ' — ' + ev.details : '') + '</div>' +
+      '</div>' +
+     '</div>';
+    ul.appendChild(li);
+   });
+  }
+
   function appendInventoryItem(name, zone, unit, plan, fact) {
    if (!isProActive() && state.inventory.length >= FREE_LIMITS.maxInventoryItems) {
     requirePro("Понад " + FREE_LIMITS.maxInventoryItems + " позицій у переобліку");
@@ -2112,6 +2169,7 @@
     plan: parseFloat(plan) || 0,
     fact: parseFloat(fact) || 0
    });
+   logMovement("Додавання", name, zone || state.zones[0], "+" + formatNum(parseFloat(plan) || 0), unit || "кг", "Нова позиція");
    persistState();
    renderInventory();
    showBanner("Додано: " + name);
@@ -2154,19 +2212,81 @@
       if (rawQty === null) return;
       const qty = parseFloat(String(rawQty).replace(",", "."));
       if (isNaN(qty) || qty <= 0) { showBanner("Введіть коректну кількість приходу більше 0."); return; }
+      const supplier = prompt("Постачальник або № накладної (необов'язково):", "") || "";
       item.plan = Math.round(((parseFloat(item.plan) || 0) + qty) * 100) / 100;
+      logMovement("Прихід", item.name, item.zone, "+" + formatNum(qty), item.unit || "кг", supplier ? "Постач./накл.: " + supplier : "Оприбуткування");
       persistState();
       renderInventory();
       showBanner("Прихід +" + formatNum(qty) + " " + (item.unit || "кг") + " додано до обліку «" + item.name + "».");
      });
 
+     const writeOffBtn = document.createElement("button");
+     writeOffBtn.type = "button";
+     writeOffBtn.className = "btn-secondary";
+     writeOffBtn.style.cssText = "padding:4px 8px; font-size:11px; color:#fca5a5; border-color:rgba(239,68,68,0.4);";
+     writeOffBtn.textContent = "− Списання";
+     writeOffBtn.addEventListener("click", function () {
+      const rawQty = prompt("Скільки списати (" + (item.unit || "кг") + ") для «" + item.name + "»?", "0");
+      if (rawQty === null) return;
+      const qty = parseFloat(String(rawQty).replace(",", "."));
+      if (isNaN(qty) || qty <= 0) { showBanner("Введіть коректну кількість списання більше 0."); return; }
+      const reason = prompt("Причина списання (псування / бій / брак / прострочка / власне споживання):", "Псування") || "Не вказано";
+      item.plan = Math.max(0, Math.round(((parseFloat(item.plan) || 0) - qty) * 100) / 100);
+      logMovement("Списання", item.name, item.zone, "−" + formatNum(qty), item.unit || "кг", "Причина: " + reason);
+      persistState();
+      renderInventory();
+      showBanner("Списано " + formatNum(qty) + " " + (item.unit || "кг") + " («" + reason + "»).");
+     });
+
+     const transferBtn = document.createElement("button");
+     transferBtn.type = "button";
+     transferBtn.className = "btn-secondary";
+     transferBtn.style.cssText = "padding:4px 8px; font-size:11px; color:#fcd34d; border-color:rgba(245,158,11,0.4);";
+     transferBtn.textContent = "⇄ Перем.";
+     transferBtn.title = "Перемістити в іншу зону";
+     transferBtn.addEventListener("click", function () {
+      const otherZones = state.zones.filter(function (z) { return z !== item.zone; });
+      if (!otherZones.length) { showBanner("Додайте щонайменше ще одну зону у вкладці «Заклад»."); return; }
+      const targetZone = prompt("В яку зону перемістити «" + item.name + "»?\nДоступні: " + otherZones.join(", "), otherZones[0]);
+      if (!targetZone) return;
+      const tz = targetZone.trim();
+      if (state.zones.indexOf(tz) === -1) { showBanner("Зону «" + tz + "» не знайдено."); return; }
+      const rawQty = prompt("Скільки перемістити в «" + tz + "» (" + (item.unit || "кг") + ")?", String(formatNum(item.plan)));
+      if (rawQty === null) return;
+      const qty = parseFloat(String(rawQty).replace(",", "."));
+      if (isNaN(qty) || qty <= 0) { showBanner("Введіть коректну кількість більше 0."); return; }
+      item.plan = Math.max(0, Math.round(((parseFloat(item.plan) || 0) - qty) * 100) / 100);
+      const existing = state.inventory.find(function (x) {
+       return x.zone === tz && x.name.toLowerCase() === item.name.toLowerCase() && (x.unit || "кг") === (item.unit || "кг");
+      });
+      if (existing) {
+       existing.plan = Math.round(((parseFloat(existing.plan) || 0) + qty) * 100) / 100;
+      } else {
+       state.inventory.push({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        name: item.name,
+        zone: tz,
+        unit: item.unit || "кг",
+        plan: qty,
+        fact: 0
+       });
+      }
+      logMovement("Переміщення", item.name, item.zone + " → " + tz, formatNum(qty), item.unit || "кг", "Міжзонове переміщення");
+      persistState();
+      renderInventory();
+      showBanner("Переміщено " + formatNum(qty) + " " + (item.unit || "кг") + " → " + tz + ".");
+     });
+
      const delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.className = "btn-del"; delBtn.textContent = "✕";
      delBtn.addEventListener("click", function () {
+      logMovement("Видалення", item.name, item.zone, "", item.unit || "кг", "Видалено позицію");
       state.inventory = state.inventory.filter(function (x) { return x.id !== item.id; });
       persistState(); renderInventory();
      });
 
      topRightBtns.appendChild(incomeBtn);
+     topRightBtns.appendChild(writeOffBtn);
+     topRightBtns.appendChild(transferBtn);
      topRightBtns.appendChild(delBtn);
      top.appendChild(topRightBtns);
 
@@ -2196,6 +2316,7 @@
     });
    }
    renderInvHistory();
+   renderMovementLog();
   }
 
   function addInventoryItem() {
@@ -2610,6 +2731,15 @@
   document.getElementById("btnInvExcel").addEventListener("click", downloadInventoryExcel);
   document.getElementById("btnInvSaveAct").addEventListener("click", saveInventoryActToHistory);
   document.getElementById("btnInvResetFacts").addEventListener("click", resetInventoryFacts);
+  const clrLogBtn = document.getElementById("btnClearMovementLog");
+  if (clrLogBtn) {
+   clrLogBtn.addEventListener("click", function () {
+    state.movementLog = [];
+    persistState();
+    renderMovementLog();
+    showBanner("Журнал руху очищено.");
+   });
+  }
 
   document.getElementById("calcGrid").addEventListener("click", function (e) { const b = e.target.closest("button"); if (b) handleCalcInput(b.getAttribute("data-val"), b.getAttribute("data-act")); });
   document.getElementById("btnCalcClearHist").addEventListener("click", function () { state.calcHistory = []; persistState(); renderCalcHistory(); });
