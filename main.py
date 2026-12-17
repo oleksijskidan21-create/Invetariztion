@@ -1,13 +1,17 @@
 import asyncio
+import csv
+import io
+import json
 import os
 from contextlib import asynccontextmanager
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 import uvicorn
+from aiogram import F
+from aiogram.types import LabeledPrice, Message, PreCheckoutQuery
 from dotenv import load_dotenv
-import csv
-import io
-from fastapi import FastAPI, File, Form, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -17,7 +21,6 @@ load_dotenv()
 from ai_assistant import analyze_photo_inventory, analyze_voice_inventory
 from bot import bot, dp
 from database import (
-    get_export_rows,
     add_or_update_item,
     add_staff_member,
     add_venue_zone,
@@ -28,6 +31,7 @@ from database import (
     delete_staff_member,
     delete_venue_zone,
     get_archived_session,
+    get_export_rows,
     get_inventory_report,
     get_staff_members,
     get_staff_shifts,
@@ -45,11 +49,21 @@ from database import (
     update_item_meta,
     upsert_items_bulk,
 )
+
 try:
     import openpyxl
 except ImportError:
     openpyxl = None
+
 from excel_export import parse_inventory_file
+
+PRO_PLANS = {
+    "month": {"title": "Ревізор PRO — 1 місяць", "stars": 500, "days": 30},
+    "year": {"title": "Ревізор PRO — 1 рік", "stars": 1800, "days": 365},
+}
+
+PRO_ADMIN_KEY = os.getenv("PRO_ADMIN_KEY", "").strip()
+_VENUE_PRO_UNTIL: dict[int, str | None] = {}
 
 
 @asynccontextmanager
@@ -134,6 +148,45 @@ class StaffAccessRemoveRequest(BaseModel):
     user_id: int
 
 
+class CreateInvoiceRequest(BaseModel):
+    venue_id: int
+    plan: str = "month"  # "month" (500 ⭐) або "year" (1800 ⭐)
+
+
+class SetProDaysRequest(BaseModel):
+    venue_id: int
+    days: int = 0  # наприклад: 2, 3, 30, 365 — або 0, щоб прибрати PRO
+    admin_key: str = ""
+
+
+async def set_venue_pro_days(venue_id: int, days: int) -> dict:
+    """Встановлює PRO на N днів (напр. 2, 3, 365) або знімає PRO (days <= 0)."""
+    pro_until = (
+        (datetime.now(timezone.utc) + timedelta(days=days)).isoformat()
+        if days > 0
+        else None
+    )
+    _VENUE_PRO_UNTIL[int(venue_id)] = pro_until
+    return {
+        "status": "ok",
+        "venue_id": venue_id,
+        "days": days,
+        "pro_until": pro_until,
+        "is_pro": bool(pro_until),
+    }
+
+
+def get_venue_pro_status(venue_id: int) -> dict:
+    pro_until = _VENUE_PRO_UNTIL.get(int(venue_id))
+    active = False
+    if pro_until:
+        try:
+            active = datetime.fromisoformat(pro_until) > datetime.now(timezone.utc)
+        except Exception:
+            active = False
+    return {"venue_id": venue_id, "is_pro": active, "pro_until": pro_until}
+
+
 @app.get("/")
 async def index():
     if os.path.exists("static/index.html"):
@@ -155,6 +208,7 @@ async def api_inventory(user_id: int = 1001, code: Optional[str] = None):
     access = await get_venue_staff_access(venue["id"])
     sessions = await list_archived_sessions(venue["id"])
     is_owner = int(venue["owner_id"]) == int(user_id) or int(user_id) == 1001
+    pro_info = get_venue_pro_status(venue["id"])
     return {
         "venue": venue,
         "is_owner": is_owner,
@@ -162,8 +216,54 @@ async def api_inventory(user_id: int = 1001, code: Optional[str] = None):
         "zones": zones,
         "staff_access": access,
         "sessions": sessions,
+        "pro": pro_info,
         **report,
     }
+
+
+@app.get("/api/pro/status")
+async def api_pro_status(venue_id: int):
+    return get_venue_pro_status(venue_id)
+
+
+@app.post("/api/pro/set")
+async def api_set_pro_days(req: SetProDaysRequest):
+    if PRO_ADMIN_KEY and req.admin_key != PRO_ADMIN_KEY:
+        raise HTTPException(status_code=403, detail="Invalid admin_key")
+    return await set_venue_pro_days(req.venue_id, req.days)
+
+
+@app.post("/api/payments/create-invoice")
+async def api_create_invoice(req: CreateInvoiceRequest):
+    plan = PRO_PLANS.get(req.plan, PRO_PLANS["month"])
+    payload = json.dumps({"venue_id": req.venue_id, "days": plan["days"]})
+    invoice_link = await bot.create_invoice_link(
+        title=plan["title"],
+        description="Преміум-доступ для закладу: штрих-коди, голос, ліміти, експорт",
+        payload=payload,
+        provider_token="",  # для Telegram Stars (XTR) порожній рядок
+        currency="XTR",
+        prices=[LabeledPrice(label=plan["title"], amount=plan["stars"])],
+    )
+    return {"status": "ok", "invoice_link": invoice_link}
+
+
+@dp.pre_checkout_query()
+async def handle_pre_checkout(query: PreCheckoutQuery):
+    await query.answer(ok=True)
+
+
+@dp.message(F.successful_payment)
+async def handle_successful_payment(message: Message):
+    try:
+        payload = json.loads(message.successful_payment.invoice_payload)
+    except Exception:
+        payload = {}
+    venue_id = int(payload.get("venue_id", 0))
+    days = int(payload.get("days", 30))
+    if venue_id:
+        await set_venue_pro_days(venue_id, days)
+    await message.answer(f"✅ Оплату отримано! PRO активовано на {days} дн.")
 
 
 @app.post("/api/count")
@@ -213,7 +313,6 @@ async def api_delete_item(req: ItemDeleteRequest):
     return {"status": "ok"}
 
 
-
 def _parse_uploaded_rows(content: bytes, filename: str) -> list[dict]:
     fname = (filename or "").lower()
     rows: list[dict] = []
@@ -226,9 +325,13 @@ def _parse_uploaded_rows(content: bytes, filename: str) -> list[dict]:
             vals = [str(c).strip() if c is not None else "" for c in row]
             if not any(vals):
                 continue
-            if r_idx == 0 and any(h.lower() in ("назва", "name", "товар", "продукт", "найменування") for h in vals):
+            if r_idx == 0 and any(
+                h.lower() in ("назва", "name", "товар", "продукт", "найменування")
+                for h in vals
+            ):
                 headers = [h.lower() for h in vals]
                 continue
+
             def get_col(names: list[str], fallback_idx: int) -> str:
                 for n in names:
                     if n in headers:
@@ -242,7 +345,10 @@ def _parse_uploaded_rows(content: bytes, filename: str) -> list[dict]:
                 continue
             unit = get_col(["од", "од.", "unit", "одиниця"], 1) or "кг"
             price_raw = get_col(["ціна", "price", "вартість"], 2) or "0"
-            exp_raw = get_col(["облік", "expected", "expected_qty", "залишок", "кількість"], 3) or "0"
+            exp_raw = (
+                get_col(["облік", "expected", "expected_qty", "залишок", "кількість"], 3)
+                or "0"
+            )
             zone = get_col(["зона", "zone", "zone_name", "цех", "склад"], 4) or "Кухня / Холодильник"
             sku = get_col(["артикул", "sku", "код"], 5)
             barcode = get_col(["штрихкод", "barcode", "ean"], 6)
@@ -254,31 +360,36 @@ def _parse_uploaded_rows(content: bytes, filename: str) -> list[dict]:
                 except Exception:
                     return 0.0
 
-            rows.append({
-                "name": name,
-                "unit": unit,
-                "price": to_float(price_raw),
-                "expected_qty": to_float(exp_raw),
-                "zone_name": zone,
-                "sku": sku,
-                "barcode": barcode,
-                "tare_weight": to_float(tare_raw),
-            })
+            rows.append(
+                {
+                    "name": name,
+                    "unit": unit,
+                    "price": to_float(price_raw),
+                    "expected_qty": to_float(exp_raw),
+                    "zone_name": zone,
+                    "sku": sku,
+                    "barcode": barcode,
+                    "tare_weight": to_float(tare_raw),
+                }
+            )
         if rows:
             return rows
 
-    # Fallback через parse_inventory_file (CSV/XLSX) + додаткова обробка CSV з колонками barcode/tare
     base_rows = parse_inventory_file(content, filename)
     if base_rows:
         return base_rows
 
     text = content.decode("utf-8-sig", errors="ignore")
-    reader = csv.DictReader(io.StringIO(text), delimiter=";" if (text.splitlines() and ";" in text.splitlines()[0]) else ",")
+    reader = csv.DictReader(
+        io.StringIO(text),
+        delimiter=";" if (text.splitlines() and ";" in text.splitlines()[0]) else ",",
+    )
     for r in reader:
-        norm = { (k or "").strip().lower(): (v or "").strip() for k, v in r.items() }
+        norm = {(k or "").strip().lower(): (v or "").strip() for k, v in r.items()}
         name = norm.get("назва") or norm.get("name") or norm.get("товар") or ""
         if not name:
             continue
+
         def fval(*keys: str) -> float:
             for k in keys:
                 if norm.get(k):
@@ -287,16 +398,22 @@ def _parse_uploaded_rows(content: bytes, filename: str) -> list[dict]:
                     except Exception:
                         pass
             return 0.0
-        rows.append({
-            "name": name,
-            "unit": norm.get("од") or norm.get("од.") or norm.get("unit") or "кг",
-            "price": fval("ціна", "price"),
-            "expected_qty": fval("облік", "expected", "expected_qty", "залишок"),
-            "zone_name": norm.get("зона") or norm.get("zone") or norm.get("zone_name") or "Кухня / Холодильник",
-            "sku": norm.get("артикул") or norm.get("sku") or "",
-            "barcode": norm.get("штрихкод") or norm.get("barcode") or norm.get("ean") or "",
-            "tare_weight": fval("тара", "tare", "tare_weight"),
-        })
+
+        rows.append(
+            {
+                "name": name,
+                "unit": norm.get("од") or norm.get("од.") or norm.get("unit") or "кг",
+                "price": fval("ціна", "price"),
+                "expected_qty": fval("облік", "expected", "expected_qty", "залишок"),
+                "zone_name": norm.get("зона")
+                or norm.get("zone")
+                or norm.get("zone_name")
+                or "Кухня / Холодильник",
+                "sku": norm.get("артикул") or norm.get("sku") or "",
+                "barcode": norm.get("штрихкод") or norm.get("barcode") or norm.get("ean") or "",
+                "tare_weight": fval("тара", "tare", "tare_weight"),
+            }
+        )
     return rows
 
 
@@ -308,7 +425,6 @@ async def api_import_file(venue_id: int = Form(...), file: UploadFile = File(...
     return {"status": "ok", "updated": updated}
 
 
-# --- АРХІВ ПЕРЕОБЛІКІВ ---
 @app.post("/api/sessions/archive")
 async def api_archive_session(req: ArchiveCreateRequest):
     sess = await archive_current_session(req.venue_id, req.title, req.reset_counts)
@@ -345,7 +461,6 @@ async def api_remove_access(req: StaffAccessRemoveRequest):
     return {"status": "ok"}
 
 
-# --- AI ПРЕМІУМ З MINI APP ---
 @app.post("/api/ai/photo")
 async def api_ai_photo(venue_id: int = Form(...), file: UploadFile = File(...)):
     content = await file.read()
@@ -362,7 +477,6 @@ async def api_ai_voice(venue_id: int = Form(...), file: UploadFile = File(...)):
     return {"status": "ok", "transcript": transcript, "applied": applied}
 
 
-# --- ГРАФІК СПІВРОБІТНИКІВ ---
 @app.get("/api/schedule")
 async def api_get_schedule(venue_id: int, month: str):
     staff = await get_staff_members(venue_id)
@@ -388,8 +502,6 @@ async def api_set_shift(req: ShiftRequest):
     return {"status": "ok"}
 
 
-
-
 @app.get("/api/export")
 async def api_export_report(venue_id: int, fmt: str = "csv"):
     rows = await get_export_rows(venue_id)
@@ -412,19 +524,21 @@ async def api_export_report(venue_id: int, fmt: str = "csv"):
         ws.title = "Переоблік"
         ws.append(headers)
         for r in rows:
-            ws.append([
-                r["zone_name"],
-                r["name"],
-                r["sku"],
-                r["barcode"],
-                r["unit"],
-                r["expected_qty"],
-                r["counted_qty"],
-                r["diff_qty"],
-                r["price"],
-                r["diff_money"],
-                r["counted_by"],
-            ])
+            ws.append(
+                [
+                    r["zone_name"],
+                    r["name"],
+                    r["sku"],
+                    r["barcode"],
+                    r["unit"],
+                    r["expected_qty"],
+                    r["counted_qty"],
+                    r["diff_qty"],
+                    r["price"],
+                    r["diff_money"],
+                    r["counted_by"],
+                ]
+            )
         buf = io.BytesIO()
         wb.save(buf)
         buf.seek(0)
@@ -438,20 +552,22 @@ async def api_export_report(venue_id: int, fmt: str = "csv"):
     writer = csv.writer(out, delimiter=";")
     writer.writerow(headers)
     for r in rows:
-        writer.writerow([
-            r["zone_name"],
-            r["name"],
-            r["sku"],
-            r["barcode"],
-            r["unit"],
-            r["expected_qty"],
-            r["counted_qty"],
-            r["diff_qty"],
-            r["price"],
-            r["diff_money"],
-            r["counted_by"],
-        ])
-    csv_bytes = ("\ufeff" + out.getvalue()).encode("utf-8")
+        writer.writerow(
+            [
+                r["zone_name"],
+                r["name"],
+                r["sku"],
+                r["barcode"],
+                r["unit"],
+                r["expected_qty"],
+                r["counted_qty"],
+                r["diff_qty"],
+                r["price"],
+                r["diff_money"],
+                r["counted_by"],
+            ]
+        )
+    csv_bytes = ("﻿" + out.getvalue()).encode("utf-8")
     return StreamingResponse(
         io.BytesIO(csv_bytes),
         media_type="text/csv; charset=utf-8",

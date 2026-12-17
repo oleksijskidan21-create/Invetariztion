@@ -68,6 +68,19 @@
       padding: 4px 10px;
       border-radius: 999px;
       white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .free-badge {
+      background: rgba(148, 163, 184, 0.16);
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      cursor: pointer;
     }
 
     .section-head {
@@ -105,6 +118,17 @@
       border-color: var(--green);
       color: #86efac;
       background: var(--green-bg);
+    }
+
+    .btn-pro-action {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .status-banner {
@@ -165,6 +189,18 @@
       margin-bottom: 12px;
     }
 
+    .btn-stars {
+      width: 100%;
+      background: linear-gradient(135deg, #f59e0b, #eab308);
+      color: #1e1b04;
+      border: none;
+      border-radius: 10px;
+      padding: 11px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
     .btn-danger {
       width: 100%;
       background: var(--red-bg);
@@ -178,7 +214,6 @@
       margin-top: 10px;
     }
 
-    /* Екран входу / онбордингу */
     .auth-screen {
       max-width: 440px;
       margin: 24px auto;
@@ -333,7 +368,6 @@
       flex-shrink: 0;
     }
 
-    /* Інвентаризація / Переоблік */
     .inv-summary {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -442,7 +476,6 @@
       border-color: rgba(245, 158, 11, 0.45);
     }
 
-    /* Детальний перегляд акту з історії */
     .act-detail-box {
       background: var(--card-inner);
       border: 1px solid var(--green);
@@ -465,7 +498,57 @@
       border-bottom: none;
     }
 
-    /* Окремий калькулятор */
+    /* Модалка сканера / голосового вводу / PRO */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .plan-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .plan-box {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .plan-box.featured {
+      border-color: var(--amber);
+      background: rgba(245, 158, 11, 0.1);
+    }
+
+    .plan-price {
+      font-size: 18px;
+      font-weight: 800;
+      color: #fcd34d;
+      margin: 6px 0;
+    }
+
+    /* Калькулятор */
     .calc-display-box {
       background: var(--card-inner);
       border: 1px solid var(--border);
@@ -730,30 +813,6 @@
     .dot.off { background: var(--red); }
     .dot.none { background: #475569; }
 
-    .guide-list {
-      display: grid;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .guide-item {
-      background: var(--card-inner);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 12px;
-      line-height: 1.45;
-    }
-
-    .guide-item strong {
-      color: var(--text);
-      font-size: 13px;
-    }
-
-    .guide-item span {
-      color: var(--muted);
-    }
-
     .zone-tags {
       display: flex;
       flex-wrap: wrap;
@@ -799,10 +858,6 @@
       color: var(--green);
     }
 
-    .print-only-header {
-      display: none;
-    }
-
     .hidden {
       display: none !important;
     }
@@ -810,74 +865,29 @@
     @media print {
       @page { margin: 10mm; }
       body.landscape-print { size: landscape; }
-      body {
-        background: #ffffff !important;
-        color: #000000 !important;
-        padding: 0 !important;
-      }
-      .bottom-nav, .add-grid, .add-grid-3, .btn-primary, .btn-secondary, .btn-del, .btn-danger,
-      .cal-nav-btn, .templates-bar, .note-box, .pro-badge, .status-banner, .zone-filter-bar, .act-detail-box, .invite-box {
+      body { background: #ffffff !important; color: #000000 !important; padding: 0 !important; }
+      .bottom-nav, .add-grid, .add-grid-3, .btn-primary, .btn-secondary, .btn-pro-action, .btn-del, .btn-danger,
+      .cal-nav-btn, .templates-bar, .note-box, .status-banner, .zone-filter-bar, .act-detail-box, .invite-box, .modal-backdrop {
         display: none !important;
       }
-      .print-only-header {
-        display: block !important;
-        font-size: 12px;
-        color: #334155;
-        margin-bottom: 8px;
-      }
-      .card, .today-box, .guide-item, .inv-item-card, .sum-box {
-        background: #ffffff !important;
-        color: #000000 !important;
-        border: 1px solid #cbd5e1 !important;
-        box-shadow: none !important;
-        page-break-inside: avoid;
-      }
-      .emp-row {
-        background: #ffffff !important;
-        border: 1px solid #cbd5e1 !important;
-        padding: 6px 10px !important;
-      }
-      .emp-row.active {
-        border: 2px solid #16a34a !important;
-        background: #f0fdf4 !important;
-      }
-      .emp-name, .cal-month-title, .venue-title, table.matrix th, table.matrix td, .sum-val {
-        color: #000000 !important;
-      }
-      table.matrix th.sticky-col, table.matrix td.sticky-col {
-        background: #f8fafc !important;
-        position: static;
-      }
-      .day-cell, .m-work, .m-off, .diff-badge {
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
-      .day-cell.work, .m-work, .diff-ok {
-        background: #dcfce7 !important;
-        border-color: #16a34a !important;
-        color: #14532d !important;
-      }
-      .day-cell.off, .m-off, .diff-short {
-        background: #fee2e2 !important;
-        border-color: #dc2626 !important;
-        color: #7f1d1d !important;
+      .card, .today-box, .inv-item-card, .sum-box {
+        background: #ffffff !important; color: #000000 !important; border: 1px solid #cbd5e1 !important;
       }
     }
   </style>
 </head>
 <body>
 
-  <div class="print-only-header" id="printMeta"></div>
   <div id="statusBanner" class="status-banner"></div>
 
-  <!-- ЕКРАН ВХОДУ / ОНБОРДИНГУ (ДЛЯ НОВИХ АКАУНТІВ) -->
+  <!-- ЕКРАН ВХОДУ / ОНБОРДИНГУ -->
   <div id="authScreen" class="auth-screen hidden">
     <div class="card">
       <div class="section-head" style="margin-bottom:4px;">
         <h1 class="venue-title">Ревізор Pro / Revizor Kitchen</h1>
         <span class="pro-badge" id="authUserIdBadge">ID: —</span>
       </div>
-      <div class="venue-sub">Індивідуальний вхід. Оберіть: створити власний ресторан або приєднатися до команди за кодом запрошення.</div>
+      <div class="venue-sub">Індивідуальний вхід. Створіть свій заклад або приєднайтеся за кодом запрошення.</div>
 
       <div class="auth-box">
         <div class="section-title" style="margin-bottom:8px;">🏢 Створити свій заклад</div>
@@ -900,18 +910,23 @@
         <h1 class="venue-title" id="headerVenueTitle">—</h1>
         <div class="venue-sub" id="headerUserMeta">Ревізор Pro • Індивідуальний облік</div>
       </div>
-      <span class="pro-badge" id="headerRoleBadge">PRO</span>
+      <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
+        <span class="pro-badge" id="headerSubBadge" title="Натисніть для керування підпискою">FREE</span>
+        <span class="venue-sub" id="headerRoleBadge">Власник</span>
+      </div>
     </div>
 
-    <!-- ВКЛАДКА 1: ПЕРЕОБЛІК (ІНВЕНТАРИЗАЦІЯ) -->
+    <!-- ВКЛАДКА 1: ПЕРЕОБЛІК -->
     <div id="tab-inventory" class="hidden">
       <div class="card">
         <div class="section-head">
           <div class="section-title">📋 Переоблік та ревізія залишків</div>
           <div class="action-btns">
-            <button type="button" id="btnInvCopy" class="btn-secondary">📋 Копіювати акт</button>
-            <button type="button" id="btnInvPrint" class="btn-secondary">🖨 Друк</button>
-            <button type="button" id="btnInvExcel" class="btn-secondary">📊 Excel</button>
+            <button type="button" id="btnInvScan" class="btn-pro-action">📷 Штрих-код PRO</button>
+            <button type="button" id="btnInvVoice" class="btn-pro-action">🎤 Голос PRO</button>
+            <button type="button" id="btnInvCopy" class="btn-secondary">📋 Копіювати</button>
+            <button type="button" id="btnInvPrint" class="btn-pro-action">🖨 Друк PRO</button>
+            <button type="button" id="btnInvExcel" class="btn-pro-action">📊 Excel PRO</button>
           </div>
         </div>
 
@@ -960,7 +975,7 @@
       <div class="card">
         <div class="section-head" style="margin-bottom:8px;">
           <div class="section-title">🗂 Історія збережених актів ревізії</div>
-          <span class="venue-sub">Натисніть на акт для детального перегляду</span>
+          <span class="venue-sub" id="invHistoryLimitHint">Free: до 3 актів • PRO: безліміт</span>
         </div>
         <ul id="invHistoryList" class="emp-list"></ul>
         <div id="invActDetail" class="act-detail-box hidden"></div>
@@ -1026,8 +1041,8 @@
           <div class="section-title">👥 Команда та змінні графіки</div>
           <div class="action-btns">
             <button type="button" id="btnCopy" class="btn-secondary">📋 Копіювати</button>
-            <button type="button" id="btnPrint" class="btn-secondary">🖨 Друк</button>
-            <button type="button" id="btnExcel" class="btn-secondary">📊 Excel</button>
+            <button type="button" id="btnPrint" class="btn-pro-action">🖨 Друк PRO</button>
+            <button type="button" id="btnExcel" class="btn-pro-action">📊 Excel PRO</button>
           </div>
         </div>
 
@@ -1108,8 +1123,35 @@
       </div>
     </div>
 
-    <!-- ВКЛАДКА 4: ЗАКЛАД І ЗОНИ -->
+    <!-- ВКЛАДКА 4: ЗАКЛАД, ПІДПИСКА PRO І ЗОНИ -->
     <div id="tab-venue" class="hidden">
+      <div class="card">
+        <div class="section-head">
+          <div class="section-title">⭐ Преміум-підписка (Telegram Stars)</div>
+          <span class="pro-badge" id="venueSubStatus">FREE</span>
+        </div>
+        <div class="venue-sub" id="venueSubExpiry">Доступні безкоштовні функції (до 3 працівників, до 10 позицій, до 3 актів).</div>
+
+        <div class="plan-grid">
+          <div class="plan-box">
+            <div style="font-weight:700;">1 місяць</div>
+            <div class="plan-price">500 ⭐</div>
+            <div class="venue-sub" style="margin-bottom:8px;">30 днів PRO</div>
+            <button type="button" id="btnBuyMonth" class="btn-stars">Купити 500 ⭐</button>
+          </div>
+          <div class="plan-box featured">
+            <div style="font-weight:700;">1 рік (-70%)</div>
+            <div class="plan-price">1800 ⭐</div>
+            <div class="venue-sub" style="margin-bottom:8px;">365 днів PRO</div>
+            <button type="button" id="btnBuyYear" class="btn-stars">Купити 1800 ⭐</button>
+          </div>
+        </div>
+
+        <div class="venue-sub">
+          У PRO входить: сканер штрих-кодів, голосовий ввід продуктів, безліміт працівників/позицій/актів, експорт Excel/CSV та друк.
+        </div>
+      </div>
+
       <div class="card">
         <div class="section-head">
           <div class="section-title">⚙️ Заклад, інвайт-код і зони</div>
@@ -1123,14 +1165,13 @@
             <button type="button" id="btnCopyInviteCode" class="btn-secondary">📋 Копіювати код</button>
             <button type="button" id="btnCopyInviteLink" class="btn-secondary">🔗 Посилання для бота</button>
           </div>
-          <div class="venue-sub" style="margin-top:6px;">Якщо новий користувач введе цей код або перейде за посиланням — він приєднається до обліку саме цього закладу.</div>
         </div>
 
         <div class="venue-sub" style="margin-bottom: 6px;">Назва закладу:</div>
         <input id="venueNameInput" style="margin-bottom: 10px;" />
         <button type="button" id="btnSaveVenue" class="btn-primary">Зберегти назву закладу</button>
 
-        <div class="venue-sub" style="margin-bottom: 6px;">Робочі зони закладу (використовуються у переобліку):</div>
+        <div class="venue-sub" style="margin-bottom: 6px;">Робочі зони закладу:</div>
         <div class="zone-tags" id="zonesList"></div>
         <div style="display:flex; gap:8px;">
           <input id="newZoneInput" placeholder="Нова зона (напр. Кондитерський цех)" />
@@ -1141,7 +1182,6 @@
       </div>
     </div>
 
-    <!-- Нижня навігація (4 вкладки) -->
     <div class="bottom-nav">
       <button type="button" id="nav-inventory">📋 Переоблік</button>
       <button type="button" id="nav-calc">🧮 Калькулятор</button>
@@ -1150,34 +1190,153 @@
     </div>
   </div>
 
+  <!-- МОДАЛЬНЕ ВІКНО: СКАНЕР ШТРИХ-КОДІВ (PRO) -->
+  <div id="scannerModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="section-head">
+        <div class="section-title">📷 Сканер штрих-коду (PRO)</div>
+        <button type="button" id="btnCloseScanner" class="btn-secondary">✕</button>
+      </div>
+      <div class="venue-sub" style="margin-bottom:8px;">
+        Введіть або відскануйте штрих-код (EAN/UPC). Якщо код є в базі — товар підтягнеться автоматично.
+      </div>
+      <div style="display:flex; gap:8px; margin-bottom:10px;">
+        <input id="barcodeInput" placeholder="Напр. 4820012345678 або 5449000000996" />
+        <button type="button" id="btnLookupBarcode" class="btn-secondary">Знайти</button>
+      </div>
+      <div class="action-btns" style="margin-bottom:10px;">
+        <button type="button" class="btn-secondary sample-code" data-code="4820012345678">Олія соняшникова</button>
+        <button type="button" class="btn-secondary sample-code" data-code="5449000000996">Напій Coca-Cola</button>
+        <button type="button" class="btn-secondary sample-code" data-code="4820000001122">Борошно пшеничне</button>
+      </div>
+      <div id="barcodeResultBox" class="auth-box hidden">
+        <div id="barcodeFoundTitle" style="font-weight:700; margin-bottom:8px;"></div>
+        <div class="add-grid">
+          <input id="scanProdName" placeholder="Назва товару" />
+          <select id="scanProdUnit">
+            <option value="шт">шт</option>
+            <option value="кг">кг</option>
+            <option value="л">л</option>
+            <option value="уп">уп</option>
+          </select>
+        </div>
+        <div class="add-grid">
+          <input id="scanProdPlan" type="number" step="0.01" placeholder="Облік (план)" />
+          <input id="scanProdFact" type="number" step="0.01" placeholder="Факт" />
+        </div>
+        <button type="button" id="btnAddScannedItem" class="btn-primary" style="margin-bottom:0;">Додати товар у переоблік</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНЕ ВІКНО: ГОЛОСОВИЙ ВВІД ПРОДУКТІВ (PRO) -->
+  <div id="voiceModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="section-head">
+        <div class="section-title">🎤 Голосовий ввід продуктів (PRO)</div>
+        <button type="button" id="btnCloseVoice" class="btn-secondary">✕</button>
+      </div>
+      <div class="venue-sub" style="margin-bottom:8px;">
+        Надиктуйте або введіть фразу, наприклад: <em>«Картопля 25 кг факт 22»</em> або <em>«Молоко 12 л факт 12»</em>.
+      </div>
+      <div style="display:flex; gap:8px; margin-bottom:8px;">
+        <button type="button" id="btnStartSpeech" class="btn-secondary">🎙 Записати голосом</button>
+        <button type="button" id="btnParseVoice" class="btn-secondary">⚡ Розпізнати текст</button>
+      </div>
+      <input id="voiceTranscriptInput" placeholder="Скажіть або введіть текст..." style="margin-bottom:10px;" />
+      <div id="voiceParsedBox" class="auth-box hidden">
+        <div class="add-grid">
+          <input id="voiceProdName" placeholder="Продукт" />
+          <select id="voiceProdUnit">
+            <option value="кг">кг</option>
+            <option value="л">л</option>
+            <option value="шт">шт</option>
+            <option value="уп">уп</option>
+            <option value="порц">порц</option>
+          </select>
+        </div>
+        <div class="add-grid">
+          <input id="voiceProdPlan" type="number" step="0.01" placeholder="Облік (план)" />
+          <input id="voiceProdFact" type="number" step="0.01" placeholder="Факт" />
+        </div>
+        <button type="button" id="btnAddVoiceItem" class="btn-primary" style="margin-bottom:0;">Додати у переоблік</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНЕ ВІКНО: ОФОРМЛЕННЯ PRO -->
+  <div id="proModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="section-head">
+        <div class="section-title">⭐ Тариф Ревізор PRO</div>
+        <button type="button" id="btnClosePro" class="btn-secondary">✕</button>
+      </div>
+      <div class="venue-sub">
+        Оплата через Telegram Stars для закладу. Після оплати PRO активується для всієї команди за інвайт-кодом.
+      </div>
+      <div class="plan-grid">
+        <div class="plan-box">
+          <div style="font-weight:700;">1 місяць</div>
+          <div class="plan-price">500 ⭐</div>
+          <button type="button" id="btnModalBuyMonth" class="btn-stars">500 ⭐ / міс</button>
+        </div>
+        <div class="plan-box featured">
+          <div style="font-weight:700;">1 рік</div>
+          <div class="plan-price">1800 ⭐</div>
+          <button type="button" id="btnModalBuyYear" class="btn-stars">1800 ⭐ / рік</button>
+        </div>
+      </div>
+      <div class="venue-sub">
+        • Сканер штрих-кодів та голосовий ввід продуктів<br>
+        • Безліміт співробітників, позицій і актів історії<br>
+        • Експорт у Excel/CSV та друк графіків/актів
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
       if (tg) {
-        try {
-          tg.ready();
-          tg.expand();
-        } catch (e) {}
+        try { tg.ready(); tg.expand(); } catch (e) {}
       }
 
-      // Вкажіть username вашого бота без символу @ (для генерації інвайт-посилань)
       const BOT_USERNAME = "revizor_kitchen_bot";
-      // Якщо використовуєте Python-бекенд (FastAPI/aiohttp), залиште "" для того самого домену
       const API_BASE = "";
+
+      const FREE_LIMITS = {
+        maxEmployees: 3,
+        maxInventoryItems: 10,
+        maxActsHistory: 3
+      };
+
+      const BARCODE_CATALOG = {
+        "4820012345678": { name: "Олія соняшникова рафінована", unit: "л" },
+        "5449000000996": { name: "Напій Coca-Cola", unit: "шт" },
+        "4820000001122": { name: "Борошно пшеничне вищого ґатунку", unit: "кг" }
+      };
 
       const MONTHS_UK = [
         "Січень", "Лютий", "Березень", "Квітень", "Травень", "Червень",
         "Липень", "Серпень", "Вересень", "Жовтень", "Листопад", "Грудень"
       ];
 
-      // Індивідуальна ідентифікація користувача Telegram
       const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : null;
       const CURRENT_USER_ID = tgUser && tgUser.id ? String(tgUser.id) : getOrCreateBrowserGuestId();
       const CURRENT_USER_NAME = tgUser && tgUser.first_name ? tgUser.first_name : "Користувач";
 
-      // Ключі локального сховища — строго ізольовані для кожного user_id і кожного закладу
       const USER_LINK_KEY = "revizor_user_link_" + CURRENT_USER_ID;
       const VENUE_REGISTRY_KEY = "revizor_venues_registry_v1";
+
+      let currentVenueId = null;
+      let userRole = "Власник";
+      let state = null;
+      let activeTab = "schedule";
+      let activeNoteDate = null;
+      let selectedActId = null;
+      let bannerTimer = null;
+      let calcExpr = "";
+      let calcLastResult = "0";
 
       function getOrCreateBrowserGuestId() {
         let gid = localStorage.getItem("revizor_local_guest_id");
@@ -1194,6 +1353,19 @@
         return clean + "-" + num;
       }
 
+      function isProActive() {
+        if (!state || !state.proUntil) return false;
+        const exp = new Date(state.proUntil).getTime();
+        return !isNaN(exp) && exp > Date.now();
+      }
+
+      function requirePro(featureName) {
+        if (isProActive()) return true;
+        showBanner("«" + featureName + "» доступно у тарифі PRO (500 ⭐/міс або 1800 ⭐/рік).");
+        document.getElementById("proModal").classList.remove("hidden");
+        return false;
+      }
+
       function getDefaultVenueState(venueId, venueName, inviteCode, ownerId) {
         const now = new Date();
         return {
@@ -1201,6 +1373,8 @@
           venueName: venueName,
           inviteCode: inviteCode,
           ownerId: ownerId,
+          proUntil: null,
+          proPlan: null,
           zones: ["Гарячий цех", "Мангал", "Холодний цех", "Бар", "Склад"],
           activeInvZone: "ALL",
           currentYear: now.getFullYear(),
@@ -1218,32 +1392,12 @@
         };
       }
 
-      let currentVenueId = null;
-      let userRole = "Співробітник";
-      let state = null;
-      let activeTab = "schedule";
-      let activeNoteDate = null;
-      let selectedActId = null;
-      let bannerTimer = null;
-      let calcExpr = "";
-      let calcLastResult = "0";
-
-      function venueStorageKey(venueId) {
-        return "revizor_venue_data_" + venueId;
-      }
-
+      function venueStorageKey(venueId) { return "revizor_venue_data_" + venueId; }
       function getVenueRegistry() {
-        try {
-          return JSON.parse(localStorage.getItem(VENUE_REGISTRY_KEY) || "{}");
-        } catch (e) {
-          return {};
-        }
+        try { return JSON.parse(localStorage.getItem(VENUE_REGISTRY_KEY) || "{}"); } catch (e) { return {}; }
       }
-
       function saveVenueRegistry(reg) {
-        try {
-          localStorage.setItem(VENUE_REGISTRY_KEY, JSON.stringify(reg));
-        } catch (e) {}
+        try { localStorage.setItem(VENUE_REGISTRY_KEY, JSON.stringify(reg)); } catch (e) {}
       }
 
       function showBanner(msg) {
@@ -1252,12 +1406,9 @@
         el.textContent = msg;
         el.classList.add("show");
         clearTimeout(bannerTimer);
-        bannerTimer = setTimeout(function () {
-          el.classList.remove("show");
-        }, 3400);
+        bannerTimer = setTimeout(function () { el.classList.remove("show"); }, 3600);
       }
 
-      /* ================= API / ЛОКАЛЬНА СИНХРОНІЗАЦІЯ ================= */
       async function apiPost(path, payload) {
         try {
           const res = await fetch(API_BASE + path, {
@@ -1267,9 +1418,7 @@
           });
           if (!res.ok) return null;
           return await res.json();
-        } catch (e) {
-          return null;
-        }
+        } catch (e) { return null; }
       }
 
       async function apiGet(path) {
@@ -1277,17 +1426,12 @@
           const res = await fetch(API_BASE + path);
           if (!res.ok) return null;
           return await res.json();
-        } catch (e) {
-          return null;
-        }
+        } catch (e) { return null; }
       }
 
       function persistState() {
         if (!state || !currentVenueId) return;
-        try {
-          localStorage.setItem(venueStorageKey(currentVenueId), JSON.stringify(state));
-        } catch (e) {}
-        // Асинхронно відправляємо оновлення на Python-бекенд (якщо підключений)
+        try { localStorage.setItem(venueStorageKey(currentVenueId), JSON.stringify(state)); } catch (e) {}
         apiPost("/api/venue/save", {
           user_id: CURRENT_USER_ID,
           venue_id: currentVenueId,
@@ -1296,6 +1440,72 @@
         });
       }
 
+      /* ================= ОПЛАТА TELEGRAM STARS ================= */
+      async function purchaseProPlan(planKey) {
+        if (!state || !currentVenueId) return;
+        const invoiceRes = await apiPost("/api/payments/create-invoice", {
+          user_id: CURRENT_USER_ID,
+          venue_id: currentVenueId,
+          plan: planKey
+        });
+
+        if (invoiceRes && invoiceRes.invoice_link && tg && typeof tg.openInvoice === "function") {
+          tg.openInvoice(invoiceRes.invoice_link, async function (status) {
+            if (status === "paid") {
+              await syncVenueFromServer();
+              document.getElementById("proModal").classList.add("hidden");
+              renderSubscriptionBadges();
+              showBanner("🎉 Оплата успішна! Тариф PRO активовано для закладу.");
+            } else {
+              showBanner("Оплату скасовано або не завершено.");
+            }
+          });
+          return;
+        }
+
+        // Резервна локальна активація для швидкого тестування у браузері без оплати Stars
+        const days = planKey === "year" ? 365 : 30;
+        const expDate = new Date(Date.now() + days * 86400000).toISOString();
+        state.proUntil = expDate;
+        state.proPlan = planKey;
+        persistState();
+        document.getElementById("proModal").classList.add("hidden");
+        renderSubscriptionBadges();
+        showBanner("PRO активовано (" + (planKey === "year" ? "1800 ⭐ / рік" : "500 ⭐ / міс") + ").");
+      }
+
+      async function syncVenueFromServer() {
+        const remote = await apiGet("/api/user/me?user_id=" + encodeURIComponent(CURRENT_USER_ID));
+        if (remote && remote.ok && remote.venue_id && remote.data) {
+          state = remote.data;
+          localStorage.setItem(venueStorageKey(remote.venue_id), JSON.stringify(state));
+        }
+      }
+
+      function renderSubscriptionBadges() {
+        const active = isProActive();
+        const badge = document.getElementById("headerSubBadge");
+        const vBadge = document.getElementById("venueSubStatus");
+        const expText = document.getElementById("venueSubExpiry");
+
+        if (active) {
+          const dt = new Date(state.proUntil).toLocaleDateString("uk-UA");
+          badge.className = "pro-badge";
+          badge.textContent = "PRO до " + dt;
+          vBadge.className = "pro-badge";
+          vBadge.textContent = "PRO АКТИВНИЙ";
+          expText.textContent = "Підписка діє до " + dt + ". Усі преміум-функції відкриті для команди закладу.";
+        } else {
+          badge.className = "free-badge";
+          badge.textContent = "FREE • Оновити";
+          vBadge.className = "free-badge";
+          vBadge.textContent = "FREE";
+          expText.textContent = "Безкоштовний тариф: до " + FREE_LIMITS.maxEmployees + " працівників, до " + FREE_LIMITS.maxInventoryItems + " позицій, до " + FREE_LIMITS.maxActsHistory + " актів.";
+        }
+        document.getElementById("headerRoleBadge").textContent = userRole;
+      }
+
+      /* ================= АВТОРИЗАЦІЯ ТА ЗАКЛАДИ ================= */
       function showAuthScreen() {
         document.getElementById("authScreen").classList.remove("hidden");
         document.getElementById("mainApp").classList.add("hidden");
@@ -1306,7 +1516,7 @@
         document.getElementById("authScreen").classList.add("hidden");
         document.getElementById("mainApp").classList.remove("hidden");
         document.getElementById("headerUserMeta").textContent = CURRENT_USER_NAME + " • ID: " + CURRENT_USER_ID;
-        document.getElementById("headerRoleBadge").textContent = userRole;
+        renderSubscriptionBadges();
         setViewMode(state.viewMode || "single");
         document.body.classList.toggle("landscape-print", !!state.landscapeMode);
         document.getElementById("btnLandscape").textContent =
@@ -1317,33 +1527,23 @@
       function linkUserToVenue(venueId, role, inviteCode) {
         currentVenueId = venueId;
         userRole = role;
-        localStorage.setItem(USER_LINK_KEY, JSON.stringify({
-          venueId: venueId,
-          role: role,
-          inviteCode: inviteCode
-        }));
+        localStorage.setItem(USER_LINK_KEY, JSON.stringify({ venueId: venueId, role: role, inviteCode: inviteCode }));
       }
 
       async function createNewVenue() {
         const nameEl = document.getElementById("createVenueName");
         const venueName = (nameEl.value || "").trim();
-        if (!venueName) {
-          showBanner("Введіть назву вашого закладу.");
-          nameEl.focus();
-          return;
-        }
+        if (!venueName) { showBanner("Введіть назву закладу."); nameEl.focus(); return; }
 
         const venueId = "v_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
         const inviteCode = generateInviteCode(venueName);
         const newState = getDefaultVenueState(venueId, venueName, inviteCode, CURRENT_USER_ID);
 
-        // Зберігаємо у реєстр локально
         const reg = getVenueRegistry();
         reg[inviteCode] = venueId;
         saveVenueRegistry(reg);
         localStorage.setItem(venueStorageKey(venueId), JSON.stringify(newState));
 
-        // Синхронізуємо з Python-бекендом (якщо він запущений)
         await apiPost("/api/venue/create", {
           user_id: CURRENT_USER_ID,
           venue_id: venueId,
@@ -1355,21 +1555,14 @@
         state = newState;
         linkUserToVenue(venueId, "Власник", inviteCode);
         showMainApp();
-        showBanner("Заклад створено! Ваш інвайт-код: " + inviteCode);
+        showBanner("Заклад створено! Інвайт-код: " + inviteCode);
       }
 
       async function joinVenueByCode(rawCode) {
         const code = (rawCode || "").trim().toUpperCase().replace(/^JOIN_/, "");
-        if (!code) {
-          showBanner("Введіть інвайт-код закладу.");
-          return;
-        }
+        if (!code) { showBanner("Введіть інвайт-код закладу."); return; }
 
-        // 1. Спроба знайти через Python-бекенд (працює між різними телефонами)
-        const remote = await apiPost("/api/venue/join", {
-          user_id: CURRENT_USER_ID,
-          invite_code: code
-        });
+        const remote = await apiPost("/api/venue/join", { user_id: CURRENT_USER_ID, invite_code: code });
         if (remote && remote.ok && remote.venue_id && remote.data) {
           state = remote.data;
           localStorage.setItem(venueStorageKey(remote.venue_id), JSON.stringify(state));
@@ -1378,27 +1571,20 @@
           saveVenueRegistry(reg);
           linkUserToVenue(remote.venue_id, remote.role || "Співробітник", code);
           showMainApp();
-          showBanner("Ви успішно приєдналися до закладу «" + state.venueName + "»!");
+          showBanner("Ви приєдналися до «" + state.venueName + "»!");
           return;
         }
 
-        // 2. Резервний пошук у локальному реєстрі (на одному пристрої)
         const reg = getVenueRegistry();
         const foundVenueId = reg[code];
-        if (!foundVenueId) {
-          showBanner("Заклад із кодом " + code + " не знайдено.");
-          return;
-        }
+        if (!foundVenueId) { showBanner("Заклад із кодом " + code + " не знайдено."); return; }
         const savedRaw = localStorage.getItem(venueStorageKey(foundVenueId));
-        if (!savedRaw) {
-          showBanner("Дані закладу за цим кодом відсутні.");
-          return;
-        }
+        if (!savedRaw) { showBanner("Дані закладу за цим кодом відсутні."); return; }
         state = JSON.parse(savedRaw);
         const role = (state.ownerId === CURRENT_USER_ID) ? "Власник" : "Співробітник";
         linkUserToVenue(foundVenueId, role, code);
         showMainApp();
-        showBanner("Ви приєдналися до «" + state.venueName + "» за кодом " + code + "!");
+        showBanner("Ви приєдналися до «" + state.venueName + "»!");
       }
 
       function leaveVenue() {
@@ -1411,18 +1597,15 @@
       }
 
       async function bootstrap() {
-        // Перевіряємо, чи прийшов інвайт-код із посилання бота (t.me/bot?startapp=JOIN_XXXX)
         const startParam = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param)
           ? String(tg.initDataUnsafe.start_param)
           : new URLSearchParams(window.location.search).get("startapp");
 
         if (startParam && startParam.toUpperCase().startsWith("JOIN_")) {
-          const inviteCode = startParam.slice(5).toUpperCase();
-          await joinVenueByCode(inviteCode);
+          await joinVenueByCode(startParam.slice(5).toUpperCase());
           if (state) return;
         }
 
-        // Перевіряємо, чи цей Telegram user_id вже прив'язаний до якогось закладу
         const remoteSession = await apiGet("/api/user/me?user_id=" + encodeURIComponent(CURRENT_USER_ID));
         if (remoteSession && remoteSession.ok && remoteSession.venue_id && remoteSession.data) {
           state = remoteSession.data;
@@ -1446,8 +1629,6 @@
             }
           } catch (e) {}
         }
-
-        // Для нового користувача — завжди чистий екран входу
         showAuthScreen();
       }
 
@@ -1465,7 +1646,7 @@
 
         if (tabName === "inventory") renderInventory();
         if (tabName === "calc") renderCalcHistory();
-        if (tabName === "venue") renderVenueTab();
+        if (tabName === "venue") { renderSubscriptionBadges(); renderVenueTab(); }
       }
 
       /* ================= ПЕРЕОБЛІК ================= */
@@ -1482,15 +1663,11 @@
       function renderInventoryZoneControls() {
         const filterBar = document.getElementById("invZoneFilters");
         filterBar.innerHTML = "";
-
         const allBtn = document.createElement("button");
         allBtn.type = "button";
         allBtn.className = "btn-secondary" + (state.activeInvZone === "ALL" ? " active-pill" : "");
         allBtn.textContent = "Усі зони (" + state.inventory.length + ")";
-        allBtn.addEventListener("click", function () {
-          state.activeInvZone = "ALL";
-          renderInventory();
-        });
+        allBtn.addEventListener("click", function () { state.activeInvZone = "ALL"; renderInventory(); });
         filterBar.appendChild(allBtn);
 
         state.zones.forEach(function (z) {
@@ -1499,10 +1676,7 @@
           btn.type = "button";
           btn.className = "btn-secondary" + (state.activeInvZone === z ? " active-pill" : "");
           btn.textContent = z + " (" + cnt + ")";
-          btn.addEventListener("click", function () {
-            state.activeInvZone = z;
-            renderInventory();
-          });
+          btn.addEventListener("click", function () { state.activeInvZone = z; renderInventory(); });
           filterBar.appendChild(btn);
         });
 
@@ -1510,12 +1684,28 @@
         const prevVal = sel.value;
         sel.innerHTML = "";
         state.zones.forEach(function (z) {
-          const opt = document.createElement("option");
-          opt.value = z;
-          opt.textContent = z;
-          sel.appendChild(opt);
+          const opt = document.createElement("option"); opt.value = z; opt.textContent = z; sel.appendChild(opt);
         });
         if (prevVal && state.zones.indexOf(prevVal) !== -1) sel.value = prevVal;
+      }
+
+      function appendInventoryItem(name, zone, unit, plan, fact) {
+        if (!isProActive() && state.inventory.length >= FREE_LIMITS.maxInventoryItems) {
+          requirePro("Понад " + FREE_LIMITS.maxInventoryItems + " позицій у переобліку");
+          return false;
+        }
+        state.inventory.push({
+          id: Date.now() + Math.floor(Math.random() * 1000),
+          name: name,
+          zone: zone || state.zones[0],
+          unit: unit || "кг",
+          plan: parseFloat(plan) || 0,
+          fact: parseFloat(fact) || 0
+        });
+        persistState();
+        renderInventory();
+        showBanner("Додано: " + name);
+        return true;
       }
 
       function renderInventory() {
@@ -1533,52 +1723,35 @@
         const listEl = document.getElementById("inventoryList");
         listEl.innerHTML = "";
         if (!items.length) {
-          listEl.innerHTML = '<div class="emp-row"><span class="emp-role">У цій зоні ще немає позицій. Додайте товар вище.</span></div>';
+          listEl.innerHTML = '<div class="emp-row"><span class="emp-role">У цій зоні ще немає позицій.</span></div>';
         } else {
           items.forEach(function (item, idx) {
-            const plan = parseFloat(item.plan) || 0;
-            const fact = parseFloat(item.fact) || 0;
+            const plan = parseFloat(item.plan) || 0, fact = parseFloat(item.fact) || 0;
             const diff = Math.round((fact - plan) * 100) / 100;
-
-            const card = document.createElement("div");
-            card.className = "inv-item-card";
-
-            const top = document.createElement("div");
-            top.className = "inv-item-top";
+            const card = document.createElement("div"); card.className = "inv-item-card";
+            const top = document.createElement("div"); top.className = "inv-item-top";
             top.innerHTML = '<div><strong>' + (idx + 1) + ". " + item.name + '</strong><span class="inv-zone-tag">' + (item.zone || "") + " (" + (item.unit || "кг") + ")</span></div>";
-
-            const delBtn = document.createElement("button");
-            delBtn.type = "button";
-            delBtn.className = "btn-del";
-            delBtn.textContent = "✕";
+            const delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.className = "btn-del"; delBtn.textContent = "✕";
             delBtn.addEventListener("click", function () {
               state.inventory = state.inventory.filter(function (x) { return x.id !== item.id; });
-              persistState();
-              renderInventory();
+              persistState(); renderInventory();
             });
             top.appendChild(delBtn);
 
-            const fields = document.createElement("div");
-            fields.className = "inv-fields";
-
-            const planWrap = document.createElement("div");
-            planWrap.className = "inv-field-wrap";
+            const fields = document.createElement("div"); fields.className = "inv-fields";
+            const planWrap = document.createElement("div"); planWrap.className = "inv-field-wrap";
             planWrap.innerHTML = "<label>Облік (" + (item.unit || "кг") + ")</label>";
-            const planInput = document.createElement("input");
-            planInput.type = "number"; planInput.step = "0.01"; planInput.value = formatNum(plan);
+            const planInput = document.createElement("input"); planInput.type = "number"; planInput.step = "0.01"; planInput.value = formatNum(plan);
             planInput.addEventListener("change", function () { item.plan = parseFloat(planInput.value) || 0; persistState(); renderInventory(); });
             planWrap.appendChild(planInput);
 
-            const factWrap = document.createElement("div");
-            factWrap.className = "inv-field-wrap";
+            const factWrap = document.createElement("div"); factWrap.className = "inv-field-wrap";
             factWrap.innerHTML = "<label>Факт (" + (item.unit || "кг") + ")</label>";
-            const factInput = document.createElement("input");
-            factInput.type = "number"; factInput.step = "0.01"; factInput.value = formatNum(fact);
+            const factInput = document.createElement("input"); factInput.type = "number"; factInput.step = "0.01"; factInput.value = formatNum(fact);
             factInput.addEventListener("change", function () { item.fact = parseFloat(factInput.value) || 0; persistState(); renderInventory(); });
             factWrap.appendChild(factInput);
 
-            const diffWrap = document.createElement("div");
-            diffWrap.className = "inv-field-wrap";
+            const diffWrap = document.createElement("div"); diffWrap.className = "inv-field-wrap";
             diffWrap.innerHTML = "<label>Різниця</label>";
             const diffBadge = document.createElement("div");
             if (diff === 0) { diffBadge.className = "diff-badge diff-ok"; diffBadge.textContent = "0 (Норма)"; }
@@ -1587,8 +1760,7 @@
             diffWrap.appendChild(diffBadge);
 
             fields.appendChild(planWrap); fields.appendChild(factWrap); fields.appendChild(diffWrap);
-            card.appendChild(top); card.appendChild(fields);
-            listEl.appendChild(card);
+            card.appendChild(top); card.appendChild(fields); listEl.appendChild(card);
           });
         }
         renderInvHistory();
@@ -1598,16 +1770,16 @@
         const nameEl = document.getElementById("invItemName");
         const name = (nameEl.value || "").trim();
         if (!name) { showBanner("Введіть назву товару."); nameEl.focus(); return; }
-        state.inventory.push({
-          id: Date.now(),
-          name: name,
-          zone: document.getElementById("invItemZone").value || state.zones[0],
-          unit: document.getElementById("invItemUnit").value || "кг",
-          plan: parseFloat(document.getElementById("invItemPlan").value) || 0,
-          fact: parseFloat(document.getElementById("invItemFact").value) || 0
-        });
-        nameEl.value = ""; document.getElementById("invItemPlan").value = ""; document.getElementById("invItemFact").value = "";
-        persistState(); renderInventory(); showBanner("Додано в ревізію: " + name);
+        const added = appendInventoryItem(
+          name,
+          document.getElementById("invItemZone").value,
+          document.getElementById("invItemUnit").value,
+          document.getElementById("invItemPlan").value,
+          document.getElementById("invItemFact").value
+        );
+        if (added) {
+          nameEl.value = ""; document.getElementById("invItemPlan").value = ""; document.getElementById("invItemFact").value = "";
+        }
       }
 
       function formatActReportText(act) {
@@ -1630,6 +1802,7 @@
       }
 
       function downloadInventoryExcel() {
+        if (!requirePro("Експорт у Excel/CSV")) return;
         const rows = [["Зона", "Позиція", "Од. вим.", "Облік (план)", "Факт", "Різниця"]];
         getFilteredInventory().forEach(function (it) {
           const p = parseFloat(it.plan) || 0, f = parseFloat(it.fact) || 0;
@@ -1638,14 +1811,16 @@
         const csv = rows.map(function (r) { return r.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(";"); }).join("
 ");
         const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8;" });
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob); a.download = "pereoblik_" + new Date().toISOString().slice(0, 10) + ".csv";
-        a.click(); URL.revokeObjectURL(a.href); showBanner("Excel/CSV завантажено!");
+        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "pereoblik.csv"; a.click();
       }
 
       function saveInventoryActToHistory() {
         const items = getFilteredInventory();
         if (!items.length) { showBanner("Немає позицій для збереження."); return; }
+        if (!isProActive() && state.invHistory.length >= FREE_LIMITS.maxActsHistory) {
+          requirePro("Збереження понад " + FREE_LIMITS.maxActsHistory + " актів в історії");
+          return;
+        }
         let shortCnt = 0, overCnt = 0;
         const snapshot = items.map(function (it) {
           const p = parseFloat(it.plan) || 0, f = parseFloat(it.fact) || 0, d = Math.round((f - p) * 100) / 100;
@@ -1660,7 +1835,6 @@
           zone: state.activeInvZone === "ALL" ? "Усі зони" : state.activeInvZone,
           total: items.length, shortCnt: shortCnt, overCnt: overCnt, items: snapshot
         });
-        if (state.invHistory.length > 20) state.invHistory.pop();
         selectedActId = id; persistState(); renderInvHistory(); showBanner("Акт збережено в історію!");
       }
 
@@ -1671,12 +1845,9 @@
         box.classList.remove("hidden"); box.innerHTML = "";
         const head = document.createElement("div"); head.className = "section-head"; head.style.marginBottom = "8px";
         head.innerHTML = "<div><strong>Деталі акту: " + act.date + "</strong><div class='venue-sub'>" + act.zone + " • Позицій: " + act.total + "</div></div>";
-        const btns = document.createElement("div"); btns.className = "action-btns";
-        const cBtn = document.createElement("button"); cBtn.type = "button"; cBtn.className = "btn-secondary"; cBtn.textContent = "📋 Копіювати";
-        cBtn.addEventListener("click", function () { if (navigator.clipboard) navigator.clipboard.writeText(formatActReportText(act)); showBanner("Скопійовано!"); });
         const clBtn = document.createElement("button"); clBtn.type = "button"; clBtn.className = "btn-secondary"; clBtn.textContent = "Закрити";
         clBtn.addEventListener("click", function () { selectedActId = null; renderInvHistory(); });
-        btns.appendChild(cBtn); btns.appendChild(clBtn); head.appendChild(btns); box.appendChild(head);
+        head.appendChild(clBtn); box.appendChild(head);
         (act.items || []).forEach(function (it, i) {
           const d = Math.round(((parseFloat(it.fact) || 0) - (parseFloat(it.plan) || 0)) * 100) / 100;
           const color = d === 0 ? "#86efac" : (d < 0 ? "#fca5a5" : "#fcd34d");
@@ -1709,6 +1880,40 @@
       function resetInventoryFacts() {
         state.inventory.forEach(function (it) { if (state.activeInvZone === "ALL" || it.zone === state.activeInvZone) it.fact = 0; });
         persistState(); renderInventory(); showBanner("Факт обнулено для нової ревізії.");
+      }
+
+      /* ================= ШТРИХ-КОД ТА ГОЛОС (PRO) ================= */
+      function lookupBarcode(code) {
+        const clean = (code || "").trim();
+        const found = BARCODE_CATALOG[clean];
+        document.getElementById("barcodeResultBox").classList.remove("hidden");
+        if (found) {
+          document.getElementById("barcodeFoundTitle").textContent = "✅ Знайдено в каталозі (" + clean + ")";
+          document.getElementById("scanProdName").value = found.name;
+          document.getElementById("scanProdUnit").value = found.unit;
+        } else {
+          document.getElementById("barcodeFoundTitle").textContent = "🆕 Новий штрих-код (" + clean + ") — вкажіть назву";
+          document.getElementById("scanProdName").value = "Товар " + clean;
+          document.getElementById("scanProdUnit").value = "шт";
+        }
+      }
+
+      function parseVoiceText(rawText) {
+        const txt = (rawText || "").trim();
+        if (!txt) { showBanner("Введіть або надиктуйте фразу."); return; }
+        const unitMatch = txt.match(/(кг|л|шт|уп|порц)/i);
+        const unit = unitMatch ? unitMatch[1].toLowerCase() : "кг";
+        const nums = txt.match(/\d+(?:[.,]\d+)?/g) || [];
+        const plan = nums[0] ? parseFloat(nums[0].replace(",", ".")) : 0;
+        const fact = nums[1] ? parseFloat(nums[1].replace(",", ".")) : plan;
+        const namePart = txt.replace(/(кг|л|шт|уп|порц|факт|облік|план)/gi, "")
+          .replace(/\d+(?:[.,]\d+)?/g, "").replace(/\s+/g, " ").trim() || "Продукт";
+
+        document.getElementById("voiceParsedBox").classList.remove("hidden");
+        document.getElementById("voiceProdName").value = namePart.charAt(0).toUpperCase() + namePart.slice(1);
+        document.getElementById("voiceProdUnit").value = unit;
+        document.getElementById("voiceProdPlan").value = String(plan);
+        document.getElementById("voiceProdFact").value = String(fact);
       }
 
       /* ================= КАЛЬКУЛЯТОР ================= */
@@ -1778,13 +1983,18 @@
       }
       function renderEmployees() {
         const ul = document.getElementById("employeeList"); ul.innerHTML = "";
-        if (!state.employees.length) { ul.innerHTML = '<li class="emp-row"><span class="emp-role">Список порожній. Додайте першого співробітника.</span></li>'; return; }
+        if (!state.employees.length) { ul.innerHTML = '<li class="emp-row"><span class="emp-role">Список порожній.</span></li>'; return; }
         state.employees.forEach(function (emp, idx) {
           const st = countStats(emp.id);
           const li = document.createElement("li"); li.className = "emp-row" + (emp.id === state.selectedEmpId ? " active" : "");
           li.innerHTML = '<div class="emp-info"><div class="emp-num">' + (idx + 1) + '</div><div><div class="emp-name">' + emp.name + '</div><div class="emp-role">' + emp.role + '</div></div></div><div class="emp-stats"><div>Р:' + st.work + " В:" + st.off + "</div><div style='color:#86efac;'>" + st.hours + " год</div></div>";
           const del = document.createElement("button"); del.type = "button"; del.className = "btn-del"; del.textContent = "✕";
-          del.addEventListener("click", function (ev) { ev.stopPropagation(); state.employees = state.employees.filter(function (x) { return x.id !== emp.id; }); delete state.shifts[emp.id]; delete state.notes[emp.id]; if (state.selectedEmpId === emp.id) state.selectedEmpId = state.employees.length ? state.employees[0].id : null; persistState(); renderAll(); });
+          del.addEventListener("click", function (ev) {
+            ev.stopPropagation(); state.employees = state.employees.filter(function (x) { return x.id !== emp.id; });
+            delete state.shifts[emp.id]; delete state.notes[emp.id];
+            if (state.selectedEmpId === emp.id) state.selectedEmpId = state.employees.length ? state.employees[0].id : null;
+            persistState(); renderAll();
+          });
           li.addEventListener("click", function () { state.selectedEmpId = emp.id; activeNoteDate = null; persistState(); renderAll(); });
           li.appendChild(del); ul.appendChild(li);
         });
@@ -1865,6 +2075,13 @@
       document.getElementById("btnJoinByCode").addEventListener("click", function () { joinVenueByCode(document.getElementById("joinInviteCode").value); });
       document.getElementById("btnLeaveVenue").addEventListener("click", leaveVenue);
 
+      document.getElementById("headerSubBadge").addEventListener("click", function () { document.getElementById("proModal").classList.remove("hidden"); });
+      document.getElementById("btnClosePro").addEventListener("click", function () { document.getElementById("proModal").classList.add("hidden"); });
+      document.getElementById("btnBuyMonth").addEventListener("click", function () { purchaseProPlan("month"); });
+      document.getElementById("btnBuyYear").addEventListener("click", function () { purchaseProPlan("year"); });
+      document.getElementById("btnModalBuyMonth").addEventListener("click", function () { purchaseProPlan("month"); });
+      document.getElementById("btnModalBuyYear").addEventListener("click", function () { purchaseProPlan("year"); });
+
       document.getElementById("btnCopyInviteCode").addEventListener("click", function () {
         if (navigator.clipboard) navigator.clipboard.writeText(state.inviteCode);
         showBanner("Інвайт-код " + state.inviteCode + " скопійовано!");
@@ -1872,7 +2089,7 @@
       document.getElementById("btnCopyInviteLink").addEventListener("click", function () {
         const link = "https://t.me/" + BOT_USERNAME + "?startapp=JOIN_" + state.inviteCode;
         if (navigator.clipboard) navigator.clipboard.writeText(link);
-        showBanner("Посилання для запрошення скопійовано!");
+        showBanner("Посилання скопійовано!");
       });
 
       document.getElementById("nav-inventory").addEventListener("click", function () { switchTab("inventory"); });
@@ -1880,9 +2097,66 @@
       document.getElementById("nav-schedule").addEventListener("click", function () { switchTab("schedule"); });
       document.getElementById("nav-venue").addEventListener("click", function () { switchTab("venue"); });
 
+      document.getElementById("btnInvScan").addEventListener("click", function () {
+        if (!requirePro("Сканер штрих-кодів")) return;
+        document.getElementById("scannerModal").classList.remove("hidden");
+      });
+      document.getElementById("btnCloseScanner").addEventListener("click", function () { document.getElementById("scannerModal").classList.add("hidden"); });
+      document.getElementById("btnLookupBarcode").addEventListener("click", function () { lookupBarcode(document.getElementById("barcodeInput").value); });
+      document.querySelectorAll(".sample-code").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const code = btn.getAttribute("data-code");
+          document.getElementById("barcodeInput").value = code;
+          lookupBarcode(code);
+        });
+      });
+      document.getElementById("btnAddScannedItem").addEventListener("click", function () {
+        const name = (document.getElementById("scanProdName").value || "").trim();
+        if (!name) { showBanner("Вкажіть назву товару."); return; }
+        const ok = appendInventoryItem(
+          name,
+          state.activeInvZone === "ALL" ? state.zones[0] : state.activeInvZone,
+          document.getElementById("scanProdUnit").value,
+          document.getElementById("scanProdPlan").value,
+          document.getElementById("scanProdFact").value
+        );
+        if (ok) { document.getElementById("scannerModal").classList.add("hidden"); document.getElementById("barcodeResultBox").classList.add("hidden"); }
+      });
+
+      document.getElementById("btnInvVoice").addEventListener("click", function () {
+        if (!requirePro("Голосовий ввід продуктів")) return;
+        document.getElementById("voiceModal").classList.remove("hidden");
+      });
+      document.getElementById("btnCloseVoice").addEventListener("click", function () { document.getElementById("voiceModal").classList.add("hidden"); });
+      document.getElementById("btnParseVoice").addEventListener("click", function () { parseVoiceText(document.getElementById("voiceTranscriptInput").value); });
+      document.getElementById("btnStartSpeech").addEventListener("click", function () {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) { showBanner("Голосовий запис не підтримується цим браузером — введіть фразу вручну."); return; }
+        const rec = new SpeechRec();
+        rec.lang = "uk-UA";
+        rec.onresult = function (ev) {
+          const text = ev.results[0][0].transcript;
+          document.getElementById("voiceTranscriptInput").value = text;
+          parseVoiceText(text);
+        };
+        rec.start();
+      });
+      document.getElementById("btnAddVoiceItem").addEventListener("click", function () {
+        const name = (document.getElementById("voiceProdName").value || "").trim();
+        if (!name) return;
+        const ok = appendInventoryItem(
+          name,
+          state.activeInvZone === "ALL" ? state.zones[0] : state.activeInvZone,
+          document.getElementById("voiceProdUnit").value,
+          document.getElementById("voiceProdPlan").value,
+          document.getElementById("voiceProdFact").value
+        );
+        if (ok) { document.getElementById("voiceModal").classList.add("hidden"); document.getElementById("voiceParsedBox").classList.add("hidden"); }
+      });
+
       document.getElementById("btnAddInv").addEventListener("click", addInventoryItem);
       document.getElementById("btnInvCopy").addEventListener("click", copyInventoryAct);
-      document.getElementById("btnInvPrint").addEventListener("click", function () { window.print(); });
+      document.getElementById("btnInvPrint").addEventListener("click", function () { if (requirePro("Друк актів переобліку")) window.print(); });
       document.getElementById("btnInvExcel").addEventListener("click", downloadInventoryExcel);
       document.getElementById("btnInvSaveAct").addEventListener("click", saveInventoryActToHistory);
       document.getElementById("btnInvResetFacts").addEventListener("click", resetInventoryFacts);
@@ -1893,6 +2167,10 @@
       document.getElementById("btnCalcToFact").addEventListener("click", function () { const v = parseFloat(document.getElementById("calcMain").textContent); if (!isNaN(v)) { switchTab("inventory"); document.getElementById("invItemFact").value = String(v); } });
 
       document.getElementById("btnAddEmp").addEventListener("click", function () {
+        if (!isProActive() && state.employees.length >= FREE_LIMITS.maxEmployees) {
+          requirePro("Понад " + FREE_LIMITS.maxEmployees + " співробітників у графіку");
+          return;
+        }
         const n = (document.getElementById("empNameInput").value || "").trim();
         if (!n) { showBanner("Введіть ім'я."); return; }
         const id = Date.now();
@@ -1901,20 +2179,23 @@
         document.getElementById("empNameInput").value = ""; document.getElementById("empRoleInput").value = "";
         persistState(); renderAll();
       });
+
       document.getElementById("btnCopy").addEventListener("click", function () {
         const lines = ["📅 Графік — " + state.venueName];
         state.employees.forEach(function (e) { const st = countStats(e.id); lines.push("• " + e.name + ": Р " + st.work + " / В " + st.off); });
         if (navigator.clipboard) navigator.clipboard.writeText(lines.join("
 ")); showBanner("Скопійовано!");
       });
-      document.getElementById("btnPrint").addEventListener("click", function () { window.print(); });
+      document.getElementById("btnPrint").addEventListener("click", function () { if (requirePro("Друк графіків")) window.print(); });
       document.getElementById("btnExcel").addEventListener("click", function () {
+        if (!requirePro("Експорт графіку в Excel/CSV")) return;
         const rows = [["Співробітник", "Посада", "Робочих", "Вихідних", "Годин"]];
         state.employees.forEach(function (e) { const st = countStats(e.id); rows.push([e.name, e.role, st.work, st.off, st.hours]); });
         const csv = rows.map(function (r) { return r.join(";"); }).join("
 ");
         const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8;" })); a.download = "grafik.csv"; a.click();
       });
+
       document.getElementById("btnViewSingle").addEventListener("click", function () { setViewMode("single"); persistState(); });
       document.getElementById("btnViewMatrix").addEventListener("click", function () { setViewMode("matrix"); persistState(); });
       document.getElementById("btnLandscape").addEventListener("click", function () {
