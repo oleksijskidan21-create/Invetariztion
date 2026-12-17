@@ -1236,6 +1236,15 @@
      <button type="button" class="btn-support-top js-open-support" style="width:100%; padding:10px;">🆘 Підтримка / Ідеї / Повідомити про помилку (@HELP_Suporrt)</button>
     </div>
 
+    <div class="auth-box" style="margin-top:14px;">
+     <div class="section-title" style="margin-bottom:6px;">🔌 Підключення бекенду та сервісного токена</div>
+     <div class="venue-sub" style="margin-bottom:6px;">URL сервера (Railway):</div>
+     <input id="backendUrlInput" placeholder="https://invetariztion-production.up.railway.app" style="margin-bottom:8px;" />
+     <div class="venue-sub" style="margin-bottom:6px;">Сервісний / API токен (якщо налаштовано на бекенді):</div>
+     <input id="serviceTokenInput" type="password" placeholder="Вставте токен або залиште порожнім" style="margin-bottom:8px;" />
+     <button type="button" id="btnSaveBackendConfig" class="btn-secondary" style="width:100%; padding:9px; font-weight:700;">💾 Зберегти сервер і токен</button>
+    </div>
+
     <button type="button" id="btnLeaveVenue" class="btn-secondary" style="width:100%; padding:10px; margin-top:10px;">🚪 Вийти із закладу / Змінити акаунт</button>
     <button type="button" id="btnDeleteVenue" class="btn-danger">🗑 Видалити цей заклад</button>
     <button type="button" id="btnWipeAllVenues" class="btn-danger" style="margin-top:8px;">🧹 Видалити всі заклади та почати спочатку</button>
@@ -1364,7 +1373,25 @@
 
   const BOT_USERNAME = "revizor_kitchen_bot";
   const SUPPORT_URL = "https://t.me/HELP_Suporrt";
-  const API_BASE = "";
+  const DEFAULT_API_BASE = "https://invetariztion-production.up.railway.app";
+  const API_BASE_STORAGE_KEY = "revizor_api_base_url";
+  const SERVICE_TOKEN_STORAGE_KEY = "revizor_service_token";
+
+  function getApiBase() {
+   try {
+    const saved = localStorage.getItem(API_BASE_STORAGE_KEY);
+    if (saved && saved.trim()) return saved.trim().replace(/\/+$/, "");
+   } catch (e) {}
+   return DEFAULT_API_BASE;
+  }
+
+  function getServiceToken() {
+   try {
+    return (localStorage.getItem(SERVICE_TOKEN_STORAGE_KEY) || "").trim();
+   } catch (e) {
+    return "";
+   }
+  }
 
   const FREE_LIMITS = {
    maxEmployees: 3,
@@ -1487,11 +1514,21 @@
    bannerTimer = setTimeout(function () { el.classList.remove("show"); }, 3600);
   }
 
+  function buildApiHeaders() {
+   const headers = { "Content-Type": "application/json" };
+   const token = getServiceToken();
+   if (token) {
+    headers["Authorization"] = "Bearer " + token;
+    headers["X-Service-Token"] = token;
+   }
+   return headers;
+  }
+
   async function apiPost(path, payload) {
    try {
-    const res = await fetch(API_BASE + path, {
+    const res = await fetch(getApiBase() + path, {
      method: "POST",
-     headers: { "Content-Type": "application/json" },
+     headers: buildApiHeaders(),
      body: JSON.stringify(payload)
     });
     if (!res.ok) return null;
@@ -1501,7 +1538,13 @@
 
   async function apiGet(path) {
    try {
-    const res = await fetch(API_BASE + path);
+    const token = getServiceToken();
+    const headers = {};
+    if (token) {
+     headers["Authorization"] = "Bearer " + token;
+     headers["X-Service-Token"] = token;
+    }
+    const res = await fetch(getApiBase() + path, { headers: headers });
     if (!res.ok) return null;
     return await res.json();
    } catch (e) { return null; }
@@ -2373,6 +2416,10 @@
   function renderVenueTab() {
    document.getElementById("venueNameInput").value = state.venueName;
    document.getElementById("venueInviteCode").textContent = state.inviteCode || "—";
+   const apiInp = document.getElementById("backendUrlInput");
+   const tokInp = document.getElementById("serviceTokenInput");
+   if (apiInp) apiInp.value = getApiBase();
+   if (tokInp) tokInp.value = getServiceToken();
    const box = document.getElementById("zonesList"); box.innerHTML = "";
    state.zones.forEach(function (z) {
     const span = document.createElement("span"); span.className = "zone-pill"; span.textContent = z + " ";
@@ -2562,6 +2609,17 @@
   });
   document.getElementById("btnBackFromVenue").addEventListener("click", function () { switchTab("schedule"); });
   document.getElementById("btnSaveVenue").addEventListener("click", function () { const v = (document.getElementById("venueNameInput").value || "").trim(); if (!v) return; state.venueName = v; persistState(); renderVenueHeader(); showBanner("Назву збережено."); });
+  document.getElementById("btnSaveBackendConfig").addEventListener("click", function () {
+   const urlVal = (document.getElementById("backendUrlInput").value || "").trim().replace(/\/+$/, "");
+   const tokVal = (document.getElementById("serviceTokenInput").value || "").trim();
+   try {
+    if (urlVal) localStorage.setItem(API_BASE_STORAGE_KEY, urlVal);
+    else localStorage.removeItem(API_BASE_STORAGE_KEY);
+    if (tokVal) localStorage.setItem(SERVICE_TOKEN_STORAGE_KEY, tokVal);
+    else localStorage.removeItem(SERVICE_TOKEN_STORAGE_KEY);
+   } catch (e) {}
+   showBanner("Налаштування сервера і токена збережено.");
+  });
   document.getElementById("btnAddZone").addEventListener("click", function () { const el = document.getElementById("newZoneInput"), v = (el.value || "").trim(); if (!v) return; if (state.zones.indexOf(v) === -1) { state.zones.push(v); persistState(); renderVenueTab(); } el.value = ""; });
   document.getElementById("btnApplyAdminProCode").addEventListener("click", function () {
    const inp = document.getElementById("adminProCodeInput");
